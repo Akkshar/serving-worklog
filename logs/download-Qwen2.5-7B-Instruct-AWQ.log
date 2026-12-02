@@ -1,0 +1,14 @@
+== start 2026-12-02T19:54:07+00:00 Qwen/Qwen2.5-7B-Instruct-AWQ -> /home/akksh/models/Qwen2.5-7B-Instruct-AWQ   df: /dev/sdd       1007G   63G  894G   7% /
+== revision b25037543e9394b818fdfca67ab2a00ecc7dd641
+== expected 12 files, 5.58 GB
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 12 files:   8%|▊         | 1/12 [00:00<00:04,  2.30it/s]Fetching 12 files:  17%|█▋        | 2/12 [00:00<00:02,  3.77it/s]Fetching 12 files:  50%|█████     | 6/12 [00:00<00:00,  8.60it/s]Fetching 12 files:  67%|██████▋   | 8/12 [00:01<00:00,  9.72it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:01<00:00,  5.82it/s]Fetching 12 files:  92%|█████████▏| 11/12 [11:30<02:13, 133.58s/it]Fetching 12 files: 100%|██████████| 12/12 [18:22<00:00, 193.94s/it]Fetching 12 files: 100%|██████████| 12/12 [18:22<00:00, 91.85s/it] 
+[32m✓ Downloaded[0m
+  path: /home/akksh/models/Qwen2.5-7B-Instruct-AWQ
+== download done in 1104 s
+== all file sizes match the Hub
+== config: {'architectures': ['Qwen2ForCausalLM'], 'num_hidden_layers': 28, 'num_attention_heads': 28, 'num_key_value_heads': 4, 'hidden_size': 3584, 'max_position_embeddings': 32768, 'tie_word_embeddings': False, 'torch_dtype': 'float16', 'sliding_window': 131072, 'use_sliding_window': False}
+== quantization_config: {'bits': 4, 'group_size': 128, 'modules_to_not_convert': None, 'quant_method': 'awq', 'version': 'gemm', 'zero_point': True}
+5.2G	/home/akksh/models/Qwen2.5-7B-Instruct-AWQ
+/dev/sdd       1007G   68G  889G   8% /
+== MODEL DONE 2026-12-02T20:12:32+00:00

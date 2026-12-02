@@ -1,0 +1,68 @@
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" fundamental","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" principles","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" that","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" govern","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" the","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" behavior","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" of","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" energy","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" in","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" the","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" universe","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":".","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" They","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" provide","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" a","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" framework","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" for","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" understanding","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" how","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" energy","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" is","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" transferred","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":",","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" transformed","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":",","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" and","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" cons","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":"erved","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":".","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" Let","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":"'s","logprobs":null,"finish_reason":null,"matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[{"index":0,"text":" delve","logprobs":null,"finish_reason":"length","matched_stop":null}],"usage":null}
+
+data: {"id":"378d827c51e940d580427b0e99ca699d","object":"text_completion","created":1796241093,"model":"m","choices":[],"usage":{"prompt_tokens":7,"total_tokens":39,"completion_tokens":32,"reasoning_tokens":0,"completion_tokens_details":{"reasoning_tokens":0}}}
+
+data: [DONE]
+

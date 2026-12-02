@@ -1,0 +1,60 @@
+== start 2026-12-02T17:03:51+00:00
+== vllm
+Using Python 3.12.3 environment at: /home/akksh/serving-worklog/.venv-vllm
+Resolved 4 packages in 1.31s
+Downloading nvidia-cuda-nvcc (35.7MiB)
+Downloading nvidia-nvvm (58.7MiB)
+ Downloaded nvidia-cuda-nvcc
+ Downloaded nvidia-nvvm
+Prepared 3 packages in 45.58s
+Uninstalled 3 packages in 7ms
+Installed 3 packages in 3ms
+ - nvidia-cuda-crt==13.5.37
+ + nvidia-cuda-crt==13.0.88
+ - nvidia-cuda-nvcc==13.5.37
+ + nvidia-cuda-nvcc==13.0.88
+ - nvidia-nvvm==13.5.37
+ + nvidia-nvvm==13.0.88
+Using Python 3.12.3 environment at: /home/akksh/serving-worklog/.venv-vllm
+nvidia-cuda-crt==13.0.88
+nvidia-cuda-nvcc==13.0.88
+nvidia-cuda-nvrtc==13.0.88
+nvidia-cuda-runtime==13.0.96
+nvidia-nvjitlink==13.5.37
+nvidia-nvvm==13.0.88
+torch==2.14.0
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+   ok  include/cuda_runtime.h
+   ok  include/crt/host_config.h
+   ok  nvvm/bin/cicc
+   ok  lib/libcudart.so.13
+== sglang
+Using Python 3.12.3 environment at: /home/akksh/serving-worklog/.venv-sglang
+Resolved 4 packages in 1ms
+Uninstalled 3 packages in 4ms
+Installed 3 packages in 3ms
+ - nvidia-cuda-crt==13.5.37
+ + nvidia-cuda-crt==13.0.88
+ - nvidia-cuda-nvcc==13.5.37
+ + nvidia-cuda-nvcc==13.0.88
+ - nvidia-nvvm==13.5.37
+ + nvidia-nvvm==13.0.88
+Using Python 3.12.3 environment at: /home/akksh/serving-worklog/.venv-sglang
+nvidia-cuda-crt==13.0.88
+nvidia-cuda-nvcc==13.0.88
+nvidia-cuda-nvrtc==13.0.88
+nvidia-cuda-runtime==13.0.96
+nvidia-nvjitlink==13.5.37
+nvidia-nvvm==13.0.88
+torch==2.14.1
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+   ok  include/cuda_runtime.h
+   ok  include/crt/host_config.h
+   ok  nvvm/bin/cicc
+   ok  lib/libcudart.so.13
+== sm_86 compile-and-run test (sglang venv toolchain)
+kernel: no error, h[31]=31 (expect 31), runtime 13000, driver 13010
+== COMPILE TEST PASS
+== FIX DONE 2026-12-02T17:04:40+00:00

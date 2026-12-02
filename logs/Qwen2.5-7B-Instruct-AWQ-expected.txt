@@ -1,0 +1,13 @@
+SHA b25037543e9394b818fdfca67ab2a00ecc7dd641
+FILE .gitattributes 1518
+FILE LICENSE 11343
+FILE README.md 6368
+FILE config.json 841
+FILE generation_config.json 243
+FILE merges.txt 1671839
+FILE model-00001-of-00002.safetensors 3996422976
+FILE model-00002-of-00002.safetensors 1574406784
+FILE model.safetensors.index.json 62662
+FILE tokenizer.json 7031645
+FILE tokenizer_config.json 7305
+FILE vocab.json 2776833
