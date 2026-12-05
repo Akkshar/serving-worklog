@@ -1,6 +1,6 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1.1, 2026-12-04** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool; see section 13. E1 and E2 were measured with v1, and E3 onwards uses v1.1.
+**Status: v1.2, 2026-12-05** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, and v1.2 only how E1's roofline counts weight bytes; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
 - Step 0 is complete except nsys in WSL2 (E6, the one item still marked *(verify)*). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
@@ -177,7 +177,7 @@ That's why they aren't used for results.
 | SLOs | Chat (W1, W4): TTFT p99 ≤ 1000 ms **and** TPOT ≤ 50 ms (≈20 tok/s per user). RAG (W2): TTFT ≤ 2000 ms, TPOT ≤ 50 ms. These are fixed now, before seeing any data |
 | Chunks per request | Reported next to ITL. ITL is measured per streamed chunk, and vLLM sometimes packs several tokens into one chunk under load: 246.5 chunks per 256-token request at c=8 in the harness test, against 256.0 for SGLang. So TPOT, not ITL, is the per-token latency used for SLOs and comparisons |
 | Thermal context | Per point, from `telemetry.csv` (`bench/points.py`):<ul><li>**throttle share:** the fraction of samples whose `clocks_event_reasons` include SW thermal `0x20`, HW slowdown `0x8`, HW thermal `0x40` or power brake `0x80`;</li><li>mean SM clock and peak temperature.</li></ul>In the step-0 harness tests, every point reached **87 °C** within ~30 s and **79–86 % of samples were thermally throttled**, even at c=1. Mean SM clock fell from ~1,540 to ~1,300 MHz between back-to-back passes, and throughput fell 7–8 %, while the memory clock held at 6,150 MHz. **Results on this laptop are thermally limited steady states**, and the write-up says so |
-| Roofline fraction (W3) | Measured batch-1 decode tok/s ÷ (358 GB/s ÷ bytes read per token). Bytes per token = the model's on-disk weight bytes (from the safetensors files, by script) plus KV-cache bytes read at the mean context length. Report it as a range from the start to the end of decode |
+| Roofline fraction (W3) | Measured batch-1 decode tok/s ÷ (358 GB/s ÷ bytes read per decode step). **Bytes per step (v1.2)** = the weight bytes one decode step reads, taken from the safetensors headers by script (`analysis/weights.py`): every tensor except the input-embedding table, of which a step reads one row, with the LM head counted once whether tied or untied; plus the KV-cache bytes read at the current context. Report it as a range from the start to the end of decode (context = input length → input + output length). v1's figure, which counted every tensor on disk, is reported next to it (section 13) |
 | Telemetry | `nvidia-smi --query-gpu=timestamp,power.draw,clocks.sm,clocks.mem,temperature.gpu,memory.used,utilization.gpu,clocks_event_reasons.active --format=csv -lms 1000`. Field names confirmed on driver 592 at step 0; `0x1` = idle. **Plus, on Windows:** `gpu-shared-mem.ps1` logs every adapter's `\GPU Adapter Memory(*)\Dedicated Usage` and `Shared Usage` at 1 Hz. The NVIDIA adapter is the one whose dedicated usage tracks `memory.used` |
 
 ## 6. Experiments
@@ -325,3 +325,20 @@ Each change is a new version, with its reason. `run.json` records every harness 
   - `force_close`, a new connection per request, also removes the race. But it raised TTFT p50 at c=8 on every request, to 0.81–0.91 ms against v1.1's 0.47–0.51 ms.
   - Retrying a request that failed before any bytes would hide other failures and break the never-retried rule behind condition 5.
 - **E1 and E2 stay v1 data and aren't re-run.** Their 36 VALID runs had no client errors, and v1.1 differs only in which connection a request gets after 2 s idle. The write-up names the client version for each experiment.
+
+### v1.2 (2026-12-05): E1's roofline counts the weight bytes a decode step reads, not the bytes on disk
+
+- **Change.** Section 5's roofline fraction now divides by the bytes one batch-1 decode step reads:
+  - every weight tensor except the input-embedding table, of which a step reads one row;
+  - the LM head once, whether tied or untied;
+  - plus the KV cache at the current context, as before.
+
+  v1 used "the model's on-disk weight bytes". This is an analysis rule only. No harness file, run, prompt, metric or validity condition changes, and no run needs repeating.
+- **Why.** The on-disk count includes bytes a decode step never reads, so it understates the ceiling.
+  - Qwen3-1.7B (M1) ties its embedding and LM head, but the checkpoint stores both copies (0.622 GB each). A serving step reads one of them, as the LM head.
+  - Qwen2.5-7B-Instruct-AWQ (M2) has an untied input embedding (1.090 GB), and a decode step reads one row of it.
+  - On disk: M1 4.063 GB, M2 5.571 GB. Read per step: M1 3.441 GB, M2 4.481 GB (`data/derived/model-bytes.json`, from `analysis/weights.py`).
+- **Found after seeing E1 data, and said so here.** Computed the v1 way, E1 put M1 at 98.9–102.6 % of the 358 GB/s ceiling, which a bandwidth-bound decode can't exceed. That's what led to reading the safetensors headers.
+  - The change uses the same bytes for both stacks, so it lowers every E1 fraction of a model by the same factor (about 15 % for M1 and 20 % for M2). It changes no comparison between the stacks.
+  - Under v1.2, E1 puts M1 at 83.8–87.2 % and M2 at 72.9–75.8 % across both stacks, from start to end of decode.
+- **v1's figure stays visible.** `e1.md` reports both, and the write-up shows the v1 number next to v1.2's, with this reason. The 358 GB/s ceiling itself is unchanged.

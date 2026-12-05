@@ -585,3 +585,98 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   - SGLang wasn't run with v1.1. It uses the same client and the same 5 s keep-alive, and its first v1.1 run will come in E3.
   - Nothing is committed.
 - **For E3 planning:** the gate passed with no margin at 02:28 after 23.6 min, even after resting to 47 °C. Cold nights or early mornings are the reliable window for now.
+
+### 2026-12-05: v1.1 committed (local only, no push)
+
+- With the user's approval, `diag/commit-v1.1.sh` made two commits in `~/serving-worklog`, using the user's Windows git identity passed in through env vars, as `freeze-v1.sh` did:
+  - `82c6c13` "Add post-freeze run tooling": `win/run-order.ps1` (rest step), `win/asus-settings.ps1` and the `env/` ASUS / Armoury Crate snapshots, `bench/make_order.py`, `bench/valid_cells.py`, the `bench/sync.sh` change, and the P0-latch / gate checks in `diag/`.
+  - `ac79e36` "PROTOCOL v1.1: expire pooled client connections after 2 s idle": `bench/client.py` (sha256 `a5656582…`, checked before committing), `PROTOCOL.md`, `docs/step0-log.md`, `README.md`, and `diag/keepalive*`, `failed-reqs.sh`, `retry-test-v11.ps1` and `commit-v1.1.sh`. Tagged **`protocol-v1.1`** (lightweight, like `protocol-v1`).
+- Before committing: the repo has no remote, PROTOCOL.md differed from the v1 copy only by the v1.1 status line, the section 4 paragraph and section 13, and every `bench/` and `win/` file matched this folder.
+- Still untracked: 44 run folders under `data/raw` (E1+E2 plus gate-refused and INVALID runs), and `runs/order-e1e2.txt` isn't in the repo yet. Files were added by explicit path, so neither was touched.
+
+### 2026-12-05 late morning: E1+E2 raw data committed; analysis v0 (tables, no plots yet)
+
+- **Data commit `51a82c6`** (approved, local, no push, by `diag/commit-data-e1e2.sh`): `data/raw` exactly as written, plus `runs/order-e1e2.txt`, the pre-registered order written at 02:15 on Dec 3, a minute after the freeze. That's 44 run folders:
+  - 36 VALID, one per cell;
+  - 4 INVALID: two on condition 2 (Steam on the dGPU) and two from the keep-alive race;
+  - 4 stopped at the cooldown gate with nothing measured (no `run.json`).
+- **Analysis scripts:** `GPU\analysis\` is mirrored into `~/serving-worklog/analysis/` by `analysis/run.sh` and run with the frozen `.venv-vllm` Python (numpy 2.3.5 only).
+  - `weights.py`, `collect.py`, `e1.py`, `e2.py`, with shared definitions in `common.py`. Per-point metrics come from `bench/points.py`.
+  - Outputs go to `data/derived/` (CSV + `.md` + `MANIFEST.json` with the repo commit and every script and output hash). The `.md` files are copied to `GPU\analysis\out\`.
+  - **Checks:** all 180 points from VALID runs match the client's own `summary.json`. `run.sh` hashes the `data/raw` file list (names, sizes, mtimes) before and after, and stops if anything changed. It didn't.
+  - Not committed yet. No plots yet: no venv has matplotlib.
+- **Bug caught before it reached a table:** the second number in each `chunks` entry is the chunk's text length in characters (`client.py:104`), not a token count.
+  - My first early/late decode rates used it as a token count and gave 97–101 tok/s for M2, above its ceiling.
+  - At c=1 every chunk carries one token (chunk count = completion tokens), so chunk index is now used, only on requests where that holds.
+- **E1 (batch-1 decode, W3):** median of 3 [min–max], decode tok/s = 1000 / TPOT p50.
+  - M1: vLLM 86.9 [86.1–88.0], SGLang 88.8 [88.7–89.3].
+  - M2: vLLM 58.2 [57.3–59.6], SGLang 60.1 [60.1–61.0].
+  - No clear difference between stacks on decode or TTFT (section 8 rule).
+- **PROTOCOL problem: the v1 roofline definition gives over 100 % for M1.** v1 counts every safetensors tensor as read per token.
+  - Qwen3-1.7B's embedding is tied but stored twice (0.622 GB each), and Qwen2.5-7B-AWQ's untied input embedding (1.090 GB) has only one row read per decode step.
+  - Weights: on disk 4.063 / 5.571 GB; read per step 3.441 / 4.481 GB (M1 / M2).
+  - M1 at 358 GB/s: v1 gives 98.9 → 100.4 % (vLLM) and 101.2 → 102.6 % (SGLang); read-per-step gives 83.8 → 85.3 % and 85.7 → 87.2 %.
+  - M2, across both stacks and from start to end of decode: v1 gives 90.7–94.1 %; read-per-step gives 72.9–75.8 %.
+  - `e1.md` shows both. Whether the write-up's primary figure moves to read-per-step needs a v1.2 decision.
+- **Thermal drift inside E1 runs.** The 32 requests run one after another while the GPU heats; every W3 point had a throttled share of 1.00.
+  - Median per-request rate, first 4 → last 8 requests: M1 91.0 → 85.7 (vLLM) and 92.7 → 87.9 (SGLang); M2 69.9 → 56.0 and 69.3 → 57.4.
+  - Within a request, decode barely slows as the context grows (M2 vLLM 59.5 → 58.5).
+  - So M2 loses about a fifth of its decode rate to heat, against about 6 % for M1. Mean SM clock was 771 / 736 MHz for M2 against 1,141 / 1,125 for M1.
+  - Reading (not tested): AWQ's dequantisation makes M2 decode depend on the throttled SM clock, while BF16 M1 stays closer to bandwidth-bound.
+- **E2 tally over 28 (model, workload, c) points**, counting a difference only under the section 8 rule:
+
+  | Metric | vLLM better | SGLang better | No clear difference |
+  |---|---|---|---|
+  | Output tok/s | 3 | 0 | 25 |
+  | TTFT p50 | 6 | 2 | 20 |
+  | TPOT p50 | 1 | 8 | 19 |
+  | Goodput | 5 | 0 | 23 |
+
+  - vLLM has higher output tok/s on M1 W1 at c = 16, 32 and 64 (1.23×, 1.17×, 1.13×).
+  - SGLang has lower TPOT p50 on M1 W2 at c=2 and c = 8–64 (1.15–1.18×), and on M2 W1 at c = 32 and 64 (1.36×, 1.35×).
+- **Not done:**
+  - plots;
+  - committing `analysis/` and `data/derived/`;
+  - the v1.2 decision on the roofline definition;
+  - the E3 rates, which come from these E2 curves.
+
+### 2026-12-05 midday: PROTOCOL v1.2, E1's roofline counts bytes read per decode step (user's decision)
+
+- **The user chose v1.2** over keeping v1 with both figures shown.
+- **PROTOCOL.md:** the status line, the section 5 "Roofline fraction" row, and a new section 13 entry giving the change, the reason and how it was found.
+  - The bytes per decode step are now every weight tensor except the input-embedding table, plus the LM head once, plus the KV cache at the current context.
+  - The entry says plainly that this was found after seeing E1 data, because v1's on-disk count put M1 above 100 %.
+- **Analysis:** `e1.py` and `weights.py` now make the v1.2 figure the primary column and keep v1's next to it "for reference". The rebuilt `e1.md`:
+  - M1: 83.8 → 85.3 % (vLLM) and 85.7 → 87.2 % (SGLang). v1 gave 98.9 → 100.4 % and 101.2 → 102.6 %.
+  - M2: 72.9 → 73.4 % (vLLM) and 75.3 → 75.8 % (SGLang). v1 gave 90.7 → 91.1 % and 93.6 → 94.1 %.
+  - Ranges run from start to end of decode. The same factor applies to both stacks of a model, so no stack comparison changes.
+- **No harness file changed**, so runs are unaffected and nothing needs re-running.
+- **Not committed.** The repo still has PROTOCOL v1.1. Committing v1.2 (and tagging `protocol-v1.2`) together with `analysis/` and `data/derived/` needs approval.
+
+### 2026-12-05 afternoon: analysis venv and the five v0 charts (E1 drift is SM-clock throttling, not rising temperature)
+
+- **Analysis venv (user approved the install):** `analysis/make-venv.sh` builds `~/serving-worklog/.venv-analysis` with matplotlib 3.11.2 and numpy 2.3.5 (11 packages, about 37 MB). The freeze is in `env/freeze-analysis.txt`. The table steps still run on the frozen `.venv-vllm`; only the plot steps use the new venv.
+- **Charts** in `docs/img/` (copied to `GPU\analysis\out\`), built by `analysis/plot_e1.py` and `plot_e2.py` from `data/derived` only. Every title and subtitle number is computed from the derived tables.
+  - `e1-decode.png`: batch-1 decode against the v1.2 ceiling per model and stack.
+  - `e1-thermal.png`: per-request decode rate and SM clock against send order.
+  - `e2-throughput.png`, `e2-tpot-vs-throughput.png`, `e2-ttft.png`: 2 × 2 small multiples (M1, M2 × W1, W2), with the KV-limited region shaded, a section 8 tally in each title, and SLO lines.
+- **Layout checked by eye** after each render. `plotstyle.py` wraps titles to the figure width. Its `place()` puts each in-panel label where it covers no marker, line or error bar, and prints a warning when it can't. The final run printed none.
+- **E1 drift is SM-clock throttling.** The earlier entry's wording, "while the GPU heats", was wrong. The temperature is flat at 85–87 °C over every measured request, and SW thermal slowdown (0x20) is the only clock-event reason, in all 2,736 telemetry samples. To hold that temperature, the driver lowers the SM clock and power as the run goes on:
+
+  | Model | Stack | SM MHz, first 4 → last 8 | Power W | Decode tok/s, first 4 → last 8 |
+  |---|---|---|---|---|
+  | M1 | vLLM | 1,367 → 1,042 | 95.1 → 78.5 | 91.0 → 85.7 |
+  | M1 | SGLang | 1,346 → 1,030 | 94.9 → 78.7 | 92.7 → 87.9 |
+  | M2 | vLLM | 1,079 → 686 | 90.6 → 77.1 | 69.9 → 56.0 |
+  | M2 | SGLang | 1,030 → 638 | 88.2 → 77.3 | 69.3 → 57.4 |
+
+  - The memory clock stays at 6,150 MHz throughout.
+  - M1 loses 23–24 % of its SM clock but only 5–6 % of its decode rate. M2 loses 36–38 % and 17–20 %. M2's decode depends on the SM clock much more than M1's.
+  - Reading (not tested): AWQ dequantisation makes M2 decode partly compute-bound. That would also fit M2 sitting further below its bandwidth ceiling (73–76 % against 84–87 %).
+- **`e1.py` additions:**
+  - per-request SM MHz, power and max temperature in `e1-requests.csv`;
+  - per run, first-4 / last-8 SM MHz and power, the temperature and memory-clock range over the measured windows, and the reason codes with sample counts;
+  - a "Clocks across the run" table in `e1.md`.
+  - Telemetry is parsed the way `bench/points.py` parses it.
+- **E2 titles** now lead with the "no clear difference" count, and the subtitle gives the breakdown. Output tok/s: 25 of 28 with no clear difference, vLLM better at 3. TPOT p50: 19, SGLang better at 8, vLLM at 1. TTFT p50: 20, vLLM better at 6, SGLang at 2.
+- **Not committed:** `analysis/`, `data/derived/`, `docs/img/`, `env/freeze-analysis.txt` and PROTOCOL v1.2. Committing them needs approval.
