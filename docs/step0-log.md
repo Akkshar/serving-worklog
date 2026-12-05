@@ -680,3 +680,80 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   - Telemetry is parsed the way `bench/points.py` parses it.
 - **E2 titles** now lead with the "no clear difference" count, and the subtitle gives the breakdown. Output tok/s: 25 of 28 with no clear difference, vLLM better at 3. TPOT p50: 19, SGLang better at 8, vLLM at 1. TTFT p50: 20, vLLM better at 6, SGLang at 2.
 - **Not committed:** `analysis/`, `data/derived/`, `docs/img/`, `env/freeze-analysis.txt` and PROTOCOL v1.2. Committing them needs approval.
+
+### 2026-12-05 afternoon: PROTOCOL v1.2 and analysis v0 committed (user approved; local, no push)
+
+- **Made by `diag/commit-v1.2.sh`**, the same way as the v1.1 commits: files added by explicit path, git identity from env vars, no remote, no attribution lines.
+- **`b8810ba`, tagged `protocol-v1.2`:** PROTOCOL v1.2, the README (status v1.2, plus rows for `analysis/`, `data/derived/`, `docs/img/` and `runs/`), `docs/step0-log.md`, `env/freeze-analysis.txt`, the ten `analysis/` scripts and the commit script itself.
+- **`915cb2c`:** `data/derived/` (11 files) and `docs/img/` (5 charts).
+  - These were rebuilt by `analysis/run.sh` at the tag on a clean tree, so `MANIFEST.json` records `b8810ba` with no uncommitted change.
+  - Before this run, `run.sh` was changed so the manifest's "dirty" check ignores `docs/img/`.
+- **Checks:** `data/raw` was unchanged across the rebuild (`run.sh` checks this), all 180 VALID points still match the client summaries, and `git status` is clean outside the ignored `data/test`.
+
+### 2026-12-05 midday: E3 Poisson rates picked from E2; E3 order written (not run, not committed)
+
+- **Rule.** PROTOCOL section 4 fixes 6 rates × 200 requests with a fixed arrival seed, picked "after E2 so they bracket the point where latency starts to blow up". `bench/make_order_e3.py` makes the pick from the committed `data/derived/e2.csv` (protocol-v1.2), before any E3 data exists. It applies one rule to every (model, workload), and both stacks get the same rates.
+  - G* = the best E2 goodput (median of 3) over every c and both stacks.
+  - X* = the best E2 request throughput (output tok/s ÷ output length) over every c and both stacks.
+  - The 6 rates are spaced geometrically from 0.5 × G* (inside the SLO for both stacks) to 1.1 × X* (past both stacks' capacity), each rounded to 2 significant figures. So the SLO knee and the saturation point both fall inside the sweep.
+
+  | Model, workload | G*, req/s | X*, req/s | Rates, req/s | Est. measured time per run |
+  |---|---|---|---|---|
+  | M1 W1 | 3.416 (vLLM c=16) | 4.018 (vLLM c=32) | 1.7, 2.1, 2.5, 3, 3.7, 4.4 | 8 min |
+  | M1 W2 | 1.309 (SGLang c=4) | 1.434 (SGLang c=8) | 0.65, 0.78, 0.93, 1.1, 1.3, 1.6 | 21 min |
+  | M2 W1 | 0.803 (SGLang c=4) | 1.791 (vLLM c=16) | 0.4, 0.55, 0.76, 1, 1.4, 2 | 27 min |
+  | M2 W2 | 0.403 (vLLM c=2) | 0.494 (vLLM c=4) | 0.2, 0.25, 0.3, 0.37, 0.45, 0.54 | 64–65 min |
+
+  - Measured time is estimated as 200 ÷ min(rate, that stack's E2 capacity) per rate, plus the 2 s gap.
+  - All 24 runs come to about 12.1 h of measurement, plus server start/stop (about 1–1.5 min per run), the gate and the rest step. M2 W2 is about half of it, because 200 requests at 0.2–0.3 req/s take 11–17 min per rate. That will take two or more late-night sessions.
+  - At the top rate the server queue peaks at about 10–65 s of waiting (from 200 ÷ capacity − 200 ÷ rate; M2 W2 is the worst), well under the client's 300 s read timeout.
+- **`runs/order-e3.txt`:** 24 lines, laid out as PROTOCOL section 7 requires: repeat-major, stack order alternating, rates ascending in r1 and r3 and descending in r2. Each list is written `rate:<list>`.
+- **Tooling, not measurement:**
+  - `run-order.ps1` sends a `rate:` list to `run.ps1 -Rate`.
+  - `bench/valid_cells.py` now adds the pattern (`rate` or `c`, from `run.json` `sweep_args`) to each cell key, so E2's VALID runs don't mark E3 cells as done.
+  - Checked by a dry run of both orders (E1+E2 still all VALID; E3 lines become `-Rate` calls) and an argument-binding test against a stand-in script.
+- **Before the first E3 session:**
+  - Run one short open-loop `-Test` run per stack. SGLang hasn't run the v1.1 client yet, and open loop hasn't run on a real server.
+  - Then make `analysis/collect.py` and `e2.py` split runs by pattern. `common.conc()` raises an error on `rate=` points, so `run.sh` would fail loudly, not mix E3 into E2.
+
+### 2026-12-05 12:40: open-loop -Test runs queued for tonight (before E3)
+
+- **What:** `diag/test-e3-openloop.ps1` runs one `-Test` run per stack, vLLM then SGLang. Each is M1 W1 at rates 0.25 and 4.4 req/s with 40 requests per rate (`run.ps1 -Rate 0.25,4.4 -NumRequests 40`), and goes to `data/test`.
+  - 0.25 req/s leaves Poisson gaps of several seconds (about 11 of 39 over the servers' 5 s keep-alive), the case where v1's pool race would recur.
+  - 4.4 req/s is E3's top M1 W1 rate, past both stacks' E2 capacity.
+  - Why: SGLang hasn't run the v1.1 client, and open loop has only run against the stand-in server.
+- **How:**
+  - It waits until 2026-12-06 01:00, then for each stack makes up to 4 attempts, as `retry-test-v11.ps1` does: chroma idle, rest to ≤ 47 °C (45 min max), then a campaign / AC / Steam check and `run.ps1 -Test`.
+  - Exit 4 (gate not met) tries again. If Steam is open, a campaign process runs or the laptop is off AC when a run is due, the job stops.
+  - Started as a background task of the Claude session at 12:40 (pid 25252); it logs to `runs-win\test-e3-openloop-20261206.log`.
+- **Check:** after both runs, `diag/check-e3-test.py` writes its results into the same log:
+  - the verdict and the 7 conditions, `client_version`, errors, exact tokens, and whether `points.py` matches the summary;
+  - the arrival schedule recomputed from the seed against the recorded send times (lateness must be under 100 ms);
+  - gaps over 2 s and 5 s;
+  - that both stacks got the same schedule.
+
+  Tried on the CPU-only stand-in server (two fake runs, rates 2 and 4.4, 12 requests each): every check passed, with lateness at most 3.4 ms and the two runs' schedules within 2.1 ms.
+- **Needs from the user:** Steam closed, AC power and the laptop awake overnight, as on earlier nights. Leave the Claude app open: the job is its background task.
+- **12:56 change (user asked to start now):** the 01:00 job (pid 25252) was stopped by PID before it did anything. It was relaunched with no start time and 20 attempts per stack, so it keeps trying through the day into tonight (a rest timeout is 45 min per attempt). It runs as pid 12056 and logs to `runs-win\test-e3-openloop-20261205.log`; the first REST read was P0 at 50 °C. The daytime cooldown gate has failed before (52.9 °C), so the runs may not start until late evening or night.
+
+### 2026-12-05 13:45: open-loop -Test runs on both stacks, VALID, all checks pass
+
+- **The cooldown gate passed at midday.** For vLLM the rest step read 48–57 °C (P0) from 12:56 and reached 47 °C at 13:20, 23 min. For SGLang it went from 60 °C to 47 °C in 1.6 min (13:35:21 to 13:36:56).
+  - vLLM: `data/test/20261205T075008Z-vllm-M1-W1-r1`, run.ps1 exit 0.
+  - SGLang: `data/test/20261205T080659Z-sglang-M1-W1-r1`, run.ps1 exit 0.
+  - Both runs: VALID on all 7 conditions, `client_version` v1.1, 0 errors, exact tokens, and `points.py` matches the client summary at every point.
+- **SGLang's first v1.1 run** passed, and so did open loop on real servers. At 0.25 req/s, each run had 21 gaps over 2 s and 13 over 5 s (the servers' keep-alive), all with 0 errors, so the case behind v1's race was exercised on both stacks.
+- **Schedule:**
+  - The client kept to the seeded arrival times: lateness median 0.5–1.1 ms, max 11.2 ms.
+  - Both stacks got the same schedule, to within 2.4 ms.
+  - At 4.4 req/s the first 40 seeded arrivals come at 5.70 req/s. That is the seed, not the client: recomputing from `default_rng([0, 4400])` gives 5.696.
+- **Test runs, not data.** At 4.4 req/s × 40 requests, SGLang's TTFT p99 was 3,124 ms against vLLM's 234 ms (goodput 2.07 against 3.21 req/s). These are `-Test` runs with 40 requests each, so they are not E3 results.
+- **For the E3 analysis:** with 200 requests, the fixed seed makes the realised offered rate differ from the nominal one by −9 % to +18 %. The realised rates are still in order within every list, and both stacks see identical arrivals. So E3 should plot and report goodput against the realised rate (from send times), with the nominal rate as the label.
+
+  | Model, workload | Nominal → realised req/s (200 requests, seed 0) |
+  |---|---|
+  | M1 W1 | 1.7 → 2.005, 2.1 → 2.291, 2.5 → 2.402, 3 → 3.120, 3.7 → 3.561, 4.4 → 4.332 |
+  | M1 W2 | 0.65 → 0.638, 0.78 → 0.836, 0.93 → 0.952, 1.1 → 1.035, 1.3 → 1.254, 1.6 → 1.674 |
+  | M2 W1 | 0.4 → 0.443, 0.55 → 0.545, 0.76 → 0.815, 1 → 1.103, 1.4 → 1.279, 2 → 1.846 |
+  | M2 W2 | 0.2 → 0.199, 0.25 → 0.264, 0.3 → 0.288, 0.37 → 0.376, 0.45 → 0.480, 0.54 → 0.519 |
+- **E3 is ready to run** from `runs/order-e3.txt` with `run-order.ps1` (24 runs, about 12 h of measurement). Still open: the E3 tooling commit (`make_order_e3.py`, `valid_cells.py`, `run-order.ps1`, the order file and the `diag/` test scripts), and making `analysis/` split open-loop runs before the next `run.sh`.
