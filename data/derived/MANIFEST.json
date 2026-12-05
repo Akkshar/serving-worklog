@@ -1,0 +1,39 @@
+{
+ "generated_utc": "2026-12-05T06:49:59+00:00",
+ "repo_head": "b8810ba23bfc7cdf54e5974234b7e93d4da056f7",
+ "repo_dirty_outside_derived": [],
+ "numpy": "2.3.5",
+ "matplotlib": "3.11.2",
+ "images": {
+  "e1-decode.png": "2ef0cebc008dab54c386dca25510d2b870cdfc704543831574bfc6e9c435ccf8",
+  "e1-thermal.png": "3af7231b10369ecaf1ae3472d488dafe31943d60b8b8ffb46532a7948f4f404b",
+  "e2-throughput.png": "5f32e2f5cdad1fbfabcd749b231b5fca8722443b5feb6e19d1a5081198e6ed76",
+  "e2-tpot-vs-throughput.png": "68e027b5e8e60d33a5bcb7b467a8e36e9c3b0f58b767b17eeabb5666d10c7a67",
+  "e2-ttft.png": "73746ddee3d5fe93b0d5f6712f1f0b3a4cf9335c9d097536e85528644ea40634"
+ },
+ "scripts": {
+  "collect.py": "6ce48c605765bea6207a0855f5657f5a578fdbcf8dc417f18bc39e6769a82ae1",
+  "common.py": "61eaa5adc37d8cdb05718d0298332abb7f453fba97c88911f2e56dfb4ac10626",
+  "e1.py": "b23adf1658f35d252baa1c71b14919d9e399246472d674980caf85351842ec2e",
+  "e2.py": "5f1ed230fcb1e7edafa9330d32e1081812b3286582182514aca3328a5573aac7",
+  "make-venv.sh": "25c5c985eac24aae4fa9ac23c1ec60f33fe61166c8ea14e9c69cd1546a6c220d",
+  "plot_e1.py": "db702d56614a17a320906a4277139aef7e76b819913975ab67807752f852e9db",
+  "plot_e2.py": "9737592f39fa10132400ded6927aeeb2abf9af33b5810d690cd89ef6fc4239bb",
+  "plotstyle.py": "6ef6607aaa4f90c18c904e57455e0c4a74e955f720134a7e17d71ec913114a6f",
+  "run.sh": "66fb6ee7a3c15c162d84df3271f70f93d98e91b979759b55a1100429a4d076cf",
+  "weights.py": "74268db9754ec7a90934017ccd1763988ae9e92f5d90fd6e2501c0993d6c18df"
+ },
+ "bench_points_py": "ca74f00c0e305d7f5c94cfa8ee5a121bc766c9c64667d8b72e95c2238d49d917",
+ "outputs": {
+  "e1-requests.csv": "050189e494be74e84d1284f9bcbefd49456a2a76c51735dcbdba076d3674f25f",
+  "e1-runs.csv": "db71183155ed0a14513ba3f0214b7f248723f11629297bdc2bf95afe88e01ad0",
+  "e1.csv": "30b810e3f0563a8b4063c0abffe66216533c2d917eb3110ebaab2f29836f013e",
+  "e1.md": "dc49ab4e60b50900b80ad6fbf15590f9ccaf8196c566190efd7c5e39b29bf455",
+  "e2-compare.csv": "6d2ebd458c03a92d45ef6ee19f920dc464afc9567d5659f4f094292d7434a897",
+  "e2.csv": "85792139bd6f3074a0d8a829359f8b69bd8bb77f2b4e5d76b7d32cfbff9f201c",
+  "e2.md": "b06c15f74b357cb232272a53019f383df6a0e43233491a2e311332ed573fc5ca",
+  "model-bytes.json": "9e7ebb3c7fad21d257fb89d51898a2b8476b96430d1469f8926c915ef3507ce2",
+  "points.csv": "3210b36cedeae94ba27ab98bc57e42fc6621e00556b18c9359480b0aabd620b9",
+  "runs.csv": "aa43945ab3e5f9401767fd5bd3581fb056f7da547d575e4fbaa60cf6de151bfb"
+ }
+}

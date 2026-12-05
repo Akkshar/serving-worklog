@@ -1,0 +1,43 @@
+{
+ "M1": {
+  "model": "M1",
+  "dir": "/home/akksh/models/Qwen3-1.7B",
+  "revision": "Qwen/Qwen3-1.7B 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "tensors": 311,
+  "tie_word_embeddings": true,
+  "stores_lm_head": true,
+  "groups": {
+   "input_embedding": 622329856,
+   "layers": 2818816000,
+   "other": 4096,
+   "lm_head": 622329856
+  },
+  "dtypes": {
+   "BF16": 4063479808
+  },
+  "on_disk_bytes": 4063479808,
+  "read_per_step_bytes": 3441149952,
+  "safetensors_file_bytes": 4063515592
+ },
+ "M2": {
+  "model": "M2",
+  "dir": "/home/akksh/models/Qwen2.5-7B-Instruct-AWQ",
+  "revision": "Qwen/Qwen2.5-7B-Instruct-AWQ b25037543e9394b818fdfca67ab2a00ecc7dd641",
+  "tensors": 731,
+  "tie_word_embeddings": false,
+  "stores_lm_head": true,
+  "groups": {
+   "layers": 3390750720,
+   "input_embedding": 1089994752,
+   "lm_head": 1089994752,
+   "other": 7168
+  },
+  "dtypes": {
+   "I32": 3288133632,
+   "F16": 2282613760
+  },
+  "on_disk_bytes": 5570747392,
+  "read_per_step_bytes": 4480752640,
+  "safetensors_file_bytes": 5570829760
+ }
+}
