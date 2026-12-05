@@ -1,0 +1,14 @@
+{
+  "run_id": "20261203T154533Z-sglang-M1-W2-r1",
+  "kind": "raw",
+  "note": "order order-e1e2.txt",
+  "ac_start": true,
+  "campaign_free_start": true,
+  "win_gpu_apps_start": [],
+  "windows_start": "2026-12-03T21:15:34.3864471+05:30",
+  "ac_end": true,
+  "campaign_free_end": true,
+  "win_gpu_apps_end": [],
+  "windows_end": "2026-12-03T21:31:13.1829282+05:30",
+  "run_sh_exit": 0
+}

@@ -1,0 +1,14 @@
+{
+  "run_id": "20261203T162453Z-vllm-M2-W1-r1",
+  "kind": "raw",
+  "note": "order order-e1e2.txt",
+  "ac_start": true,
+  "campaign_free_start": true,
+  "win_gpu_apps_start": [],
+  "windows_start": "2026-12-03T21:54:54.3949223+05:30",
+  "ac_end": true,
+  "campaign_free_end": true,
+  "win_gpu_apps_end": [],
+  "windows_end": "2026-12-03T22:25:03.7145447+05:30",
+  "run_sh_exit": 4
+}

@@ -1,0 +1,14 @@
+{
+  "run_id": "20261203T200938Z-sglang-M2-W1-r1",
+  "kind": "raw",
+  "note": "order order-e1e2.txt; rest 1s to 47C (target <=47C, poll 30s)",
+  "ac_start": true,
+  "campaign_free_start": true,
+  "win_gpu_apps_start": [],
+  "windows_start": "2026-12-04T01:39:39.6325325+05:30",
+  "ac_end": true,
+  "campaign_free_end": true,
+  "win_gpu_apps_end": [],
+  "windows_end": "2026-12-04T01:52:39.7697171+05:30",
+  "run_sh_exit": 0
+}

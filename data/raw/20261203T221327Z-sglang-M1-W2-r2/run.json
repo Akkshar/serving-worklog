@@ -1,0 +1,85 @@
+{
+ "run_id": "20261203T221327Z-sglang-M1-W2-r2",
+ "stack": "sglang",
+ "stack_version": "1.0.0",
+ "model": "M1",
+ "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "workload": "W2",
+ "sweep_args": [
+  "--concurrency",
+  "64,32,16,8,4,2,1",
+  "--warmup",
+  "20"
+ ],
+ "kv_tokens": 11520,
+ "server_cmd": [
+  "/home/akksh/serving-worklog/.venv-sglang/bin/python",
+  "-m",
+  "sglang.launch_server",
+  "--model-path",
+  "/home/akksh/models/Qwen3-1.7B",
+  "--served-model-name",
+  "m",
+  "--port",
+  "30000",
+  "--context-length",
+  "4096",
+  "--random-seed",
+  "0",
+  "--max-total-tokens",
+  "11520",
+  "--mem-fraction-static",
+  "0.75"
+ ],
+ "server_extra": "",
+ "server_started_utc": "2026-12-03T22:16:26.073Z",
+ "server_stopped_utc": "2026-12-03T22:27:48.530Z",
+ "server_ready_s": 37.4,
+ "client_exit": 0,
+ "preflight": {
+  "free_mib": 8017,
+  "display_active": "Disabled",
+  "pstate": "P0",
+  "compute_apps": "",
+  "gate_mean_c": 50.0,
+  "gate_wait_s": 174
+ },
+ "post": {
+  "free_mib": 8017
+ },
+ "harness_sha256": {
+  "client.py": "f9c58124a64e2b535b351164624201aa7a275b07d022863d5b72945769b1ebd7",
+  "crosscheck.py": "6bdfe661dc6918e53dad5187f25b0236ce7af85803263543b6e8c11299e0fbc8",
+  "env_snapshot.py": "da916e166e923822018cfdfa9ac1c0497ceb8559f908a31d7ea4c5b3ddd1df21",
+  "make_order.py": "ab59e16b1c2b41bfde11b1cca8fb62f5e16a706a4e619e2df320afdbd6b21eb4",
+  "points.py": "ca74f00c0e305d7f5c94cfa8ee5a121bc766c9c64667d8b72e95c2238d49d917",
+  "run.sh": "9c62c991185150a13ac2e5d46f96ef0b1faca79fd5ae297a1bd971f66d184120",
+  "servers.sh": "069b9b3ad4fac7b930e2c9f87690fc05a9de3970ced8b70a5de3fa64b183b4cf",
+  "sync.sh": "72a80d1559e2baec73723ec4d41a08208e974a1719689c425ea7f90e53aa2841",
+  "valid_cells.py": "597588cf1d8fd378c801635882b68ebe1c0ddfe4f798db5f957d3ab05724c35c",
+  "validate.py": "8df2bcf4aeb4a769541ce45072a0296b4fab8f4ea1a61366bc2ad88c9abe7179"
+ },
+ "validity": {
+  "valid": true,
+  "conditions": {
+   "1_ac_power": true,
+   "2_gpu_exclusive": true,
+   "3_cooldown_gate": true,
+   "4_exact_tokens": true,
+   "5_no_errors": true,
+   "6_standard_mode_free_vram": true,
+   "7_no_spill": true
+  },
+  "spill": {
+   "checked": true,
+   "adapter": "0x0000ef32",
+   "samples_measured": 624,
+   "dedicated_max_measured_mib": 5955,
+   "shared_at_warmup_end_mib": 147,
+   "shared_max_measured_mib": 147,
+   "startup_dedicated_max_mib": 5955,
+   "startup_shared_max_mib": 147
+  },
+  "checked_utc": "2026-12-03T22:27:52+00:00"
+ }
+}
