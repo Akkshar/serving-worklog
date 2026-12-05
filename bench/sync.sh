@@ -6,5 +6,5 @@ set -euo pipefail
 SRC=/mnt/c/Users/akksh/OneDrive/Desktop/GPU
 mkdir -p "$HOME/serving-worklog/bench" "$HOME/serving-worklog/win"
 cp -p "$SRC"/bench/*.py "$SRC"/bench/*.sh "$HOME/serving-worklog/bench/"
-cp -p "$SRC"/{run.ps1,gpu-shared-mem.ps1,check-with-spill.ps1,ramp-with-spill.ps1} "$HOME/serving-worklog/win/"
+cp -p "$SRC"/{run.ps1,run-order.ps1,asus-settings.ps1,gpu-shared-mem.ps1,check-with-spill.ps1,ramp-with-spill.ps1} "$HOME/serving-worklog/win/"
 chmod +x "$HOME/serving-worklog/bench/"*.sh "$HOME/serving-worklog/bench/"*.py

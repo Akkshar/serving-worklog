@@ -1,0 +1,60 @@
+# #7 serving worklog: execute a pre-registered order file line by line through run.ps1 (PROTOCOL section 7).
+# - Skips lines that already have a VALID run in data/raw (so a session can resume after an interruption).
+# - An INVALID run is kept and re-run once, right away. A second INVALID is logged and the order moves on;
+#   it gets re-run in a later session.
+# - Stops the whole session if run.ps1 refuses to start (campaign process, battery, GPU not clean, cooldown timeout).
+# - Rest step (added 2026-12-03 22:3x IST, from run 9 of the E1+E2 session): before every run.ps1 call, read the GPU
+#   temperature once every $RestPollS seconds until a reading is <= $RestTargetC, then hand over to run.ps1 unchanged.
+#   Why: with the dGPU latched in P0 at idle, the frozen gate's own 1 Hz polling heats it to a 50-53 C equilibrium
+#   after a run, so the gate (mean of 10 one-second samples <= 50 C, run.sh) can time out; one query per 30 s lets it
+#   sit at 46-48 C. The frozen gate and every bench file stay unchanged; the rest result goes into each run's note.
+#   After $RestMaxS without reaching the target, run.ps1 is called anyway and the frozen gate decides.
+# Usage: pwsh -File run-order.ps1 -Order C:\...\GPU\runs\order-e1e2.txt [-DryRun] [-MaxRuns 6]
+param([Parameter(Mandatory)][string]$Order, [switch]$DryRun, [int]$MaxRuns = 0,
+      [int]$RestTargetC = 47, [int]$RestPollS = 30, [int]$RestMaxS = 2700)
+$here = 'C:\Users\akksh\OneDrive\Desktop\GPU'
+$distro = 'Ubuntu-24.04'
+$log = Join-Path $here "runs-win\order-session-$(Get-Date -Format yyyyMMddTHHmmss).log"
+New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
+function Write-Log($m) { $line = "$(Get-Date -Format s) $m"; $line; Add-Content -Path $log -Value $line }
+function Wait-GpuRest {
+  $t0 = Get-Date
+  while ($true) {
+    $raw = (& nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1)
+    $t = [int]("$raw".Trim())
+    $el = [int]((Get-Date) - $t0).TotalSeconds
+    if ($t -le $RestTargetC) { return "rest ${el}s to ${t}C (target <=${RestTargetC}C, poll ${RestPollS}s)" }
+    if ($el -ge $RestMaxS) { return "rest timeout ${el}s at ${t}C (target <=${RestTargetC}C); frozen gate decides" }
+    Start-Sleep -Seconds $RestPollS
+  }
+}
+
+# Which (repeat, stack, model, workload) cells already have a VALID raw run?
+$validList = & wsl.exe -d $distro -- python3 /mnt/c/Users/akksh/OneDrive/Desktop/GPU/bench/valid_cells.py
+$valid = @{}; foreach ($v in $validList) { if ($v) { $valid[$v.Trim()] = $true } }
+
+$done = 0
+foreach ($line in Get-Content $Order) {
+  if ($line -match '^\s*(#|$)') { continue }
+  $f = $line.Trim() -split '\s+'
+  if ($f.Count -ne 5) { Write-Log "SKIP malformed line: $line"; continue }
+  $rep, $stack, $model, $wl, $conc = $f
+  $key = "$rep $stack $model $wl"
+  if ($valid.ContainsKey($key)) { Write-Log "already VALID: $key"; continue }
+  if ($MaxRuns -and $done -ge $MaxRuns) { Write-Log "MaxRuns $MaxRuns reached; stopping"; break }
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    $cmd = "run.ps1 -Stack $stack -Model $model -Workload $wl -Concurrency $conc -Repeat $rep"
+    if ($DryRun) { Write-Log "DRY-RUN would rest to <=${RestTargetC}C, then run: $cmd"; break }
+    $rest = Wait-GpuRest
+    Write-Log "REST: $rest"
+    Write-Log "START ($attempt/2): $cmd"
+    & pwsh -NoProfile -File (Join-Path $here 'run.ps1') -Stack $stack -Model $model -Workload $wl -Concurrency $conc -Repeat ([int]$rep) -Note "order $(Split-Path $Order -Leaf); $rest" 2>&1 |
+      ForEach-Object { Add-Content -Path $log -Value $_; $_ } | Select-Object -Last 12
+    $rc = $LASTEXITCODE
+    if ($rc -eq 0) { Write-Log "VALID: $key"; break }
+    if ($rc -in 2, 3, 4, 5) { Write-Log "run.ps1 refused to start (exit $rc); stopping the session"; exit $rc }
+    Write-Log "INVALID (exit $rc): $key"
+  }
+  $done++
+}
+Write-Log "session end; runs started: $done"
