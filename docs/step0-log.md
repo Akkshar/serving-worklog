@@ -316,3 +316,272 @@ The question: does M2 stay spill-free **under load**, not just at startup? W2 (2
 - So PROTOCOL §4 now runs every sweep in full and marks KV-limited points (c × (input + output) > N), instead of v0's "stop at the server's sequence limit", which these limits never reach.
 
 These test numbers are not results and aren't quoted anywhere else.
+
+## 2026-12-03 02:14 IST: PROTOCOL v1 frozen (local commit, approved)
+
+`freeze-v1.sh` made one commit in `~/serving-worklog`:
+- commit `d8aea58` "Freeze measurement protocol v1", tag `protocol-v1`;
+- author is the user's own Windows git identity, passed as environment variables, so no git config was changed;
+- **no remote, nothing pushed**, no attribution lines.
+
+The commit holds:
+- `PROTOCOL.md`, `README.md` and `FROZEN-v1`;
+- `bench/` (client, run, servers, validate, crosscheck, points, env_snapshot, sync) and `win/` (run.ps1, memory logger, spill probes);
+- `env/` (`env.json`, pip freezes, help dumps), `step0/` scripts, `logs/` and `logs/step0-win/`;
+- `docs/step0-log.md`, a copy of this log up to the M2 load check.
+
+`.gitignore` keeps out the venvs, the toolchain shim and `data/test/`.
+
+**After the freeze (not committed, for review):**
+- `bench/make_order.py` generates the pre-registered E1 + E2 order `runs/order-e1e2.txt`: 36 runs, 3 repeats, repeat-major, stack order and sweep direction alternating by the PROTOCOL §7 rules.
+- `run-order.ps1` executes an order file through `run.ps1`. It resumes past VALID cells, re-runs an INVALID cell once, and stops the session if `run.ps1` refuses to start. Its dry run printed all 36 runs in order.
+- `bench/valid_cells.py` lists the cells that already have a VALID run, for the runner's resume.
+
+**Rough time for the 36 runs:** ~7–8 h. This is an estimate from the test throughputs above, not a measurement. M2 × W2 dominates, at ~25–30 min per sweep, because only ~3 requests fit in its KV cache at once.
+
+**Not started:** no real (`data/raw`) run has been made. The user hasn't approved measurement runs, Steam is still on the dGPU, and the Armoury Crate screenshot isn't in `env/` yet.
+
+## 2026-12-03 11:09 IST: E1+E2 session started (user's go)
+
+The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is closed?".
+
+**Pre-run checklist:**
+- **Steam:** it was still running, and the Windows `nvidia-smi` table showed `steam.exe` (PID 19320) on the dGPU as C+G. It was shut down with Steam's own `steam.exe -shutdown`, not killed. Afterwards the dGPU process table was empty.
+- **No campaign process** (`chain.py` / `campaign.py`). AC power online. dGPU idle at 41 °C, P8, 4 MiB used, `display_active = Disabled`.
+- **Armoury Crate:**
+  - The user declined desktop control of Armoury Crate. They took a screenshot of its Home page themselves and pasted it into the chat. It shows **Operating Mode = Manual**, GPU Max TGP 120 W, and the ROG Zephyrus M16 (i9-12900H, RTX 3070 Ti Laptop 8 GB).
+  - The image file was not saved to disk. Its contents are transcribed in `env/armoury-crate-2026-12-03.md`.
+  - **Deviation from the v1 checklist:** there is a transcription instead of an image file, and the Manual-mode fan curve and power limits ("Edit Manual Mode") weren't captured.
+- **Registry snapshot:** `asus-settings.ps1` (new, read-only) wrote the raw ASUS throttle and fan values to `env/asus-settings-20261203T110911-before-e1e2.txt`. `ThrottlePlugin\External SelectedMode = 16` of `EnabledModes = 31` fits Manual being the fifth of the five modes. A second snapshot at the session's end will show whether anything changed.
+- The Armoury Crate window was open at the start, but not on the dGPU.
+- The harness is unchanged since the freeze. The only post-freeze changes are the runner (`run-order.ps1`, `valid_cells.py`), `make_order.py`, `asus-settings.ps1` and the `sync.sh` file list, none of them used in measurement. Each run's `run.json` records the sha256 of every bench file.
+
+**Started:** `run-order.ps1 -Order runs/order-e1e2.txt` at 11:09:24 IST. Session log: `runs-win/order-session-20261203T110924.log`.
+
+### 11:39 IST: first run refused at the cooldown gate; the GPU no longer idles in P8
+
+- **The refusal.** `run.ps1` for r1 vLLM M1 W3 passed preflight at 11:09:31, but the cooldown gate never got under T_start = 50 °C. After the 1,800 s timeout the mean was 52.9 °C, so `run.sh` exited 4 with "nothing measured" and `run-order.ps1` stopped the session. The run directory `data/raw/20261203T053925Z-vllm-M1-W3-r1` is left as written.
+- **The cause is a P-state change, not ambient temperature.**
+  - The idle checks and every harness test this boot (00:53–02:11 IST, WSL timestamps are UTC) idled in **P8**: 210/405 MHz, ~10 W, clock-event reason `0x1` (idle), 41–49 °C under the gate's 1 Hz polling.
+  - Since 11:09 the GPU sits in **P0** at 1035/6151 MHz whenever it's awake, with no process on it. At first the reason was `0x0` and the driver said "Idle: Not Active".
+  - Windows `nvidia-smi` still showed P8 at 41 °C at 11:05:38, so the change happened between 11:05:38 and 11:09:31.
+- **Ruled out:**
+  - The Armoury Crate window: closed, still P0.
+  - WSL: after `wsl --shutdown` the GPU first slept (35 °C after ~80 min untouched), then woke straight into P0 on a Windows-side query and warmed ~1 °C per 6 s.
+  - Any process on the adapter: per-process GPU counters show only long-running services (ArmouryCrate.Service, UserSessionHelper, NVIDIA Overlay, PresentMonService ×2, IntelGraphicsSoftware, all since 00:52), with zero engine use.
+  - The ASUS registry values: identical between 11:09 and 13:08.
+- **Changed in that window, unexplained:** the reported GPU power limit went from 107 W (11:05) to 117.54 W (11:42; default 80, max 120). Also in that window: Steam was shut down (11:06), Snipping Tool was used (11:07), Armoury Crate was opened (~11:07–11:08), and the order started (11:09). The Windows power scheme is ASUS "Turbo".
+- **Not done:** no measurement. The order is unchanged and resumes from its first line.
+
+### 13:13 IST: reboot clears the P0 latch; order restarted
+
+- **The reboot cleared it.** The user rebooted (boot 13:13:24 IST). Steam didn't auto-start. Armoury Crate's UI process auto-started at login. (A holder check here reported 0 processes on the NVIDIA adapter, but it filtered on the old LUID `efd6`, so it is void; see 13:27–14:06 below.)
+- **Idle P-state recovered.**
+  - From 13:15, Windows samples every 10 s showed the GPU settling into **P8** (210/405 MHz, reason `0x1`) within ~20 s, with one short P0 blip like the earlier boot. It cooled from 57 °C to 44 °C in 3 min.
+  - A 60 s copy of the gate's polling (one WSL `nvidia-smi` call per second) gave **60/60 samples in P8** and a mean of the last 10 of **43.9 °C**.
+- **Cause still unknown.** Whatever pinned P0 between 11:05 and 11:09 didn't survive a reboot.
+- **ASUS registry after the reboot:** identical to the 11:09 snapshot except `InternalDisplayAdapterId`, a per-boot ID (`env/asus-settings-20261203T131948-before-e1e2-afterreboot.txt`).
+- **The adapter LUID changes per boot** (`0xefd6` before, `0xed1e` / `0xec8c` / `0xe8e5` now). `validate.py` picks the NVIDIA adapter by largest Dedicated Usage, so nothing in the harness depends on the LUID.
+- **Order restarted** (`run-order.ps1 -Order runs/order-e1e2.txt`) at ~13:20 IST.
+
+### 13:27–14:06 IST: Steam INVALIDs, then the P0 latch again
+
+- **r1 vLLM M1 W3 was INVALID twice, on condition 2 only.**
+  - Steam auto-started after login (HKCU Run, `-silent`) some time after the 13:15 check, and was on the dGPU at the start of both attempts. I shut it down with `steam -shutdown` at ~13:29.
+  - The user then turned off Steam autostart. The Run entry was confirmed gone, but Steam had been opened to change the setting, so I shut it down again at 13:33:39.
+  - Every other condition passed on both attempts: 32/32 exact, 0 errors, no spill (dedicated max 5,975 MiB, shared 87 → 87), gate 49.9 °C. These are not results; the cell is re-run in a resume pass.
+- **The P0 latch came back.**
+  - r1 SGLang M1 W3's preflight at 13:36:35 found the GPU in **P0**. It stayed at 1035/6151 MHz and 53–56 °C with nothing on it. The run before had preflighted in P8 at 13:27:36.
+  - With the LUID corrected (`ed1e` this boot), the adapter holders are the same seven long-running services as in the morning, with no engine use. The "0 holders" after the reboot was a false negative: the script still filtered on last boot's LUID `efd6`.
+  - Stopping the windowless Snipping Tool process (started 13:35:38) didn't release P0 within 90 s.
+- **Leading hypothesis (not proven): closing Steam with `steam -shutdown` latches the dGPU in P0 until a reboot.**
+  - Both latches followed a Steam shutdown within minutes: 11:06 → 11:09, and 13:29/13:33 → 13:36.
+  - In the earlier boot's tests (01:52–02:11 IST) Steam ran the whole time and the GPU idled in P8 before every run. So Steam running doesn't cause it; Steam closing seems to.
+  - Snipping Tool was also used before both latches (11:07, 13:35), but stopping it didn't help.
+  - **The test:** reboot with Steam autostart now off, and don't start or close Steam. If P8 holds through the whole session, the hypothesis stands.
+
+### 19:49 IST: second reboot. P0 from boot without Steam, so the Steam hypothesis is out
+
+- **Clean boot without Steam.** The user rebooted (boot 19:49:21 IST). Steam didn't start: autostart is off, and the Run entry is confirmed gone. No campaign process; AC power online. This boot's NVIDIA adapter LUID is `f697`, which has the same seven service holders; `f276` is the iGPU that drives the display.
+- **P0 from the first sample.** The GPU was in P0 at 1035/6151 MHz (reason `0x1`, idle) from the first sample at 19:51:16 through at least 20:00:30. It cooled 53 → 45 °C and levelled off at 45 °C under 15 s polling.
+  - **Steam was never started or closed in this boot, so the "closing Steam latches P0" hypothesis is wrong.**
+  - What makes the GPU idle in P0 in some boots and P8 in others (P8 at 00:53–02:11 and 13:15–13:27) is still unknown.
+- **The gate can pass in P0 now.** A 60 s copy of the gate's polling (WSL, 1 Hz) gave 60/60 samples in P0, warming 45 → 48 °C, with a mean of the last 10 of **48.0 °C**, under T_start = 50.
+  - The P-state isn't a validity condition; preflight records it, and the gate is the temperature condition.
+  - The risk is the cool-down after each run while the GPU is held in P0. This morning (daytime) the polled equilibrium was 52.9 °C. A gate timeout stops the session safely.
+- **Order restarted** at ~20:01 IST (`run-order.ps1 -Order runs/order-e1e2.txt`). It resumes past VALID cells; there are none yet.
+
+### 20:01–21:00 IST: first VALID cells; one client connection error
+
+- **VALID so far (r1):** vLLM M1 W3, SGLang M1 W3, vLLM M1 W1, SGLang M1 W1. All seven conditions pass; the spill check found the NVIDIA adapter (`f697`) automatically.
+- **Cooldown gate waits in P0:** 17, 265, 216, 372 and 370 s. The mean settles at exactly 50.0 °C, so there is little margin under the 1,800 s timeout.
+- **r1 vLLM M1 W2 (`20261203T150934Z`) was INVALID** on conditions 4 and 5.
+  - **The failure.** One of 820 requests failed: the c=1 point's request #3, the 4th, failed after 0.33 ms with `ServerDisconnectedError('Server disconnected')`. No bytes came back.
+  - **The rest was clean.** The server log has no error. The other 819 requests were exact, with no spill (5,971 MiB max, shared 83 → 83).
+  - **Likely a client connection-reuse race.** The client's aiohttp pool keeps idle connections for 15 s (default `keepalive_timeout`), while uvicorn closes idle keep-alive connections after 5 s. The exact mechanism isn't confirmed from one event.
+  - **The harness stays unchanged** for this dataset, so E1+E2 is not split across two client versions. The runner retries the cell as designed.
+  - **Open item:** reproduce outside measurement, then decide on a v1.1 client fix (for example `keepalive_timeout` under 5 s, or retrying a request that failed before sending any bytes) before E3.
+
+### 21:15–22:31 IST: 8/36 VALID, then a gate timeout from the gate's own polling
+
+- **VALID after the earlier four:** vLLM M1 W2 (the retry), SGLang M1 W2, vLLM M2 W3 and SGLang M2 W3. All of r1 for M1 and M2 W3 r1 on both stacks: **8 of 36 cells**. Gate waits: 345, 247, 405 and 283 s, each settling at exactly 50.0 °C.
+- **Gate timeout.** r1 vLLM M2 W1 (`20261203T162453Z`) preflighted at 21:54:58 in P0. After 1,800 s the gate mean was **52.6 °C**: exit 4, nothing measured, session stopped at 22:25:03.
+- **Cause measured: the gate's own 1 Hz polling heats a P0-latched GPU.**
+  - With the order stopped, one WSL `nvidia-smi` query every 30 s for 6 min read **46–48 °C**, all P0. A v1 gate check right after (10 one-second samples) read 45 → 49, **mean 47.8 °C**.
+  - So at 1 Hz the GPU heats ~0.4 °C/s, settling at 50–53 °C after a run; at one query per 30 s it sits at 46–48 °C.
+  - In P8 (earlier boot) the 1 Hz polling settled at 41–49 °C. Chassis heat soak over hours of back-to-back runs probably moved the 1 Hz settling point past 50.
+- **Proposed fix, awaiting the user's decision.** The runner (`run-order.ps1`, not part of the frozen bench files) would wait before each run, one query per 30 s, until a reading ≤ 47 °C, then call `run.ps1` unchanged. The frozen gate (`run.sh`) and its criterion stay byte-identical. The alternative is no change, retrying the order later when it's cooler.
+
+### 22:35 IST: procedure change, a rest step in the runner (user-approved); order restarted
+
+- **The user chose** "Add cool-down, restart".
+- **What changed:** `run-order.ps1` now waits before every `run.ps1` call, the retry included. It reads the GPU temperature (Windows `nvidia-smi`) once every 30 s until a reading is ≤ 47 °C, then calls `run.ps1` unchanged. After 2,700 s without reaching 47 °C it calls `run.ps1` anyway, and the frozen gate decides.
+- **What is recorded:** the rest result (seconds, final reading) goes into each run's `note` in `win.json`, and a `REST:` line goes into the session log.
+- **Unchanged:** the frozen gate (`run.sh`: mean of 10 one-second samples ≤ 50 °C, 1,800 s timeout), every bench file (the sha256s in `run.json` are unaffected) and the run order.
+- **Scope:** this applies from E1+E2 run 9 (r1 vLLM M2 W1) on. The 8 VALID cells before it ran without the rest step; the start temperature passed the same gate either way.
+- **Tests:**
+  - A dry run with `-MaxRuns 2` resumed past the 8 VALID cells correctly.
+  - The rest logic run live reached 47 °C in 64 s.
+- **Restarted:** order restarted at ~22:36 IST.
+
+### 22:36–23:55 IST: rest step not enough; Dia suspected; Dia set to the iGPU
+
+- **The rest step wasn't enough.**
+  - r1 vLLM M2 W1 **VALID** with the rest step (rest 32 s to 47 °C; gate 50.0 °C after 17 s). That makes **9/36**.
+  - r1 SGLang M2 W1: rest 379 s to 47 °C, then the gate's 1 Hz polling heated the GPU to 56–57 °C. The gate timed out (**mean 56.0 °C**, exit 4, nothing measured) and the session stopped at 23:28:31.
+- **Longer gaps don't help either.** After the stop, one Windows query every 2 min for 12 min read 49–51 °C (P0), and a v1 gate check right after read a **mean of 51.5 °C**. Once the chassis has heat-soaked for the evening, a P0-latched GPU doesn't idle below ~49 °C at this ambient, so no rest setting makes the ≤ 50 °C gate reliable while the latch holds.
+- **Suspected trigger: the Dia browser** (Chromium-based, which enumerates every GPU at startup).
+  - Dia started just before each of the three P0 episodes: 11:04:33 → P0 at 11:09:31 (P8 at 11:05:38); 13:31:31 → P0 at 13:36:35 (P8 the whole time Dia wasn't running after the 13:13 boot); 19:50:47 → P0 at 19:51:16.
+  - Dia never appears among the NVIDIA adapter's holders, so this is a correlation only.
+- **Quitting Dia didn't release P0** (23:44–23:47; the GPU heated to 57–58 °C under 10 s polling). That fits the latch being sticky: closing Armoury Crate, Snipping Tool or Dia, or restarting WSL, has never released it; only a reboot has.
+- **Fix in place, user-approved:** Dia set to **Power saving** (the iGPU) in HKCU `Software\Microsoft\DirectX\UserGpuPreferences`, under both `TheBrowserCompany.Dia_ttt1ap7aakyb4!Dia` and the versioned exe path (`...\TheBrowserCompany.Dia_1.8.0.324_x64__ttt1ap7aakyb4\Dia.exe`) = `GpuPreference=1;`. The only prior value (ArmouryCrateKeyControl.exe = 1) is unchanged.
+- **Test plan:**
+  1. Reboot.
+  2. Check P8 idle without Dia.
+  3. The user opens Dia, and P8 should hold for several minutes.
+  4. Then restart the order.
+  - If P0 appears only once Dia opens, the preference didn't help. If P0 appears from boot without Dia, Dia isn't the trigger.
+
+### 23:50–23:58 IST: reboot test spoiled; Dia starts itself at sign-in
+
+- **Reboot at 23:50:12.** The user didn't open Dia, but **Dia started at 23:51:50** (13 processes). Its Windows startup task is on: `DiaStartupTask`, `State = 2` (enabled) under HKCU `Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\TheBrowserCompany.Dia_ttt1ap7aakyb4\DiaStartupTask`. The package manifest ships it disabled, so it was switched on at some point. This also explains Dia's 19:50:47 start, about 1–2 min after the 19:49 boot.
+- **GPU at 23:54:43: P0**, 56 °C, 1035/6151 MHz, 25.86 W, no processes in `nvidia-smi`; 57 °C at the next read. AC on, Steam not running, no chain.py/campaign.py.
+- **What this does and doesn't show.**
+  - The "without Dia" half of the test didn't happen, so it's still open whether P0 came at boot or when Dia started.
+  - Dia started after the Power-saving preference was set and the GPU is in P0 anyway. So either the preference doesn't stop what Dia does at startup (Chromium enumerates every adapter whatever the preference), or Dia isn't the trigger.
+- **Adapter LUIDs this boot:** f716, fabc and fb4e; all three report 0 MiB Dedicated Usage, so which one is NVIDIA isn't confirmed.
+  - f716 is the Intel iGPU (dwm holds 231 MiB local; Dia 73 MiB local).
+  - fb4e lists ArmouryCrate.Service, ArmouryCrate.UserSessionHelper, two PresentMonService, NVIDIA Overlay, System and Intel Graphics Software, none with memory beyond 0.3 MiB shared.
+  - fabc lists Dia, dwm, WhatsApp, PowerToys, CmdPal and Intel Graphics Software, none with memory.
+  - NVIDIA Overlay (the NVIDIA app) and PresentMonService run from sign-in. They haven't been checked against the earlier P0 episodes.
+- **Diagnostic scripts saved.** The scratchpad helpers are copied to `GPU\diag\` so they survive a new session. `dgpu-holders.ps1` now requires `-luid`; `long-gap-poll.ps1` points at `diag\gate10.sh`.
+- **State:** E1+E2 paused at **9/36 VALID** (all six r1 M1 cells, r1 M2 W3 on both stacks, r1 vLLM M2 W1; confirmed with `bench/valid_cells.py`). The next cell is r1 SGLang M2 W1. No order is running.
+
+## 2026-12-04 00:02 IST: reboot with Dia's startup off. P0 without Dia; a claude-mem backfill is heating the chassis
+
+- **Clean reboot.** The user turned off Dia's startup and rebooted (boot 00:02:37). `DiaStartupTask` is now `State = 1` (disabled). At 00:04:53 Dia and Steam weren't running, AC was online (`PowerOnline` True, `Win32_Battery.BatteryStatus` 2), and there was no chain.py or campaign.py. Only the internal panel is connected (`VideoOutputTechnology` 0x80000000), and `display_active` is Disabled.
+- **P0 from boot without Dia.** 16 Windows reads from 00:04:53 to 00:10:10, 13 of them on a 15 s loop, were all **P0** at 1035/6151 MHz, 57–58 °C at first and then 54–55 °C. The clock-event reason was `0x1` (idle), and there were no compute apps. `power.draw` read 24.8–25.4 W on 2 reads and a bogus 751.87 W on the rest; `power.limit` read [N/A].
+  - **So Dia isn't the trigger, or not the only one.** The three earlier Dia correlations stand as recorded, but P0 doesn't need Dia.
+  - **This boot's NVIDIA adapter is `ef32`**, identified by its `OFA_0` engine; `eb0a` is the Intel iGPU. Its holders are the usual seven: System, ArmouryCrate.Service, ArmouryCrate.UserSessionHelper, PresentMonService ×2, NVIDIA Overlay and IntelGraphicsSoftware, all at 0 % engine use.
+  - **Started at sign-in:** PowerToys 00:03:00, the Armoury Crate UI and DenoiseAI 00:03:02–05, NVIDIA Overlay 00:03:09, WhatsApp 00:03:36, Intel Graphics Software 00:03:48.
+- **New heat source: claude-mem's chroma backfill.**
+  - `chroma-mcp` (python PID 31200, started 00:04:28 with this Claude session) used **4.5–5 CPU cores** continuously: 25.1 CPU-s over 5 s at ~00:09:30, and 45 CPU-s over 10 s at 00:10. The host CPU total was 22–25 %. That process is claude-mem embedding a backlog: `Backfilling observations {project=Claude, missing=1536}` at 00:04:31.
+  - The claude-mem log shows the backfill **began at 23:06:37 yesterday** (missing 3,632) and reached 2,424 by the 23:51 boot.
+  - **So it overlapped the 22:58–23:28 gate wait that failed at 56.0 °C, and the 23:28–23:47 long-gap and Dia-quit tests.** Their CPU load at the time wasn't measured, so this is a likely contributor, not a measured one. The conclusion at 22:36–23:55 that a P0 GPU "doesn't idle below ~49 °C" was drawn under this load.
+  - The last VALID cell, r1 vLLM M2 W1, finished at 22:52:00, before the backfill began.
+  - The CPU and GPU share heat pipes. The idle GPU sits at 55 °C now, versus 45 °C under 15 s polling after the 19:49 boot (P0, no backfill).
+- **PROTOCOL v1 has no background-load condition**, but a ~5-core host load during a measurement would be a confound. The backfill should finish before any run.
+- **Not done:** no measurement and no change to any app. The order hasn't been restarted.
+
+### 00:14–01:39 IST: waited for the backfill; order restarted in P0 (user's choice "Wait, then run in P0")
+
+- **Dia doesn't break validity.** The user opened Dia at 00:16:03. At 00:24 it wasn't on the NVIDIA adapter (`ef32` had the same seven holders) and the `nvidia-smi` process table was empty. Dia was also open for all 9 VALID cells last night.
+- **The backfill took 93 min after boot.** Claude finished at 00:37:07, then GPU, IDP and Home server at 00:43, Simulations at 01:06:25, and research paper (2,957 observations) at 01:37:55. That's all 8 projects. By 01:38:49 `chroma-mcp` was at 0.00 cores and the host CPU at 5–7 %.
+  - **While it ran, the idle P0 GPU sat at 51–55 °C** under occasional reads. **At 01:39:19, after it ended, it read 43 °C (still P0).** That's one read, not a series, but it fits the backfill load being what kept the idle temperature up.
+- **Pre-run check at 01:39:**
+  - Steam and Dia weren't running.
+  - There was no chain.py or campaign.py, and AC was online.
+  - The `nvidia-smi` process table was empty, and `ef32` had the usual seven idle holders.
+  - The dry run (00:14) confirmed the resume point: 9 VALID, next r1 SGLang M2 W1, then r1 vLLM M2 W2.
+- **Order restarted at 01:39:33 in P0** (the handoff's fallback). Session log: `runs-win/order-session-20261204T013933.log`. First rest: 1 s to 47 °C.
+
+### 01:39–09:42 IST: E1+E2 complete, 36/36 VALID
+
+- **This session:** 27 cells VALID from 28 `run.ps1` calls, ending at 09:42:40. With the 9 from 3 Dec, `bench/valid_cells.py` lists **36 cells, 12 per repeat**.
+- **All 28 preflights were in P0.** Every gate passed:
+  - gate means 48.1–50.0 °C, after 17–270 s;
+  - five waits were over 200 s, the longest after 06:40, as the room warmed after dawn;
+  - every rest step took 1–158 s and ended at 46–47 °C.
+  - With the claude-mem backfill finished, the P0 latch didn't block the gate overnight.
+- **One INVALID, retried VALID: r3 vLLM M1 W2.**
+  - The first attempt, `20261204T012542Z-vllm-M1-W2-r3`, failed conditions 4 and 5 only. One of 820 requests failed: the c=32 point's request index 0, after 9.4 ms, with `ServerDisconnectedError('Server disconnected')`, 0 chunks and no server-log error. The other 819 were exact. The run directory stays in `data/raw` as written.
+  - The runner's retry (07:12, gate 49.7 °C after 17 s) was VALID at 07:24:39.
+  - **It's the same signature as r1 vLLM M1 W2's failure:** the same cell type, the same error, and a request that died before any bytes, here at the first request of a point. That fits the client's 15 s pooled keep-alive vs uvicorn's 5 s idle close. **The v1.1 client fix is due before E3; two occurrences now.**
+- **No spill:** peak dedicated memory per run was 5,915–7,415 MiB, under 7,800. The spill check found this boot's NVIDIA adapter `ef32` by itself.
+- **The end-of-dataset ASUS snapshot is unchanged:** `env/asus-settings-20261204T094259-after-e1e2.txt` matches the 2026-12-03 11:09 snapshot except for the header and the per-boot `InternalDisplayAdapterId`.
+- **Checks after the dataset:**
+  - `validate.py` was **not** re-run: it writes into `run.json` under `data/raw`, and each run's verdict was already written by `run.sh` when the run finished.
+  - `bench/points.py` was run read-only over all 36 VALID runs with `diag/points-check.sh`. Output: `runs-win/points-check-e1e2-20261204T094335.tsv`, 180 points. Exit 0; **`matches_client_summary` = True and `exact` = True on all 180**.
+  - Nothing was written to `data/derived`; PROTOCOL reserves that for `analysis/*.py`, which doesn't exist yet.
+- **Open items:**
+  - the v1.1 keep-alive fix before E3;
+  - `analysis/*.py` → `data/derived`;
+  - E3–E7 order files, nsys for E6, an E0 script;
+  - committing the post-freeze tooling (rest step, `asus-settings.ps1`, `diag/`), which needs approval;
+  - the P0-latch cause, still unknown (not Dia; next suspects NVIDIA Overlay and PresentMonService), which matters for daytime sessions.
+
+## 2026-12-04 18:30–19:06 IST: v1.1 client keep-alive fix (CPU only, no GPU)
+
+- **Cause confirmed from `data/raw`** (`diag/keepalive-evidence.sh`, read-only). In both INVALID vLLM M1 W2 runs, an earlier request had finished **5.0 s** before the failed one was sent:
+  - r1: 4.999 and 5.027 s (warm-up requests);
+  - r3: 5.004 s (a c=16 request).
+
+  Both servers close idle keep-alive connections at 5 s: `VLLM_HTTP_TIMEOUT_KEEP_ALIVE` and `SGLANG_TIMEOUT_KEEP_ALIVE` are both 5, on uvicorn 0.55.0. aiohttp 3.14.5 keeps pooled connections 15 s and hands out the **oldest** first (`conns.popleft()`). That's why r1's 4th c=1 request got a warm-up connection idle ~5 s rather than the one the 3rd request had just released.
+- **Fix:** `bench/client.py` now uses `make_session()`, which sets `TCPConnector(limit=0, keepalive_timeout=2.0)`, and `summary.json` records `client_version: "v1.1"` (sha256 `a5656582…`).
+  - I first tried `force_close` (a new connection per request). It was dropped because it added ~0.3–0.4 ms to TTFT p50 at c=8 on every request.
+- **Tests** ran against a stand-in uvicorn server with a 5 s keep-alive (`diag/keepalive/`). Results are in `results-20261204*.txt`.
+  - Race, 42 trials per client: **v1 failed 2, v1.1 failed 0**.
+  - c=8 TTFT p50 is the same for both (0.47–0.51 ms over 4 runs).
+  - End-to-end `client.py` v1.1 in open loop at 0.2 and 0.25 req/s: exit 0, all exact.
+  - r1's rotation pattern didn't reproduce the race (0 of 120 requests failed for either client).
+  - Sequential runs opened more connections with v1.1 in `repro.py` (2–19 per 300, against 1–5 for v1). Instrumented, both opened 1–2, the extra connections came from the client stopping at `[DONE]`, and the 2 s sweep closed nothing. The spread isn't explained, and its cost is under a millisecond on loopback.
+- **PROTOCOL is now v1.1:** status line, a "Connections" paragraph in section 4, and section 13 with the change, the reason, the tests and the rejected alternatives. E1+E2 stay v1 data and aren't re-run.
+- **Not done yet:**
+  - **Nothing is committed.** The v1.1 commit and tag need approval.
+  - `sync.sh` copies `bench/` into the repo on the next `run.ps1` call, so the next run uses v1.1 whether or not it's committed. `run.json` records the client's sha256 either way.
+  - **v1.1 hasn't been run against a real vLLM or SGLang server yet.** One `-Test` cell (for example vLLM M1 W2) would check it before E3.
+
+### 19:08–20:11 IST: the v1.1 real-server `-Test` cell (vLLM M1 W2) never got past the cooldown gate
+
+- **Pre-checks passed at 19:08.** No campaign process, AC online, Steam closed, chroma backfill idle (0 cores), `nvidia-smi` process table empty, P0 at 47 °C. Dia was open but not on the NVIDIA adapter.
+  - Windows `nvidia-smi` read **751.87 W** at idle once. That can't be real; it read 25.23 W at 19:24. Power draw isn't a validity condition.
+- **Attempt 1, `20261204T133825Z-vllm-M1-W2-r1` (data/test):** there was no rest step before the gate, and under the gate's 1 Hz polling the GPU climbed 47 → 57 °C. The gate timed out at 19:38:32 with a **mean of 52.5 °C**: exit 4, nothing measured.
+- **Attempt 2, `20261204T141053Z-vllm-M1-W2-r1`, run by `diag/retry-test-v11.ps1`:**
+  - The rest step (one read every 30 s) brought the GPU from 54 to 47 °C in 2 min.
+  - The gate then timed out at 20:11:00 with a **mean of 51.2 °C**: exit 4, nothing measured.
+- **Reading.** In P0 at evening room temperature, the gate's own polling holds the GPU above 50 °C even after a rest. Overnight the same rest-plus-gate passed every time (17–270 s), so this is a time-of-day limit, not a fault.
+  - OneDrive sync was using ~1.5 CPU cores at 19:24, which may have added heat through the shared heat pipes.
+- v1.1 is still unchecked on a real server. The frozen gate wasn't touched.
+
+### 2026-12-04 23:30 to 2026-12-05 03:05 IST: the v1.1 real-server `-Test` cell is VALID
+
+- **Getting past the rest step took three hours.** The night job is `diag/retry-test-v11.ps1`; its logs are `runs-win/test-v11-night-20261204*.log` and `runs-win/test-v11-night2-20261205*.log`.
+  - At 23:30 the GPU was at 87 °C from the user's own GPU use, which ended about 23:31:30. It cooled to 48–49 °C by 23:47 and stayed there.
+  - It had short spikes to 54–58 °C between 23:43 and 23:54. At 23:54 no process was on the NVIDIA adapter. It then ran at 51–60 °C from 23:55 to 00:10.
+  - The rest step timed out at 00:15 (exit 6), and that version of the script stopped on a rest timeout.
+  - **Script change:** a rest timeout now uses up the attempt, and the next attempt rests again. I relaunched it at 00:16 with 3 attempts.
+  - From 00:16 to about 00:37 it waited for claude-mem's chroma (0.6–3.1 cores, with another Claude session active).
+  - Attempts 1 and 2 timed out resting at 01:22 and 02:08. Attempt 3 reached 47 °C at 02:28:46.
+- **Run `20261204T205850Z-vllm-M1-W2-r1` (data/test), 02:28:47–03:04:42 IST:**
+  - The frozen gate (unchanged) was met at a mean of exactly 50.0 °C after 1,416 s. The server was ready in 49.6 s.
+  - **VALID on all 7 conditions.** All 800 requests (c=1–64) came back with 0 errors and exact token counts.
+  - `summary.json` has `client_version: "v1.1"`, and `run.json` records client.py sha256 `a5656582…`.
+  - No spill: dedicated memory peaked at 5,971 MiB, and shared memory stayed at 83 MiB from warm-up to the end.
+  - The client ran for 668.1 s. The five v1 runs of this cell ran 657.4–673.0 s; three were VALID and two INVALID from the race.
+  - TTFT p50, TPOT p50 and output tok/s fall inside the range of those five v1 runs at every point. For example, c=8 TTFT p50 is 3,614 ms (v1: 3,544–3,794), and c=64 output is 169.2 tok/s (v1: 168.4–181.1). These are test data, not results.
+- **What this shows:** v1.1 runs clean against real vLLM and doesn't move the numbers.
+- **What it doesn't show:** that the race is gone. v1 ran this cell clean 3 times out of 5, so one clean run is weak evidence. The case for the fix is still the root cause plus the stand-in test (v1 failed 2/42, v1.1 0/42).
+- **Not covered:**
+  - SGLang wasn't run with v1.1. It uses the same client and the same 5 s keep-alive, and its first v1.1 run will come in E3.
+  - Nothing is committed.
+- **For E3 planning:** the gate passed with no margin at 02:28 after 23.6 min, even after resting to 47 °C. Cold nights or early mornings are the reliable window for now.

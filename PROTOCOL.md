@@ -1,6 +1,6 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1, frozen 2026-12-03.**
+**Status: v1.1, 2026-12-04** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool; see section 13. E1 and E2 were measured with v1, and E3 onwards uses v1.1.
 - Step 0 is complete except nsys in WSL2 (E6, the one item still marked *(verify)*). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
@@ -122,6 +122,8 @@ The same limits apply on both sides. Use defaults everywhere else, and record th
 - the send time and the time of every streamed chunk;
 - prompt and completion token counts, from the final `usage` chunk that `stream_options: {"include_usage": true}` adds. Both stacks were confirmed at step 0: `prompt_tokens 7, completion_tokens 32` for a 32-token `ignore_eos` request. SGLang doesn't send it unless asked (`stream_response_default_include_usage False`), so the client always asks;
 - the status.
+
+**Connections (v1.1):** one aiohttp session per run. Pooled connections expire after 2 s idle (`POOL_KEEPALIVE_S`), under both servers' 5 s keep-alive, so a request never picks up a connection the server is closing (section 13). `summary.json` records `client_version`.
 
 **Prompts** are random token IDs from a fixed seed, drawn uniformly from the tokenizer's regular vocabulary (no special tokens). They're **sent as token-ID arrays**, which both stacks' `/v1/completions` accept, so no decode/re-encode round trip can change their length. Each request's `usage.prompt_tokens` is checked against the intended length (condition 4). Prompts depend on (seed, workload, point), so both stacks get identical prompts and no two points share any. W4's shared prefix depends on the seed only.
 
@@ -293,3 +295,33 @@ Progress is logged in `step0-log.md`.
 8. E5 prefix caching
 9. INVALID runs and limitations
 10. Reproduce it: exact commands
+
+## 13. Changes after v1
+
+Each change is a new version, with its reason. `run.json` records every harness file's sha256, so each run says which version produced it.
+
+### v1.1 (2026-12-04): the client's pooled connections expire after 2 s idle
+
+- **Change.** `bench/client.py` builds its session in `make_session()` with `TCPConnector(limit=0, keepalive_timeout=2.0)`. v1 used `TCPConnector(limit=0)`, which keeps idle connections for aiohttp's default of 15 s. `summary.json` gains `client_version`. Nothing else changes: prompts, sampling, timing, metrics, SLOs and the validity conditions are as in v1.
+- **Why.** Two E1+E2 runs, r1 and r3 of vLLM M1 W2, each lost one of 820 requests to `ServerDisconnectedError` before any bytes arrived. That made them INVALID (conditions 4 and 5), and both were re-run VALID.
+  - Both servers close a keep-alive connection after 5 s idle: `VLLM_HTTP_TIMEOUT_KEEP_ALIVE` and `SGLANG_TIMEOUT_KEEP_ALIVE` both default to 5, on uvicorn 0.55.0.
+  - aiohttp 3.14.5 hands out the **oldest** idle pooled connection first (`conns.popleft()` in `BaseConnector._get`). After the c=8 warm-up, a point at lower concurrency rotates through the pooled connections, so their idle time grows to several request lengths.
+  - In both runs an earlier request had finished 5.0 s before the failed one was sent:
+    - r1: 4.999 and 5.027 s, both warm-up requests; the failed one was the c=1 point's 4th;
+    - r3: 5.004 s, a c=16 request; the failed one was the first of c=32.
+
+    `diag/keepalive-evidence.sh` prints this from `data/raw`.
+  - At low rates, E3's Poisson arrivals leave gaps of several seconds, so the race would recur there.
+- **Tested without the GPU**, against a stand-in server running the same uvicorn with a 5 s keep-alive (`diag/keepalive/`, results in `results-20261204*.txt`):
+  - **Race:** warm up, stay idle 4.95–5.05 s, then send one request, 42 trials per client. **v1 failed 2** (`ServerDisconnectedError`, and `ClientOSError 104 Connection reset by peer`); **v1.1 failed none**.
+  - **r1's rotation pattern:** c=1 after the warm-up, with requests sized so the oldest pooled connection is ~5 s idle. Neither client failed in 120 requests, so this test didn't reproduce the race.
+  - **Busy points are unchanged:** closed loop c=8, 256 requests, 4 runs. TTFT p50 was 0.474–0.506 ms for v1 and 0.469–0.512 ms for v1.1, with 8–13 connections for both.
+  - **End to end:** `client.py` v1.1 on W1, open loop at 0.2 and 0.25 req/s, 15 requests each. Exit 0, every request exact, no errors.
+- **What v1.1 can change in a measurement.** A request that v1 would have sent on a connection idle 2–5 s now opens a new one.
+  - On the stand-in server, a new connection's median TTFT was 0.25–1.4 ms above a reused one's. For scale, the smallest TTFT p50 in E1+E2 is 30.0 ms (vLLM M1 W3, c=1).
+  - Sequential requests with ~0 idle (300 per run) opened 1–5 connections with v1 and 2–19 with v1.1 across `repro.py` runs.
+  - Instrumented with `why-new.py` (4 runs), both clients opened 1–2. Every extra connection came from the client stopping at `[DONE]` before the end of the HTTP body, which v1 also does, and the 2 s sweep closed nothing. The wider v1.1 spread in the uninstrumented runs isn't explained.
+- **Rejected alternatives.**
+  - `force_close`, a new connection per request, also removes the race. But it raised TTFT p50 at c=8 on every request, to 0.81–0.91 ms against v1.1's 0.47–0.51 ms.
+  - Retrying a request that failed before any bytes would hide other failures and break the never-retried rule behind condition 5.
+- **E1 and E2 stay v1 data and aren't re-run.** Their 36 VALID runs had no client errors, and v1.1 differs only in which connection a request gets after 2 s idle. The write-up names the client version for each experiment.

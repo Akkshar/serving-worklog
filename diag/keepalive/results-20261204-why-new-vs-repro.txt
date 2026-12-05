@@ -1,0 +1,10 @@
+{"client": "v1", "requests": 300, "acquire_hit": 298, "acquire_miss": 2, "release_close": 1, "release_close:payload_not_eof": 1, "release_pool": 299, "server_distinct_ports": 2, "server_port_changes": 1, "server_requests": 300}
+{"client": "v1.1", "requests": 300, "acquire_hit": 298, "acquire_miss": 2, "cleanup_runs": 2, "release_close": 1, "release_close:payload_not_eof": 1, "release_pool": 299, "server_distinct_ports": 2, "server_port_changes": 1, "server_requests": 300}
+{"test": "reuse", "client": "v1", "requests": 300, "errors": 0, "new_connections": 2, "reused": 298, "ttft_ms_median_new": 1.964, "ttft_ms_median_reused": 0.56}
+{"test": "reuse", "client": "v1.1", "requests": 300, "errors": 0, "new_connections": 2, "reused": 298, "ttft_ms_median_new": 1.669, "ttft_ms_median_reused": 0.617}
+{"test": "reuse", "client": "force_close", "requests": 300, "errors": 0, "new_connections": 300, "reused": 0, "ttft_ms_median_new": 0.853, "ttft_ms_median_reused": null}
+{"client": "v1", "requests": 300, "acquire_hit": 299, "acquire_miss": 1, "release_pool": 300, "server_distinct_ports": 1, "server_requests": 300}
+{"client": "v1.1", "requests": 300, "acquire_hit": 298, "acquire_miss": 2, "cleanup_runs": 2, "release_close": 1, "release_close:payload_not_eof": 1, "release_pool": 299, "server_distinct_ports": 2, "server_port_changes": 1, "server_requests": 300}
+{"test": "reuse", "client": "v1", "requests": 300, "errors": 0, "new_connections": 1, "reused": 299, "ttft_ms_median_new": null, "ttft_ms_median_reused": 0.572}
+{"test": "reuse", "client": "v1.1", "requests": 300, "errors": 0, "new_connections": 7, "reused": 293, "ttft_ms_median_new": 0.961, "ttft_ms_median_reused": 0.555}
+{"test": "reuse", "client": "force_close", "requests": 300, "errors": 0, "new_connections": 300, "reused": 0, "ttft_ms_median_new": 0.858, "ttft_ms_median_reused": null}

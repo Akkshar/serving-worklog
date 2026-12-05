@@ -19,6 +19,8 @@ Behaviour:
   concurrency min(8, largest c). They're logged with phase=warmup and excluded from the summary.
 - Writes summary.json: per point, throughput, TTFT/TPOT/ITL p50/p99, goodput, and the exact-token and error checks.
   The write-up's numbers are recomputed from requests.jsonl by analysis scripts; this summary only checks a run.
+- v1.1: pooled connections expire after 2 s idle (make_session below), well before the servers close them at 5 s,
+  so no request can pick up a connection the server is closing.
 
 Usage:
   client.py --base-url http://127.0.0.1:8000 --tokenizer ~/models/Qwen3-1.7B --workload W1 \
@@ -50,6 +52,21 @@ WARMUP_OUT = 64
 # "Using default chat sampling params from model generation config". Penalties cost compute and change outputs.
 SAMPLING = {"temperature": 0.0, "top_p": 1.0, "top_k": -1, "min_p": 0.0,
             "repetition_penalty": 1.0, "frequency_penalty": 0.0, "presence_penalty": 0.0}
+CLIENT_VERSION = "v1.1"
+POOL_KEEPALIVE_S = 2.0
+
+
+def make_session(read_timeout):
+    """PROTOCOL v1.1: pooled connections expire after POOL_KEEPALIVE_S idle.
+    Both servers close idle keep-alive connections after 5 s (uvicorn timeout_keep_alive, from
+    VLLM_HTTP_TIMEOUT_KEEP_ALIVE / SGLANG_TIMEOUT_KEEP_ALIVE). v1 used aiohttp's default of 15 s, and aiohttp hands
+    out the OLDEST idle connection first, so a request could pick up one idle for ~5.0 s, race the server's close
+    and fail with ServerDisconnectedError before any bytes (E1+E2: r1 and r3 vLLM M1 W2; diag/keepalive-evidence.sh).
+    Reuse within a busy point is unchanged; only connections idle for 2-5 s are now replaced by new ones.
+    force_close (a new connection per request) also fixes it, but adds connection setup to every request's TTFT."""
+    timeout = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=read_timeout)
+    return aiohttp.ClientSession(timeout=timeout,
+                                 connector=aiohttp.TCPConnector(limit=0, keepalive_timeout=POOL_KEEPALIVE_S))
 
 
 def prompts(seed, wl, key, n, vocab):
@@ -164,9 +181,8 @@ async def main(a):
     if a.workload == "W3" and conc != [1]:
         sys.exit("W3 is concurrency 1 only (PROTOCOL section 4)")
     summary = {"workload": a.workload, "seed": a.seed, "vocab_sampled": vocab, "base_url": a.base_url,
-               "client_start_wall": time.time(), "points": []}
-    timeout = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=a.read_timeout)
-    async with aiohttp.ClientSession(timeout=timeout, connector=aiohttp.TCPConnector(limit=0)) as s:
+               "client_version": CLIENT_VERSION, "client_start_wall": time.time(), "points": []}
+    async with make_session(a.read_timeout) as s:
         if a.warmup:
             wc = min(8, max(conc) if conc else 8)
             w_out = min(wl["out"], WARMUP_OUT)

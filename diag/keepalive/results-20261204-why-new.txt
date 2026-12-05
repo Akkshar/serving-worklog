@@ -1,0 +1,4 @@
+{"client": "v1", "requests": 300, "acquire_hit": 299, "acquire_miss": 1, "release_pool": 300, "server_distinct_ports": 1, "server_requests": 300}
+{"client": "v1.1", "requests": 300, "acquire_hit": 298, "acquire_miss": 2, "cleanup_runs": 2, "release_close": 1, "release_close:payload_not_eof": 1, "release_pool": 299, "server_distinct_ports": 2, "server_port_changes": 1, "server_requests": 300}
+{"client": "v1", "requests": 300, "acquire_hit": 298, "acquire_miss": 2, "release_close": 1, "release_close:payload_not_eof": 1, "release_pool": 299, "server_distinct_ports": 2, "server_port_changes": 1, "server_requests": 300}
+{"client": "v1.1", "requests": 300, "acquire_hit": 299, "acquire_miss": 1, "cleanup_runs": 2, "release_pool": 300, "server_distinct_ports": 1, "server_requests": 300}
