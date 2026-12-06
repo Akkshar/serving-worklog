@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#7 serving worklog, E2: throughput vs latency over the closed-loop concurrency sweep (PROTOCOL sections 4-8).
 
-Input: VALID W1 and W2 runs in data/raw (c = 1, 2, 4, ..., 64; clamp(8c, 32, 256) requests per point), via
+Input: VALID closed-loop W1 and W2 runs in data/raw (c = 1, 2, 4, ..., 64; clamp(8c, 32, 256) requests per point), via
 bench/points.py. Per (model, workload, stack, c): median of the 3 repeats with the min-max range, for every metric.
 Each (model, workload, c, metric) is then compared across stacks with the section 8 rule (> 10 % apart and ranges
 don't overlap). KV-limited points (c x (input + output) > N, section 4) are flagged, not dropped.
@@ -11,8 +11,8 @@ workload, c, metric) and data/derived/e2.md.
 """
 import sys
 
-from common import (CONCURRENCY, DERIVED, MODELS, STACKS, all_runs, compare, conc, fmt, kv_limited, points,
-                    repeat_of, spread, write_csv)
+from common import (CONCURRENCY, DERIVED, MODELS, STACKS, all_runs, compare, conc, fmt, kv_limited, pattern, points,
+                    ratio_txt, repeat_of, spread, write_csv)
 
 METRICS = {  # name: higher is better
     "output_tok_per_s": True, "goodput_req_per_s": True, "ttft_ms_p50": False, "ttft_ms_p99": False,
@@ -24,17 +24,10 @@ SHOWN = (("output_tok_per_s", "Output tok/s", 1), ("ttft_ms_p50", "TTFT p50 ms",
 WLS = ("W1", "W2")
 
 
-def ratio_txt(r):
-    """Two decimals, or three when two would round to 1.10 and hide that the ratio is over the 10 % threshold."""
-    if r is None:
-        return "∞"
-    return fmt(r, 3 if round(r, 2) <= 1.10 else 2)
-
-
 def main():
     pts = []
-    for d, run in all_runs():
-        if run["workload"] in WLS and run.get("validity", {}).get("valid"):
+    for d, run in all_runs():  # closed-loop runs only: E3's open-loop W1/W2 runs are e3.py's
+        if run["workload"] in WLS and pattern(run) == "c" and run.get("validity", {}).get("valid"):
             for p in points.rows_for(d):
                 p.update(repeat=repeat_of(d.name), concurrency=conc(p["point"]))
                 pts.append(p)

@@ -16,9 +16,11 @@ raw_before=$(cd "$R" && find data/raw -type f -printf '%P %s %T@\n' | sort | sha
 "$PY" collect.py
 "$PY" e1.py
 "$PY" e2.py
+"$PY" e3.py  # exits 1 (and stops this script) until all 24 runs of runs/order-e3.txt are VALID
 PA="$R/.venv-analysis/bin/python"  # matplotlib 3.11.2 + numpy 2.3.5 (make-venv.sh); plots read data/derived only
 "$PA" plot_e1.py
 "$PA" plot_e2.py
+"$PA" plot_e3.py
 raw_after=$(cd "$R" && find data/raw -type f -printf '%P %s %T@\n' | sort | sha256sum)
 [ "$raw_before" = "$raw_after" ] || { echo "data/raw changed during analysis; this must never happen"; exit 9; }
 "$PA" - <<'EOF'

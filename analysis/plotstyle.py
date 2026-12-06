@@ -6,6 +6,7 @@ labels and the .md tables are its table view). Identity is never colour alone: e
 Charts read data/derived/*.csv only, so every plotted number traces to data/raw through analysis/*.py.
 """
 import csv
+import os
 import pathlib
 
 import matplotlib
@@ -14,8 +15,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 REPO = pathlib.Path.home() / "serving-worklog"
-DERIVED = REPO / "data/derived"
-IMG = REPO / "docs/img"
+# DERIVED_DIR / IMG_DIR only for trying the scripts without touching the committed outputs; run.sh never sets them
+DERIVED = pathlib.Path(os.environ.get("DERIVED_DIR", REPO / "data/derived"))
+IMG = pathlib.Path(os.environ.get("IMG_DIR", REPO / "docs/img"))
 
 SURFACE, INK, INK2, GRID, AXIS, BAND = "#ffffff", "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#efefef"
 SERIES = {"vllm": "#257de0", "sglang": "#f47230"}
