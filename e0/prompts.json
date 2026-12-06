@@ -1,0 +1,25 @@
+{
+ "about": "E0 prompts (PROTOCOL section 6). 20 fixed English chat prompts, written by hand before any E0 data exists. Each asks for more than 32 tokens of answer, so both stacks generate the full 32 tokens that are compared. Mixed on purpose: explanations, instructions, code, arithmetic, summarising, rewriting, creative writing, comparison and lists. Sent as one user message each, with no system message.",
+ "prompts": [
+  {"id": "e0-01", "kind": "explain", "text": "Explain why the sky looks blue during the day and red at sunset."},
+  {"id": "e0-02", "kind": "explain", "text": "What is the difference between a virus and a bacterium?"},
+  {"id": "e0-03", "kind": "explain", "text": "Describe how a refrigerator keeps food cold."},
+  {"id": "e0-04", "kind": "explain", "text": "Explain what inflation is and one way central banks try to control it."},
+  {"id": "e0-05", "kind": "explain", "text": "Why do leaves change colour in autumn?"},
+  {"id": "e0-06", "kind": "instructions", "text": "Give step-by-step instructions for making a cup of masala chai."},
+  {"id": "e0-07", "kind": "instructions", "text": "List five practical tips for preparing for a job interview."},
+  {"id": "e0-08", "kind": "instructions", "text": "Explain how to change a flat tyre on a car."},
+  {"id": "e0-09", "kind": "code", "text": "Write a Python function that returns the n-th Fibonacci number."},
+  {"id": "e0-10", "kind": "code", "text": "Write a SQL query that returns the three highest-paid employees from a table called employees with columns name and salary."},
+  {"id": "e0-11", "kind": "code", "text": "What does this Python code print, and why?\n\nx = [1, 2, 3]\ny = x\ny.append(4)\nprint(x)"},
+  {"id": "e0-12", "kind": "arithmetic", "text": "A train travels 180 km in 2 hours and then 120 km in 1.5 hours. What is its average speed for the whole journey? Show your working."},
+  {"id": "e0-13", "kind": "arithmetic", "text": "A shirt costs 800 rupees after a 20% discount. What was the original price? Explain each step."},
+  {"id": "e0-14", "kind": "summarise", "text": "Summarise this in two sentences: The Industrial Revolution began in Britain in the late 18th century. It moved production from hand tools to machines, drew workers from farms into factories, and changed transport through railways and steamships. Its effects spread to Europe and North America during the 19th century."},
+  {"id": "e0-15", "kind": "rewrite", "text": "Rewrite this message in a formal tone: hey, can u send me the report by tmrw? thx"},
+  {"id": "e0-16", "kind": "creative", "text": "Write a short poem about the monsoon."},
+  {"id": "e0-17", "kind": "creative", "text": "Write the opening paragraph of a mystery story set in a library."},
+  {"id": "e0-18", "kind": "compare", "text": "Compare electric cars and petrol cars in terms of running cost, maintenance and environmental impact."},
+  {"id": "e0-19", "kind": "list", "text": "List the planets of the solar system in order from the Sun, with one fact about each."},
+  {"id": "e0-20", "kind": "explain", "text": "What were the main causes of the First World War?"}
+ ]
+}

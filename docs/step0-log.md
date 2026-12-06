@@ -1052,3 +1052,72 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   2. **Analysis code and tooling:** the E3 analysis code (`e3.py`, `plot_e3.py`, and the load-pattern split in common, collect, e2, plotstyle and run.sh), `diag/start-e3.ps1`, `diag/memtest-results.ps1` and the script itself.
   3. **Outputs:** `analysis/run.sh` re-run on the clean tree, then its outputs and this log. The E3 tables must come out byte-identical to the 16:55 preview, the MANIFEST must show a clean tree, and the E1/E2 outputs must be unchanged.
 - The two "SGLang max" labels without a leader line in `e3-goodput.png` are committed as they are; the user chose to commit without fixing them.
+
+### 2026-12-06 18:44: E3 committed (local; no push, no tag)
+
+- `af67d03`, **Add E3 raw data: 24 VALID open-loop runs.** 27 folders, 198 files. The empty folder `20261205T180228Z-sglang-M1-W1-r1` stays on disk, untracked.
+- `77e159f`, **E3 analysis: goodput at the SLO over the open-loop sweep, and the E3 run tooling.** 10 files.
+- `a50ebbb`, **Add E3 analysis outputs.** 11 files.
+  - `run.sh` ran on the clean tree. The MANIFEST shows `77e159f` with no dirty files.
+  - The E3 tables came out byte-identical to the 16:55 preview, and the E1/E2 outputs are unchanged.
+  - This log is included up to the commit-plan section above.
+- `git status` is clean, and there is no remote.
+
+### 2026-12-06 19:05: E0 drafted (CPU only; not run, not committed) (the user's go-ahead: "Yes, draft it")
+
+- **Files, all new; bench/ is untouched.**
+  - `e0/prompts.json`: 20 hand-written chat prompts (explanations, instructions, code, arithmetic, summarising, rewriting, creative, comparison, lists). Each asks for more than 32 tokens of answer.
+  - `e0/chat_client.py`: sends each prompt alone to `/v1/chat/completions`. It uses bench/client.py's greedy, neutral sampling (imported), `max_tokens` 32, the top-2 logprobs and `enable_thinking: false`, and records the whole response.
+  - `e0/run-e0.sh`: for M1 vLLM, M1 SGLang, M2 SGLang and M2 vLLM, in that order:
+    - the same GPU-clean preflight as run.sh;
+    - the frozen servers.sh command;
+    - the client;
+    - a stop, and a run.json.
+    There's no cooldown gate, because nothing is timed. Output goes to `data/e0/`. `--test` runs M1 only, with 2 prompts, into `data/test/`.
+  - `analysis/e0.py`: the checks and the match rule.
+    - Answers: 20/20 with HTTP 200 and text.
+    - Template applied: the server's `prompt_tokens` equals the model tokenizer's own chat-template length, and M1 shows no `<think>`.
+    - Coherence: by eye.
+    - Match: the first 32 logprob token strings and the reply text are identical on both stacks.
+    - Each mismatch is classed at its first differing token. It's a **near tie** if the two stacks' top 2 are the same tokens swapped and both gaps are ≤ 0.25 nats; otherwise it's marked **investigate**. There is no threshold on the rate.
+- **Why token strings:** SGLang's chat endpoint returns no token ids. Both servers decode each id with the model's tokenizer; the byte arrays differ between the stacks for fragmentary tokens, so the comparison doesn't use them.
+- **Checked offline:**
+  - `bash -n` and `py_compile` pass.
+  - On made-up data (scratchpad `e0-selftest.py`, written to /tmp, never under data/), e0.py found the planted template error, the near tie, the clear divergence and the reply one token short.
+  - Both tokenizers load and apply their templates on the CPU.
+- **Next, with the user:**
+  1. The user reviews the prompts and the 0.25-nat near-tie bar.
+  2. `run-e0.sh --test`, about 2 server starts' worth of GPU, to check the logprob and usage fields on both stacks.
+  3. Commit the prompts, scripts and e0.py before any real E0 data exists.
+  4. The real run, about 10 min of GPU.
+
+### 2026-12-06 19:10: E0 --test (M1, both stacks, 2 prompts): plumbing works; near-tie rule fixed
+
+- **Ran** `e0/run-e0.sh --test` at 19:06–19:09 (the user's go-ahead: "OK, run the test").
+  - Preflight before each server: 8017 MiB free, display Disabled, no compute apps.
+  - Servers ready after 56.7 s (vLLM) and 67.2 s (SGLang). 2 of 2 requests answered on each stack.
+  - The output is in `data/test/` (git-ignored). Test results, not findings.
+- **The fields e0.py needs are there on both stacks:**
+  - `logprobs.content` entries have `token`, `logprob`, `bytes` and 2 `top_logprobs`.
+  - `usage.prompt_tokens` equals the local chat-template length (27 and 24) on both stacks.
+  - Each reply has 32 tokens and `finish_reason` length. There's no `<think>`, and the reply text equals the joined tokens.
+  - The first-token logprobs are close on both stacks, so both report raw log-softmax.
+- **Bug found and fixed in the near-tie rule.**
+  - On e0-02 the stacks diverged at token 0. vLLM chose "The" at −0.6726, over "A" at −0.9226. SGLang gave both −0.8333 and chose "A", but listed "The" first.
+  - The draft took each stack's first listed token as its choice, so it would have called this "investigate".
+  - e0.py now uses the token each stack actually generated, its best other alternative, and a 1e-6 tolerance. The "all tokens top-1" count now compares logprobs, so an exact tie counts as greedy.
+  - The scratchpad self-test gained an exact tie and a swap with a clear gap, and all cases come out as expected.
+- **Logprob resolution (M1).** All 128 chosen-vs-alternative gaps in the test are exact multiples of 0.125 nats, and the smallest non-zero gap is 0.25 on both stacks. M1's logits are bf16, so a gap can only move in steps of 0.125–0.25 nats here. The 0.25-nat near-tie bar is therefore one such step, and the e0-02 tie sits exactly on it. **Raising the bar to 0.5 (two steps) is for the user to decide before the real run.**
+
+### 2026-12-06 19:15: E0 near-tie bar set to 0.5 nats (the user's decision: "Yes, use 0.5"); pre-registration ready
+
+- **Near-tie bar: `TIE_NATS = 0.5` in `analysis/e0.py`.** That's two bf16 logit steps at M1's logit sizes, for the reason in the 19:10 entry. It's set before any real E0 data exists.
+- **`analysis/run.sh` changes:**
+  - It runs `e0.py` once `data/e0` exists.
+  - `data/e0` joins `data/raw` in the check that analysis never changes raw data.
+  - Syntax checked with `bash -n`; not yet run end to end, because no E0 data exists.
+- **Self-test moved:** `diag/e0-selftest.py` is the scratchpad self-test, now importing e0.py from beside it. With the 0.5 bar it still gives the expected result: M1 15/20 with 2 near ties and 3 investigate, M2 20/20, and the planted template error caught.
+- **`diag/commit-e0-prereg.sh` is written, not run.** It makes one local commit on `a50ebbb`.
+  - It covers the e0/ files, analysis/e0.py and run.sh, the self-test, the script itself and this log.
+  - It stops if anything is unexpected, if `data/e0` already exists, or if e0.py doesn't reproduce the self-test.
+  - The repo currently holds only the three e0/ copies the --test run made, and they match the workspace.

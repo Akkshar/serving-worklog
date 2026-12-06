@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# #7 serving worklog: rebuild data/derived from data/raw. CPU only; never writes under data/raw.
+# #7 serving worklog: rebuild data/derived from data/raw (and data/e0). CPU only; never writes under data/raw or data/e0.
 # Mirrors GPU\analysis into ~/serving-worklog/analysis (as bench/sync.sh does for bench/), runs the table steps with
 # the frozen vLLM venv's Python (numpy only) and the plot steps with .venv-analysis (make-venv.sh), writes
 # data/derived/MANIFEST.json (repo commit, script / output / image hashes, numpy and matplotlib versions) and copies
@@ -11,18 +11,19 @@ PY="$R/.venv-vllm/bin/python"
 mkdir -p "$R/analysis" "$R/data/derived" "$W/analysis/out"
 cp -p "$W"/analysis/*.py "$W"/analysis/*.sh "$R/analysis/"
 cd "$R/analysis"
-raw_before=$(cd "$R" && find data/raw -type f -printf '%P %s %T@\n' | sort | sha256sum)
+raw_before=$(cd "$R" && find data/raw $([ -d "$R/data/e0" ] && echo data/e0) -type f -printf '%P %s %T@\n' | sort | sha256sum)
 "$PY" weights.py
 "$PY" collect.py
 "$PY" e1.py
 "$PY" e2.py
 "$PY" e3.py  # exits 1 (and stops this script) until all 24 runs of runs/order-e3.txt are VALID
+if [ -d "$R/data/e0" ]; then "$PY" e0.py; fi  # E0 sanity, once data/e0 exists (reads data/e0 and the ~/models tokenizers)
 PA="$R/.venv-analysis/bin/python"  # matplotlib 3.11.2 + numpy 2.3.5 (make-venv.sh); plots read data/derived only
 "$PA" plot_e1.py
 "$PA" plot_e2.py
 "$PA" plot_e3.py
-raw_after=$(cd "$R" && find data/raw -type f -printf '%P %s %T@\n' | sort | sha256sum)
-[ "$raw_before" = "$raw_after" ] || { echo "data/raw changed during analysis; this must never happen"; exit 9; }
+raw_after=$(cd "$R" && find data/raw $([ -d "$R/data/e0" ] && echo data/e0) -type f -printf '%P %s %T@\n' | sort | sha256sum)
+[ "$raw_before" = "$raw_after" ] || { echo "data/raw or data/e0 changed during analysis; this must never happen"; exit 9; }
 "$PA" - <<'EOF'
 import hashlib, json, pathlib, subprocess, numpy, matplotlib, datetime
 R = pathlib.Path.home() / "serving-worklog"
