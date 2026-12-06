@@ -5,7 +5,9 @@
 #   /v1/chat/completions -> stop the server -> run.json.
 # Nothing is timed, so there is no cooldown gate and no telemetry. bench/ is read, never written. Raw output goes to
 # data/e0/<run_id>/ (never edited afterwards); the --test run goes to data/test/ (git-ignored) instead.
-# Order: M1 vLLM, M1 SGLang, M2 SGLang, M2 vLLM. Stops at the first configuration that fails.
+# Order: M1 vLLM, M1 SGLang, M2 SGLang, M2 vLLM. Stops at the first configuration that fails; run again, it skips the
+# configurations that already have a complete run in data/e0 (changed 2026-12-06 19:20, after the first attempt
+# stopped at a brief free-memory dip; the preflight now also re-checks every 30 s for up to 3 min).
 # --test: M1 only, both stacks, the first 2 prompts: checks the plumbing (chat endpoint, logprobs, usage) before the
 # prompts and analysis/e0.py are committed.
 # Usage (from PowerShell):
@@ -32,21 +34,45 @@ source "$R/bench/servers.sh"
 
 launch() { local V="$R/.venv-$1"; export CUDA_HOME="$R/toolchain/cuda-$1"; shift
            export PATH="$V/bin:$CUDA_HOME/bin:$PATH" MAX_JOBS=4; exec setsid "$@"; }
+SETTLE_TRIES=7      # the first check plus 6 more, 30 s apart: up to 3 min for the GPU to settle
+
+# done_already <model> <stack>: data/e0 already holds a complete run of it (analysis/e0.py's rule), so a resumed E0
+# doesn't run it again
+done_already() {
+  python3 - "$ROOT" "$1" "$2" <<'EOF'
+import json, pathlib, sys
+root, m, s = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+for rj in root.glob(f"*-{s}-{m}-E0/run.json"):
+    r = json.loads(rj.read_text())
+    if (r.get("experiment") == "E0" and not r.get("test") and r.get("client_exit") == 0 and r.get("responses") == 20
+            and r.get("prompt_limit") == 0):
+        sys.exit(0)
+sys.exit(1)
+EOF
+}
 
 one() {
   local M="$1" S="$2" PORT DIR MODEL SPID ts ready READY_S CLIENT_RC=99 STARTED ENDED FREE DISP PST APPS FREE_AFTER
   case "$S" in vllm) PORT=8000 ;; sglang) PORT=30000 ;; *) return 2 ;; esac
   server_cmd "$S" "$M" "$PORT" || return 2
   MODEL="$HOME/models/${MODEL_DIR[$M]}"
-  DIR="$ROOT/$(date -u +%Y%m%dT%H%M%SZ)-$S-$M-E0"; mkdir -p "$DIR"
-  log "$M $S -> $DIR"
+  if [ $TEST = 0 ] && done_already "$M" "$S"; then log "$M $S: a complete run is already in $ROOT; skipping"; return 0; fi
 
-  APPS=$("$NVSMI" --query-compute-apps=pid,process_name,used_memory --format=csv,noheader | tr '\n' ';')
-  read -r FREE DISP PST < <("$NVSMI" --query-gpu=memory.free,display_active,pstate --format=csv,noheader,nounits | tr -d ',')
-  log "preflight: free ${FREE} MiB, display_active ${DISP}, pstate ${PST}, compute apps [${APPS}]"
-  if [ -n "$APPS" ] || [ "$DISP" != Disabled ] || [ "$FREE" -lt $FREE_FLOOR ]; then
-    log "ABORT: GPU not clean (needs no compute apps, display Disabled, free >= $FREE_FLOOR)"; return 3
-  fi
+  # Preflight. Right after the previous server stops, free memory can dip below the floor for a moment (2026-12-06
+  # 13:46: 7865 MiB, back to 8017 by 13:47), so a failed check is repeated every 30 s, up to SETTLE_TRIES times.
+  local try=1
+  while :; do
+    APPS=$("$NVSMI" --query-compute-apps=pid,process_name,used_memory --format=csv,noheader | tr '\n' ';')
+    read -r FREE DISP PST < <("$NVSMI" --query-gpu=memory.free,display_active,pstate --format=csv,noheader,nounits | tr -d ',')
+    log "preflight ($try): free ${FREE} MiB, display_active ${DISP}, pstate ${PST}, compute apps [${APPS}]"
+    [ -z "$APPS" ] && [ "$DISP" = Disabled ] && [ "$FREE" -ge $FREE_FLOOR ] && break
+    if [ $try -ge $SETTLE_TRIES ]; then
+      log "ABORT: GPU not clean after $try checks (needs no compute apps, display Disabled, free >= $FREE_FLOOR)"; return 3
+    fi
+    try=$((try + 1)); sleep 30
+  done
+  DIR="$ROOT/$(date -u +%Y%m%dT%H%M%SZ)-$S-$M-E0"; mkdir -p "$DIR"   # only once the preflight passed
+  log "$M $S -> $DIR"
 
   STARTED=$(date -u +%FT%T.%3NZ); ts=$(date +%s.%N)
   log "server: ${CMD[*]}"

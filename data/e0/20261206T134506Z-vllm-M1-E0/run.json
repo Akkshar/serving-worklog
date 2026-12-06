@@ -1,0 +1,50 @@
+{
+ "run_id": "20261206T134506Z-vllm-M1-E0",
+ "experiment": "E0",
+ "test": false,
+ "stack": "vllm",
+ "stack_version": "0.34.0",
+ "model": "M1",
+ "model_path": "/home/akksh/models/Qwen3-1.7B",
+ "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "kv_tokens": 11520,
+ "server_cmd": [
+  "/home/akksh/serving-worklog/.venv-vllm/bin/vllm",
+  "serve",
+  "/home/akksh/models/Qwen3-1.7B",
+  "--served-model-name",
+  "m",
+  "--port",
+  "8000",
+  "--max-model-len",
+  "4096",
+  "--seed",
+  "0",
+  "--kv-cache-memory-bytes",
+  "1321205760",
+  "--gpu-memory-utilization",
+  "0.85"
+ ],
+ "server_started_utc": "2026-12-06T13:45:07.787Z",
+ "server_stopped_utc": "2026-12-06T13:46:12.258Z",
+ "server_ready_s": 50.7,
+ "client_exit": 0,
+ "prompt_limit": 0,
+ "responses": 20,
+ "preflight": {
+  "free_mib": 8017,
+  "display_active": "Disabled",
+  "pstate": "P0",
+  "compute_apps": ""
+ },
+ "post": {
+  "free_mib": 8017
+ },
+ "e0_sha256": {
+  "chat_client.py": "2a75de3e3333826930e17f95c1443d433f08cfe3f2bef59edc30794afb335267",
+  "prompts.json": "8a9d1c16757f95dffd8a4ab29833a74f37f7065c2a7b10dcc26b68a1e240d3cd",
+  "run-e0.sh": "d20c8ef2cfd4edc0554dfc90ab96f4f5e8a422340e7b8bf64c890d25cb4c0a34"
+ },
+ "servers_sh_sha256": "069b9b3ad4fac7b930e2c9f87690fc05a9de3970ced8b70a5de3fa64b183b4cf",
+ "bench_client_py_sha256": "a5656582fdba391ea40bf0b0c1195136fd5b3e633983648d2a0a04e64a75be86"
+}
