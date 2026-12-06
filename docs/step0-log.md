@@ -1121,3 +1121,113 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   - It covers the e0/ files, analysis/e0.py and run.sh, the self-test, the script itself and this log.
   - It stops if anything is unexpected, if `data/e0` already exists, or if e0.py doesn't reproduce the self-test.
   - The repo currently holds only the three e0/ copies the --test run made, and they match the workspace.
+
+### 2026-12-06 19:25: E0 pre-registered (`ee11d85`) and run; the first attempt stopped at a free-memory dip, runner fixed, resumed
+
+- **Pre-registration committed as `ee11d85`** on `a50ebbb`, after the user's "Commit and run". The script's self-test check passed before the commit.
+- **Attempt 1, 19:15 (log `runs-win\e0-20261206.log`):**
+  - M1 vLLM completed, 20 of 20: `data/e0/20261206T134506Z-vllm-M1-E0`.
+  - M1 SGLang's preflight then read 7865 MiB free, under the 7914 floor, right after the vLLM server stopped. It was back to 8017 MiB by 13:47 UTC. The runner stopped, as written.
+  - The stop left the empty folder `data/e0/20261206T134612Z-sglang-M1-E0`. It stays: data isn't edited, git doesn't track empty folders, and e0.py lists it as incomplete.
+- **Runner fix in `e0/run-e0.sh`.** It isn't committed yet; it goes in with the E0 data.
+  - A failed preflight is re-checked every 30 s, up to 7 checks (3 min).
+  - A configuration that already has a complete run in `data/e0` is skipped.
+  - The run folder is made only after the preflight passes.
+  - The floor and the check itself are unchanged; the runner only waits longer. E0 has no gate, as nothing is timed.
+- **Attempt 2, 19:17:**
+  - M1 vLLM was skipped.
+  - M1 SGLang completed, 20 of 20: `20261206T134720Z-sglang-M1-E0`, ready after 106.6 s.
+  - M2 SGLang's client exited 0 at 13:52:32 UTC (19:22 IST).
+  - M2 vLLM runs last.
+  - The replies and the match rate haven't been read yet. Next: preview e0.py outside the repo, read all 80 replies, then propose the commit (see `HANDOFF-2026-12-06.md`).
+
+---
+
+### 2026-12-06 19:27: E0 run complete, 4 of 4 configurations
+
+- The resumed run ended at 13:56:21 UTC (19:26 IST) with "E0 done: 4 configurations", and the task exited 0.
+- **Complete runs.** Each run.json has `client_exit` 0, `responses` 20 and `prompt_limit` 0. The time is how long each server took to be ready.
+
+  | Model | Stack | Folder | Ready |
+  |---|---|---|---|
+  | M1 | vLLM | `20261206T134506Z-vllm-M1-E0` | 50.7 s |
+  | M1 | SGLang | `20261206T134720Z-sglang-M1-E0` | 106.6 s |
+  | M2 | SGLang | `20261206T134938Z-sglang-M2-E0` | 144.0 s |
+  | M2 | vLLM | `20261206T135248Z-vllm-M2-E0` | 180.6 s |
+
+- Free memory was 8017 MiB before and after every run. M2 vLLM passed its first preflight.
+- **Repo state:** `ee11d85`, with `e0/run-e0.sh` modified (the runner fix) and `data/e0/` untracked.
+- Not analysed yet. Next: preview e0.py outside the repo, read the 80 replies, report, then commit with the user's approval.
+
+---
+
+### 2026-12-06 19:40: E0 analysed: E0 passes; match M1 19 of 20, M2 17 of 20, all 4 mismatches near ties
+
+- **Preview, outside the repo.** `analysis/e0.py` ran with `DERIVED_DIR=/tmp/e0-preview`, reading the repo's `data/e0` and `e0/prompts.json`. It printed "e0: answers+template pass; match M1 19/20, M2 17/20".
+  - The repo is untouched: `git status` still shows only ` M e0/run-e0.sh` and `?? data/e0/`.
+  - sha256: e0.csv `6f1186e1…`, e0.md `d148a304…`. `diag/commit-e0.sh` pins both.
+- **Checks: pass on all 4.**
+
+  | Model | Stack | Answers | Template applied | All tokens top-1 |
+  |---|---|---|---|---|
+  | M1 | vLLM | 20/20 | 20/20 | 20/20 |
+  | M1 | SGLang | 20/20 | 20/20 | 20/20 |
+  | M2 | vLLM | 20/20 | 20/20 | 20/20 |
+  | M2 | SGLang | 20/20 | 20/20 | 20/20 |
+
+  - Every run ended 19 prompts at 32 tokens (finish `length`). e0-15 stopped at 16 tokens on all 4 (finish `stop`; the 16th token is `<|im_end|>`).
+  - **Template.** The server's `prompt_tokens` equals the local chat-template length for all 80 requests.
+    - M1: the thinking-off template is 4 tokens longer than the thinking-on one, because of its empty `<think>\n\n</think>\n\n` block. All 40 M1 requests match the thinking-off length.
+    - M2: Qwen2.5's template adds its default system message ("You are Qwen, created by Alibaba Cloud. …", 21 tokens), because the request sends none.
+    - No `<think>` in any M1 reply, and no reasoning content on either stack.
+- **Match rate: M1 19 of 20, M2 17 of 20.** All 4 mismatches are near ties; none is marked investigate.
+
+  | Model | Prompt | First differing token | vLLM chose (gap, nats) | SGLang chose (gap, nats) |
+  |---|---|---|---|---|
+  | M1 | e0-02 | 0 | "The" (0.25) | "A" (0.0: an exact tie with "The") |
+  | M2 | e0-02 | 0 | "Vir" (0.1094) | "The" (0.0312) |
+  | M2 | e0-13 | 0 | "Certainly" (0.0938) | "To" (0.0938) |
+  | M2 | e0-16 | 7 | "Wh" (0.0: an exact tie with "Br") | "Br" (0.0156) |
+
+  - In each, a stack's choice is the other stack's runner-up. The largest gap is 0.25 nats, half the 0.5 bar.
+  - M1 e0-02 repeats the --test values exactly: vLLM "The" −0.6726 over "A" −0.9226; SGLang both −0.8333.
+- **Coherence, by eye: all 80 replies read as coherent.** I read all 80, and so did two separate readers, one for content and one for serving artifacts.
+  - None has garbled text, a repetition loop, the wrong language, a role marker, a leftover think block or broken characters.
+  - The 76 replies cut at 32 tokens stop mid-sentence, by design. Where the stacks differ, both versions read well.
+  - Minor points, none incoherent; each is model behaviour, and identical on both stacks where their text matches:
+    - e0-15, the formal rewrite. Both models fuse an assent word into the rewritten message: M1 "Sure, could you please send me the report by tomorrow? Thank you."; M2 "Certainly, could you please send me …".
+    - e0-02 wording: M1 SGLang calls viruses "microscopic organisms", and M2 vLLM calls both "microorganisms". Loose, but common phrasing.
+    - M2 e0-16, the monsoon poems: weak rhymes. vLLM has "Whipping leaves into a tease."; SGLang's "dew" breaks its breeze / seas / glee rhyme.
+- **Independent recompute.** A script written from scratch over the raw `responses.jsonl`, not using e0.py, reproduced every row of e0.csv: match, first differing token, class, token counts, finish reasons, prompt tokens and texts. The only difference: e0.csv rounds gaps to 4 decimals (0.109375 is 0.1094).
+- **Observations (not checks):**
+  - **Exact ties are common on M1.** The top 2 have exactly equal logprobs at 8 of 624 positions on vLLM and 10 on SGLang; on M2, at 2 on vLLM and none on SGLang. Six M1 positions are exact ties on both stacks, and both chose the same token each time. So part of M1's 19 of 20 rests on the two stacks breaking ties the same way.
+  - SGLang lists its chosen token second in its M1 ties. e0.py compares logprobs, not list order, so its top-1 count is unaffected.
+  - **Logprobs agree closely** on the tokens both stacks share before any divergence: M1 592 tokens, largest difference 0.219 (e0-18, token 21); M2 535 tokens, largest 0.052.
+  - **Logprob grid.** In the real data the smallest non-zero gap on M1 is 0.125 on both stacks, not the 0.25 seen in the --test. M2's gaps sit on a 1/64-nat grid (smallest 0.0156). The 0.5 bar stays as pre-registered; a 0.25 bar would give the same classes.
+  - vLLM shows one runner-up token as an empty string with no bytes: M1 e0-06, token 30, a partial UTF-8 character that SGLang shows as " �". It is only a runner-up, never chosen, so nothing changes.
+- **Provenance.** Each run.json records the sha256 of the E0 files it ran with.
+  - M1 vLLM ran with ee11d85's `run-e0.sh` (`d20c8ef2…`). The other 3 ran with the fixed runner (`1e4539fd…`), which is the working copy.
+  - `prompts.json`, `chat_client.py`, `bench/servers.sh` and `bench/client.py` are the same in all 4.
+  - The fixed runner's comment says "changed 2026-12-06 19:20", but the file was saved at 19:17:10 and the resume began at 19:17:18. The file is committed as it ran, since three run.json files hold its hash, and the commit message gives the right time.
+- **Server logs.** No ERROR or Traceback in any of the 4.
+  - M1 ran in bf16 on both stacks. M2 ran in fp16 with AWQ Marlin kernels on both.
+  - Both servers log the model's generation_config sampling defaults (M2: repetition_penalty 1.05, temperature 0.7, top_k 20, top_p 0.8). Every request sets those fields to neutral values, so the defaults don't apply.
+  - **SGLang M2 runs with no memory headroom:** 0.00 GB free after CUDA graph capture, and 9 warnings that a Triton kernel was "device-loaded after serving started (free device mem: 0.00 GiB)". Every SGLang M2 run since Dec 3 (E1–E3) shows the same, and none failed. It's a risk to keep in mind for E4 and E5, not an E0 problem.
+- **Deviations.**
+  - e0-15 stops at 16 tokens, against prompts.json's "Each asks for more than 32 tokens of answer". Its 16 tokens are compared as they are, and they match on both models. The prompt stays, since it is pre-registered.
+  - prompts.json's "with no system message" is true of the request, but M2's template adds its default one.
+  - PROTOCOL section 7's validity list is written for timed sweep runs. E0 times nothing and has no cooldown gate or spill check, so its runs are "complete", not VALID.
+    - The previous session's pre-run check at 19:15 found no chain.py or campaign.py process, Steam closed and AC power. It was noted in that session, not in this log until now.
+    - PROTOCOL has no explicit E0 exemption. Whether to add one in a later version is the user's call.
+- **Verdict: E0 passes:** answers, template and coherence hold on all 4. There is no investigate mismatch to look into before E4.
+- **Next:** `diag/commit-e0.sh` is written, not run. Its pre-commit checks pass in a dry run, with no `git add` and no commit. It commits only with the user's approval.
+
+### 2026-12-06 19:45: committing E0 (the user's go-ahead: "Yes, commit")
+
+- `diag/commit-e0.sh` makes two local commits on top of `ee11d85` (no push, no tag) and stops at the first surprise:
+  1. **Raw data and runner fix:** the 4 complete runs in `data/e0` (16 files), unedited, with the runner fix in `e0/run-e0.sh` and the script itself.
+     - Before adding anything it checks that HEAD is `ee11d85`, that the only changes are ` M e0/run-e0.sh` and the new `data/e0`, that each run.json is complete, and that the data/e0 files and the runner match the hashes taken at the 19:30 preview.
+     - The empty folder `20261206T134612Z-sglang-M1-E0` stays on disk only; git can't track it.
+     - The runner is committed byte-for-byte as it ran. Its comment's "19:20" should read 19:17, and the commit message says so.
+  2. **Outputs:** `analysis/run.sh` on the clean tree, then `data/derived/e0.csv`, `e0.md`, `MANIFEST.json` and this log. e0.csv and e0.md must be byte-identical to the 19:30 preview, the MANIFEST must show a clean tree at HEAD, and every E1, E2 and E3 output and chart must be unchanged.
+- This log is included up to this entry.

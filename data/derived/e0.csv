@@ -1,0 +1,152 @@
+model,prompt_id,kind,match,first_diff,class,gap_vllm,gap_sglang,template_tokens,prompt_tokens_vllm,prompt_tokens_sglang,tokens_vllm,tokens_sglang,finish_vllm,finish_sglang,reply_vllm,reply_sglang
+M1,e0-01,explain,True,,,,,27,27,27,32,32,length,length,"The sky appears blue during the day and red at sunset due to a phenomenon called **Rayleigh scattering**.
+
+### 1. **Blue Sky During the Day","The sky appears blue during the day and red at sunset due to a phenomenon called **Rayleigh scattering**.
+
+### 1. **Blue Sky During the Day"
+M1,e0-02,explain,False,0,near tie,0.25,0.0,24,24,24,32,32,length,length,"The difference between a **virus** and a **bacterium** lies in their **structure**, **origin**, **mode of reproduction**, and **impact","A virus and a bacterium are both microscopic organisms, but they differ in several key ways:
+
+### 1. **Nature and Structure**
+- **Virus"
+M1,e0-03,explain,True,,,,,20,20,20,32,32,length,length,A refrigerator keeps food cold through a combination of **thermodynamics** and **physical processes** that work together to maintain a low-temperature environment. Here's,A refrigerator keeps food cold through a combination of **thermodynamics** and **physical processes** that work together to maintain a low-temperature environment. Here's
+M1,e0-04,explain,True,,,,,27,27,27,32,32,length,length,"**Inflation** is the rate at which the general level of prices for goods and services in an economy rises over time. When inflation increases, the purchasing power","**Inflation** is the rate at which the general level of prices for goods and services in an economy rises over time. When inflation increases, the purchasing power"
+M1,e0-05,explain,True,,,,,20,20,20,32,32,length,length,"Leaves change color in autumn due to a combination of environmental and biological factors. Here's a simplified explanation:
+
+### 1. **Shorter Days and Less","Leaves change color in autumn due to a combination of environmental and biological factors. Here's a simplified explanation:
+
+### 1. **Shorter Days and Less"
+M1,e0-06,instructions,True,,,,,26,26,26,32,32,length,length,"Sure! Here's a step-by-step guide to making a **masala chai** (a popular Indian spiced tea) at home:
+
+---
+
+### **Ingredients","Sure! Here's a step-by-step guide to making a **masala chai** (a popular Indian spiced tea) at home:
+
+---
+
+### **Ingredients"
+M1,e0-07,instructions,True,,,,,23,23,23,32,32,length,length,"Here are five practical tips for preparing for a job interview:
+
+1. **Research the Company and Role**: Understand the company’s mission, values, products, and","Here are five practical tips for preparing for a job interview:
+
+1. **Research the Company and Role**: Understand the company’s mission, values, products, and"
+M1,e0-08,instructions,True,,,,,24,24,24,32,32,length,length,"Changing a flat tyre on a car is a common and relatively simple task, but it requires some basic tools and careful steps. Here's a step-by-step guide","Changing a flat tyre on a car is a common and relatively simple task, but it requires some basic tools and careful steps. Here's a step-by-step guide"
+M1,e0-09,code,True,,,,,24,24,24,32,32,length,length,"Sure! Here's a Python function that returns the **n-th Fibonacci number**:
+
+```python
+def fibonacci(n):
+    if n <= 0:
+       ","Sure! Here's a Python function that returns the **n-th Fibonacci number**:
+
+```python
+def fibonacci(n):
+    if n <= 0:
+       "
+M1,e0-10,code,True,,,,,34,34,34,32,32,length,length,"To retrieve the **three highest-paid employees** from a table called `employees` with columns `name` and `salary`, you can use the following SQL query","To retrieve the **three highest-paid employees** from a table called `employees` with columns `name` and `salary`, you can use the following SQL query"
+M1,e0-11,code,True,,,,,45,45,45,32,32,length,length,"Let's break down the Python code step by step:
+
+```python
+x = [1, 2, 3]
+y = x
+y.append(","Let's break down the Python code step by step:
+
+```python
+x = [1, 2, 3]
+y = x
+y.append("
+M1,e0-12,arithmetic,True,,,,,52,52,52,32,32,length,length,"To find the **average speed** for the whole journey, we use the formula:
+
+$$
+\text{Average speed} = \frac{\text{Total","To find the **average speed** for the whole journey, we use the formula:
+
+$$
+\text{Average speed} = \frac{\text{Total"
+M1,e0-13,arithmetic,True,,,,,39,39,39,32,32,length,length,We are given that a shirt costs **800 rupees** after a **20% discount**. We are asked to find the **original price,We are given that a shirt costs **800 rupees** after a **20% discount**. We are asked to find the **original price
+M1,e0-14,summarise,True,,,,,76,76,76,32,32,length,length,"The Industrial Revolution began in Britain in the late 18th century, introducing machines, factories, and new transport methods that transformed production and labor. Its effects","The Industrial Revolution began in Britain in the late 18th century, introducing machines, factories, and new transport methods that transformed production and labor. Its effects"
+M1,e0-15,rewrite,True,,,,,35,35,35,16,16,stop,stop,"Sure, could you please send me the report by tomorrow? Thank you.","Sure, could you please send me the report by tomorrow? Thank you."
+M1,e0-16,creative,True,,,,,21,21,21,32,32,length,length,"Beneath the sky, a storm takes flight,  
+A dance of clouds, a tempest's might.  
+The earth is kissed by rain's soft","Beneath the sky, a storm takes flight,  
+A dance of clouds, a tempest's might.  
+The earth is kissed by rain's soft"
+M1,e0-17,creative,True,,,,,25,25,25,32,32,length,length,"In the quiet, dimly lit corridors of the Evergreen Library, where dust motes danced in the golden light of the afternoon sun, a single book was","In the quiet, dimly lit corridors of the Evergreen Library, where dust motes danced in the golden light of the afternoon sun, a single book was"
+M1,e0-18,compare,True,,,,,29,29,29,32,32,length,length,"When comparing **electric cars (EVs)** and **petrol cars**, the differences in **running cost, maintenance, and environmental impact** are significant. Here","When comparing **electric cars (EVs)** and **petrol cars**, the differences in **running cost, maintenance, and environmental impact** are significant. Here"
+M1,e0-19,list,True,,,,,31,31,31,32,32,length,length,"Here are the planets of the solar system, listed from the Sun in order, with a brief fact about each:
+
+1. **Mercury** – The closest","Here are the planets of the solar system, listed from the Sun in order, with a brief fact about each:
+
+1. **Mercury** – The closest"
+M1,e0-20,explain,True,,,,,23,23,23,32,32,length,length,"The First World War (1914–1918) was a complex conflict with multiple causes, but several key factors contributed to its outbreak.","The First World War (1914–1918) was a complex conflict with multiple causes, but several key factors contributed to its outbreak."
+M2,e0-01,explain,True,,,,,44,44,44,32,32,length,length,The sky's blue color during the day and its red hue at sunset are both examples of how light interacts with the Earth's atmosphere. This phenomenon can be explained,The sky's blue color during the day and its red hue at sunset are both examples of how light interacts with the Earth's atmosphere. This phenomenon can be explained
+M2,e0-02,explain,False,0,near tie,0.1094,0.0312,41,41,41,32,32,length,length,"Viruses and bacteria are both microorganisms, but they differ significantly in their structure, function, and how they interact with host cells. Here are some key differences","The main difference between viruses and bacteria lies in their structure, function, and how they interact with host cells.
+
+1. **Structure and Composition**:
+   -"
+M2,e0-03,explain,True,,,,,37,37,37,32,32,length,length,"A refrigerator keeps food cold through a process called refrigeration, which involves several key components and steps. Here’s a simplified explanation of how it works:
+
+1.","A refrigerator keeps food cold through a process called refrigeration, which involves several key components and steps. Here’s a simplified explanation of how it works:
+
+1."
+M2,e0-04,explain,True,,,,,44,44,44,32,32,length,length,"Inflation is a sustained increase in the general price level of goods and services in an economy over a period of time. When inflation occurs, each unit of currency","Inflation is a sustained increase in the general price level of goods and services in an economy over a period of time. When inflation occurs, each unit of currency"
+M2,e0-05,explain,True,,,,,37,37,37,32,32,length,length,"Leaves change color in autumn due to a combination of factors, primarily related to the changing seasons and the physiology of the tree. Here’s a detailed explanation:
+
+","Leaves change color in autumn due to a combination of factors, primarily related to the changing seasons and the physiology of the tree. Here’s a detailed explanation:
+
+"
+M2,e0-06,instructions,True,,,,,43,43,43,32,32,length,length,"Certainly! Making a cup of masala chai is a delightful experience. Here are step-by-step instructions to prepare a traditional Indian spiced tea:
+
+### Ingredients:
+","Certainly! Making a cup of masala chai is a delightful experience. Here are step-by-step instructions to prepare a traditional Indian spiced tea:
+
+### Ingredients:
+"
+M2,e0-07,instructions,True,,,,,40,40,40,32,32,length,length,"Certainly! Here are five practical tips for preparing for a job interview:
+
+1. **Research the Company and Role:**
+   - Understand the company's mission,","Certainly! Here are five practical tips for preparing for a job interview:
+
+1. **Research the Company and Role:**
+   - Understand the company's mission,"
+M2,e0-08,instructions,True,,,,,41,41,41,32,32,length,length,"Certainly! Changing a flat tire on a car is a useful skill to have, especially if you're driving in areas where roadside assistance may not be readily available.","Certainly! Changing a flat tire on a car is a useful skill to have, especially if you're driving in areas where roadside assistance may not be readily available."
+M2,e0-09,code,True,,,,,41,41,41,32,32,length,length,Certainly! Below is a Python function that calculates the n-th Fibonacci number using an iterative approach. This method is efficient and avoids the potential stack overflow issues that can,Certainly! Below is a Python function that calculates the n-th Fibonacci number using an iterative approach. This method is efficient and avoids the potential stack overflow issues that can
+M2,e0-10,code,True,,,,,51,51,51,32,32,length,length,"To retrieve the three highest-paid employees from the `employees` table, you can use a SQL query with a `LIMIT` clause combined with an `ORDER BY","To retrieve the three highest-paid employees from the `employees` table, you can use a SQL query with a `LIMIT` clause combined with an `ORDER BY"
+M2,e0-11,code,True,,,,,62,62,62,32,32,length,length,"This Python code will print `[1, 2, 3, 4]`.
+
+Here's why:
+
+- `x = [1, 2,","This Python code will print `[1, 2, 3, 4]`.
+
+Here's why:
+
+- `x = [1, 2,"
+M2,e0-12,arithmetic,True,,,,,69,69,69,32,32,length,length,"To find the average speed for the whole journey, we need to calculate the total distance traveled and the total time taken, then use the formula:
+
+\[ \text","To find the average speed for the whole journey, we need to calculate the total distance traveled and the total time taken, then use the formula:
+
+\[ \text"
+M2,e0-13,arithmetic,False,0,near tie,0.0938,0.0938,56,56,56,32,32,length,length,"Certainly! Let's break down the problem step by step.
+
+1. **Understand the discount and the final price:**
+   - The final price of the","To find the original price of the shirt before the discount, we can follow these steps:
+
+1. **Understand the discount**: A 20% discount"
+M2,e0-14,summarise,True,,,,,93,93,93,32,32,length,length,"The Industrial Revolution started in Britain in the late 18th century, transforming production from hand tools to machines and shifting workers from farms to factories, while also","The Industrial Revolution started in Britain in the late 18th century, transforming production from hand tools to machines and shifting workers from farms to factories, while also"
+M2,e0-15,rewrite,True,,,,,52,52,52,16,16,stop,stop,"Certainly, could you please send me the report by tomorrow? Thank you.","Certainly, could you please send me the report by tomorrow? Thank you."
+M2,e0-16,creative,False,7,near tie,0.0,0.0156,38,38,38,32,32,length,length,"Monsoon whispers in the breeze,
+Whipping leaves into a tease.
+Raindrops dance on the tin roofs,
+Singing a song, soft and rough.
+
+Cloud","Monsoon whispers in the breeze,
+Bringing raindrops from the seas.
+Green leaves dance with glee,
+As the earth drinks the sweet dew.
+
+Thunder ro"
+M2,e0-17,creative,True,,,,,42,42,42,32,32,length,length,"In the hushed atmosphere of the old library, where the scent of aged paper and musty books filled the air, Sarah walked the dimly lit aisles","In the hushed atmosphere of the old library, where the scent of aged paper and musty books filled the air, Sarah walked the dimly lit aisles"
+M2,e0-18,compare,True,,,,,46,46,46,32,32,length,length,"Certainly! When comparing electric cars (EVs) and petrol cars (ICEVs, Internal Combustion Engine Vehicles), it's important to consider several factors including","Certainly! When comparing electric cars (EVs) and petrol cars (ICEVs, Internal Combustion Engine Vehicles), it's important to consider several factors including"
+M2,e0-19,list,True,,,,,48,48,48,32,32,length,length,"Certainly! Here are the planets of the solar system listed in order from the Sun, along with one interesting fact about each:
+
+1. **Mercury**: Mercury","Certainly! Here are the planets of the solar system listed in order from the Sun, along with one interesting fact about each:
+
+1. **Mercury**: Mercury"
+M2,e0-20,explain,True,,,,,40,40,40,32,32,length,length,"The First World War, which began in 1914, was a complex conflict with multiple causes. Here are some of the main factors that contributed to","The First World War, which began in 1914, was a complex conflict with multiple causes. Here are some of the main factors that contributed to"
