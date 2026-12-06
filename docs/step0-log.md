@@ -757,3 +757,298 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   | M2 W1 | 0.4 → 0.443, 0.55 → 0.545, 0.76 → 0.815, 1 → 1.103, 1.4 → 1.279, 2 → 1.846 |
   | M2 W2 | 0.2 → 0.199, 0.25 → 0.264, 0.3 → 0.288, 0.37 → 0.376, 0.45 → 0.480, 0.54 → 0.519 |
 - **E3 is ready to run** from `runs/order-e3.txt` with `run-order.ps1` (24 runs, about 12 h of measurement). Still open: the E3 tooling commit (`make_order_e3.py`, `valid_cells.py`, `run-order.ps1`, the order file and the `diag/` test scripts), and making `analysis/` split open-loop runs before the next `run.sh`.
+
+### 2026-12-05 19:05: E3 queued for 22:00
+
+- **Launch.** The user said to start E3 that night. `diag/start-e3.ps1` started at 19:03 as a background task of the Claude session (pid 36012) and waits until 22:00. Its log is `runs-win\start-e3-20261205.log`; each run-order session also writes its own `runs-win\order-session-*.log`.
+- **What it runs.** `run-order.ps1 -Order runs\order-e3.txt` (committed in `eddd90f`, 24 runs).
+  - Why a wrapper: run-order stops the whole session when run.ps1 refuses to start. On the evening of 2026-12-03, before the rest step existed, the cooldown gate refused 4 times.
+  - After a gate refusal on AC power, the wrapper calls run-order again, up to 6 times. run-order skips cells that already have a VALID run, so it resumes where it stopped.
+  - Any other stop ends it: a campaign process, battery power, a GPU that isn't clean, a sync failure, or Steam still open after 120 min. A cell that is INVALID twice stays for a later session (PROTOCOL section 7).
+  - The frozen gate, run-order.ps1 and the bench files are unchanged.
+- **Checks before launch.**
+  - A dry run of the order parsed all 24 lines; none was counted VALID from E2.
+  - A dry run of the wrapper ended with "session end; runs started: 24".
+  - The refusal pattern the wrapper looks for matches the last line of all 4 past refusal logs.
+  - At 19:01: on AC, Steam closed, no campaign process, GPU P0 at 47 °C.
+  - Windows never idle-sleeps on AC (STANDBYIDLE AC index 0), and the session holds keep-awake.
+- **Expected length (estimate).** About 12.1 h measured, plus 2–3 min of rest between runs (as in the 2026-12-04 E1+E2 session) and each run's server start. So about 14 h, ending around noon on 2026-12-06 if the gate never refuses.
+
+### 2026-12-05 22:55: E3 started; first gate refusal; E3 analysis code written (not run on E3 yet)
+
+- **E3 so far.** Session 1 began at 22:00:54.
+  - r1 vLLM M1 W1 is VALID (22:01–22:10, `20261205T163108Z-vllm-M1-W1-r1`): all 7 conditions OK, 200 of 200 requests per rate, 0 errors, peak dedicated VRAM 5,971 MiB.
+  - r1 SGLang M1 W1 (`20261205T164356Z-sglang-M1-W1-r1`) was refused at the cooldown gate at 22:44:04: mean 54.3 °C after 30 min. The rest step had brought the GPU to 47 °C at 22:13, and the gate's own 1 Hz polling warmed it again in P0 (a single read at 22:36 showed P0, 58 °C). Its folder holds only `win.json` and `win-gpu-mem.csv`, no `run.json`; nothing was measured, and it isn't INVALID (collect.py lists it as STOPPED).
+  - The launcher worked as designed: at 22:44:07 it logged the refusal and started session 2 of up to 7 (`order-session-20261205T224418.log`), which skipped the VALID cell and is resting before retrying r1 SGLang M1 W1.
+  - No backfill or campaign process was running; chroma-mcp's python was using about 0.8 of a core.
+- **Analysis code for E3 (user's go-ahead; not committed).**
+  - `common.py`:
+    - `pattern(run)` is `rate` when `--rate` is in `run.json` `sweep_args`, otherwise `c`;
+    - `conc()` now refuses `rate=` points with a clear error, and `rate_of()` is its open-loop twin;
+    - `open_loop_extras()` reads `requests.jsonl` for the realised rate, the schedule lateness and the count of requests meeting both SLOs;
+    - `ratio_txt()` moved here from `e2.py`.
+  - `collect.py`: `points.csv` gains `pattern` and `rate_nominal` columns (concurrency and the KV-limited flag stay empty on open-loop rows), and `runs.csv` gains `pattern` (empty for STOPPED folders, which have no `run.json`).
+  - `e2.py` skips open-loop runs. Checked at 22:53 into a scratch folder: `e2.csv`, `e2-compare.csv` and `e2.md` came out **byte-identical** to the committed ones (36 VALID E1+E2 runs plus the 1 E3 run seen, 0 client-summary mismatches).
+  - New `e3.py` writes `e3.csv`, `e3-compare.csv`, `e3-max.csv` and `e3.md`. New `plot_e3.py` draws `e3-goodput.png`, `e3-ttft-p99.png` and `e3-tpot-p99.png`. `run.sh` runs both; `e3.py` exits 1, which stops `run.sh`, until all 24 runs of `runs/order-e3.txt` are VALID.
+  - `DERIVED_DIR` / `IMG_DIR` environment overrides (in `common.py` and `plotstyle.py`) exist only to try the scripts without touching the committed outputs; `run.sh` never sets them.
+- **E3 definitions in `e3.py`.**
+  - Rates are keyed and labelled by the nominal rate from the order file and reported against the **realised rate**: (n − 1) ÷ (last send − first send), the formula of `diag/check-e3-test.py`, taken as the median over both stacks' runs.
+  - Per (model, workload, stack, rate): median of 3 with the min–max range, compared across stacks with the section 8 rule.
+  - **Max goodput** (section 6's E3 output): each run's highest goodput over its 6 rates; median of 3 per stack, compared with the same rule, and the rate where each run peaked.
+  - `slo_share` = the fraction of a point's requests meeting both SLOs. It uses `points.py`'s own SLO table and test, and `e3.py` stops if the count doesn't reproduce `points.py`'s goodput.
+  - Schedule lateness over 100 ms is flagged, not gated: it isn't a validity condition.
+- **Tried on the one VALID E3 run**, from the workspace copies with outputs in a scratch folder. That took 2.3 s and 3.6 s of CPU during session 2's rest step, before any gate or measurement. `data/derived`, `docs/img` and the repo's `analysis/` were untouched (git status clean).
+  - The realised rates matched the 13:45 table exactly (2.005, 2.291, 2.402, 3.120, 3.561, 4.332).
+  - Goodput and the p99s matched the client's own lines.
+  - The SLO count reproduced goodput at all 6 points, and the worst lateness was 9.0 ms.
+  - All three charts were checked by eye. These are a code test on 1 of 24 runs, not E3 results.
+
+### 2026-12-06 00:15: E3 stopped by a Windows bugcheck (0x116, NVIDIA driver) at 23:44; 1 of 24 VALID
+
+- **Two more gate refusals on r1 SGLang M1 W1.**
+  - Session 2 rested 821 s to reach 47 °C (22:44–22:58), then the gate refused again at 23:28 (`20261205T172801Z-…`, mean 57.0 °C after 30 min).
+  - Session 3 waited for the chroma backfill (23:28–23:31, 0.3–1.2 cores), rested 33 s, and entered the gate at 23:32:34 (`20261205T180228Z-sglang-M1-W1-r1`).
+- **The crash.**
+  - At about 23:44:14 (the last row of that run's Windows memory log), Windows stopped with **bugcheck 0x116 VIDEO_TDR_FAILURE**: parameter 3 `0xc000009a` (insufficient resources), parameter 4 `0x4`.
+  - WER named `nvlddmkm.sys` as the likely driver. Windows rebooted at 23:44:38.
+  - Kernel-Power 41: no power-button press, and the lid was open. The dump is `C:\Windows\Minidump\120526-24218-01.dmp`; it's admin-only and wasn't read.
+  - The GPU was idle in P0 at the time. No server had started; only the gate's 1 Hz `nvidia-smi` in WSL and the Windows memory logger were reading it.
+- **What it killed:**
+  - the launcher (pid 36012; its log just stops at 23:30:42, with no STOP or done line);
+  - the run waiting at the gate, whose folder is empty;
+  - this session's watcher.
+
+  No run was INVALID.
+- **History.** This is the first 0x116 in the last 30 days, and there are no recovered TDRs (event 4101) either. There were 4 other bugchecks in that period, none naming nvlddmkm: 0x20001 on 11-11, 0xC2 on 11-24, and 0x101 and 0x50 on 12-01.
+- **State at 00:12.**
+  - GPU clean: P0, 49 °C, 0 MiB, no compute apps; no serving processes in WSL.
+  - No campaign process, Steam closed, on AC; about 0.55 cores busy, plus a git download in WSL from another session.
+  - E3 isn't running. A restart needs the user's go-ahead.
+- **Restart queued for 02:00 (the user's choice).**
+  - Why 02:00 rather than now: tonight's three gate attempts all followed a rest to 47 °C and were pushed over 50 °C by the gate's own polling. The only gate passed tonight (vLLM, 22:01) came after 3 h unpolled, at 42.3 °C. On 2026-12-04 the gates passed overnight after about 02:00.
+  - The launcher is `diag/start-e3.ps1 -StartAt '2026-12-06 02:00'`, unchanged: pid 10280, log `runs-win\start-e3-20261206.log`, a background task of this session, with keep-awake held. It resumes at r1 SGLang M1 W1, since run-order skips the VALID cell.
+  - The watcher is re-armed on pid 10280 until 22:00. It alerts on the launcher exiting, a new INVALID, or a Steam wait. A second crash would kill the watcher too, so it couldn't alert.
+  - Expected end if no gate refuses: about 16:00 on 2026-12-06.
+
+### 2026-12-06 01:11: second bugcheck (0x139) before the 02:00 start; launcher queued again
+
+- **Crash.** At about 01:00, a **bugcheck 0x139 KERNEL_SECURITY_CHECK_FAILURE** (parameter 1 = `0x1d`: corrupted kernel data) rebooted the laptop at 01:08:12.
+  - WER named no driver. Kernel-Power 41: no power-button press. Dump `C:\Windows\Minidump\120626-30265-01.dmp`, not read.
+  - The launcher was only waiting for 02:00, so nothing of ours was touching the GPU. This crash had nothing to do with the harness.
+- **Instability.** That makes 2 bugchecks in about 80 min (0x116 at 23:44, 0x139 at 01:00) and 6 in 26 days, of 5 different kinds. A crash during a run would leave that run without a `run.json` (STOPPED, not INVALID) and kill the launcher.
+- **What stopped.** Only this session's two background tasks: the waiting launcher (pid 10280) and the watcher. No order session had started, so no data was affected. Still 1 of 24 VALID, none INVALID.
+- **Resumed at the user's request at 01:10.**
+  - Same launcher, still `-StartAt '2026-12-06 02:00'`: pid 27940, appending to `runs-win\start-e3-20261206.log`.
+  - Keep-awake held; watcher re-armed on pid 27940 until 22:00.
+  - Before it: on AC, Steam closed, no campaign process; the GPU was empty (P0, 58 °C, two minutes after boot).
+
+### 2026-12-06 01:25: crash investigation (read-only; nothing on the system changed)
+
+- **The crashes go back to August, not October.**
+  - The System log only reaches back to 2026-10-06 15:55, so the earlier "since Oct 8" list was cut off by log retention.
+  - Windows Error Reporting still holds 25 unsent kernel reports. The dates are the folder dates in `C:\ProgramData\Microsoft\Windows\WER\ReportQueue`.
+- **16 bugchecks of 12 kinds:**
+
+  | Date | Code |
+  |---|---|
+  | 08-12 | 0xDE |
+  | 08-14 | 0xA |
+  | 08-16 | 0x139 |
+  | 08-20 | 0x101 |
+  | 09-01 | 0x133 |
+  | 10-08 | 0x9F |
+  | 10-13 | 0x3B |
+  | 10-14 | 0x11D |
+  | 10-23 | 0x3B |
+  | 11-04 | 0x50 |
+  | 11-11 | 0x20001 |
+  | 11-24 | 0xC2 |
+  | 12-01 | 0x101 |
+  | 12-01 | 0x50 |
+  | 12-05 | 0x116 |
+  | 12-06 | 0x139 |
+- **9 live dumps with no crash.** 8 are GPU hangs or timeouts (0x117, 0x141, 0x193); 0x15F is a connected-standby watchdog:
+
+  | Date | Code | Note |
+  |---|---|---|
+  | 09-19 | 0x193 | |
+  | 10-07 | 0x117 | |
+  | 10-08 | 0x193 | |
+  | 10-08 | 0x15F | with the 0x9F |
+  | 10-08 | 0x141 | with the 0x9F |
+  | 11-27 | 0x141 | |
+  | 12-02 | 0x141 | |
+  | 12-05 23:41 | 0x193 | 3 min before the 0x116 |
+  | 12-05 23:42 | 0x141 | 2 min before the 0x116 |
+
+  The 0x116 crash during E3 was therefore a GPU hang, after which the driver failed to recover.
+- **5 unclean shutdowns with no bugcheck:** 10-18, 10-26 (twice), 11-19, and 11-30 (power button).
+- **Starts with this Windows install.**
+  - The Windows Update history begins on 2026-08-11, and the OS install date is 2026-08-12.
+  - The first bugcheck (0xDE) came on 08-12 at 19:28, the day after the install.
+- **What this rules out.**
+  - The ASUS System Driver Update, which added `AsusSAIO.sys` on 10-06, came 2 months after the first crash. The same goes for the 26H2 feature update (12-04) and the CH340 driver (12-05).
+  - The ASUS System Analysis service crashed once in user mode (12-01 20:40). That is not a kernel crash.
+  - The harness: the 01:00 crash came while the GPU was idle.
+  - The 25 WHEA id-3 records at boot are informational and appear on about 1 boot in 3. None appear on the boots right after the crashes, so they are not crash records.
+- **What it points to (an inference, not proven).** 12 bugcheck kinds over 4 months, across unrelated subsystems:
+  - pool corruption: 0xDE, 0xC2;
+  - bad pointers: 0xA, 0x3B, 0x50;
+  - corrupted kernel structures: 0x139;
+  - a CPU core missing its clock tick: 0x101;
+  - a hypervisor error: 0x20001;
+  - GPU hangs.
+
+  Repeats of a code have different WER signatures: the two 0x3B, 0x50, 0x139 and 0x101 reports each have different hashes. That pattern usually means unstable hardware or firmware (RAM, CPU or memory controller, power) rather than one bad driver, which tends to repeat one signature.
+  - Facts that fit:
+    - the memory has never been tested;
+    - the two 8 GB DDR5-4800 modules are from different makers (Samsung M425R1GB4BB0 and Micron MTC4C10163S1SC48BA1);
+    - the BIOS is GU603ZW.311 from 2022-12-22.
+  - Separately, one GPU-timeout signature (0x141 `ee7b41…`) recurs: 10-08, 11-27, 12-02.
+- **Dumps not read.** `C:\Windows\Minidump` and the WER report folders are both admin-only, and no debugger is installed. WinDbg from winget is 1,174 MB. Only the dumps would name the faulting modules.
+- **What it means for E3.**
+  - A crash during a run leaves that run STOPPED (no run.json), not INVALID. Validity is safe; the cost is time.
+  - A reboot also kills the launcher and watcher. They resume only once I'm back in this session.
+- **Next steps (the user's call; none done).**
+  1. Read the dumps: an elevated copy into the scratchpad, plus WinDbg. This is read-only and can run outside any gate or measurement.
+  2. Windows Memory Diagnostic. It is built in, needs a reboot, and takes about 20–60 min, so not during E3.
+  3. A BIOS update. Not mid-dataset: it can change power and clock behaviour, so E3 would restart from scratch and the change would be logged.
+
+### 2026-12-06 02:00: E3 requeued after an app restart; first two crash dumps read
+
+- **E3 requeued.**
+  - At 01:25 the launcher (pid 27940) and the watcher were gone: the Claude app session had restarted. There was no new crash; the last boot was still 01:08.
+  - I requeued both at 01:26, under the user's standing "resume stopped tasks" request: launcher `diag/start-e3.ps1 -StartAt '2026-12-06 02:00'` is pid 908, logging to the same `start-e3-20261206.log`; the watcher is on pid 908 until 22:00; keep-awake is held.
+- **Dumps copied, with the user's go-ahead and their UAC approval.** A copy-only script running as admin put them in the session scratchpad (`...\s\811423863611\scratchpad\dumps`):
+  - 5 minidumps from `C:\Windows\Minidump`, which start 11-24 (older ones are gone);
+  - 26 dumps from the WER queue, back to 08-12. The 0x116 copy there is 23 MB and was skipped, but the minidump has it.
+
+  Every bugcheck back to the first is covered.
+- **Debugger.**
+  - The winget/AppX install of WinDbg stalled: Delivery Optimization got 52 MB of 1,231 MB, then ran at 0 KB/s, probably because the hotspot is metered. I cancelled it, and no Delivery Optimization job is left.
+  - Instead I range-downloaded only the `amd64/` debugger files (24 MB) from the same Microsoft URL, out of the x86 msix inside the bundle. All 69 PE files carry valid Microsoft Authenticode signatures.
+  - Symbols come from msdl.microsoft.com, cached in the scratchpad.
+- **0x139 at 01:00, the "kernel security check" the user saw on screen.**
+  - Bucket `0x139_1d_INVALID_BALANCED_TREE_nt!KiFastFailDispatch`; process svchost.exe; OS 10.0.26100.9974.
+  - While freeing a kernel object (an ALPC token attribute), the pool allocator found its red-black tree of free chunks corrupted (`RtlRbRemoveNode` ← `ExFreePoolWithTag`). No third-party driver is on the stack.
+- **0xDE at 08-12 19:28, the first crash.**
+  - Bucket `0xDE_nt!MiPurgeSubsection`; process System; OS 10.0.26100.8037.
+  - The memory manager's own segment-dereference thread found a corrupted cached file page. No third-party driver is on the stack.
+  - BIOS at the time: GU603ZW.311 (12/22/2022), so the BIOS has not changed since the first crash.
+- **Reading so far.**
+  - In both dumps the kernel caught memory that had already been corrupted. The code that crashed found the damage but didn't cause it.
+  - That fits bad RAM or a driver writing where it shouldn't. Neither dump says which.
+- **Still to analyse: 14 dumps,** listed in `scratchpad\dumps-todo.txt`.
+  - They must not run during a gate or a measurement; the first August dump took 248 s because of first-time symbol downloads.
+  - Plan: after E3, `analyze.ps1 -DumpList` with 8 in parallel.
+
+### 2026-12-06 02:05: E3 paused for the dump analysis; all 16 bugcheck dumps read; E3 requeued
+
+- **Pause (the user's call: "Pause E3 for them").**
+  - At 02:01 the launcher (pid 908) was still waiting for the chroma backfill to go idle (0.3 cores). No order session had started and nothing was on the GPU.
+  - I stopped the watcher, then the launcher, and added a "paused by hand" line to `start-e3-20261206.log`.
+  - The 14 remaining dumps ran from 02:02 to 02:04 (136 s, 8 in parallel).
+  - I requeued the launcher at 02:05 with `-StartAt` 02:06: pid 34176, same log. The watcher is re-armed on pid 34176 until 22:00.
+- **The 16 bugchecks, read with cdb `!analyze -v`.** Each row gives the failure bucket, the process, and what the kernel was doing.
+
+  | Date | Code | Bucket | Process | What the kernel was doing |
+  |---|---|---|---|---|
+  | 08-12 | 0xDE | `MiPurgeSubsection` | System | found a corrupted cached file page |
+  | 08-14 | 0xA | `AV_nt!RtlRbRemoveNode` | svchost | pool allocator's free tree was corrupt |
+  | 08-16 | 0x139/e | `INVALID_REFERENCE_COUNT` | svchost | security-descriptor reference count was corrupt (`ObDeassignSecurity`) |
+  | 08-20 | 0x101 | `CLOCK_WATCHDOG_TIMEOUT_IDLE_THREAD` | System | a CPU stopped answering clock interrupts |
+  | 09-01 | 0x133/1 | `0x133_ISR_nt!KeAccumulateTicks` | System | stuck waiting on a spinlock |
+  | 10-08 | 0x9F/3 | `0x9F_3_nvlddmkm_IMAGE_pci.sys` | System | the NVIDIA driver didn't finish a power transition; live dumps 0x141 and 0x15F at the same moment |
+  | 10-13 | 0x3B | `AV_nt!KeAbPreAcquire` | PresentMonServ | thread wait structure was corrupt |
+  | 10-14 | 0x11D | `nt!EtwpValidateBuffer` | sihost | event-tracing buffer was corrupt |
+  | 10-23 | 0x3B | `AV_nt!KeAbPreAcquire` | PresentMonServ | identical to 10-13 |
+  | 11-04 | 0x50 | `AV_nt!RtlpHpLfhSubsegmentDelayFreeListProcess` | System | pool free list was corrupt |
+  | 11-11 | 0x20001/6 | `intelppm!HvRequestIdle` | System | the hypervisor raised an NMI while a CPU was being put to idle |
+  | 11-24 | 0xC2/99 | `ExpFreeTablePagedPool` | DAX3API (Dolby) | freeing a corrupted handle table at process exit |
+  | 12-01 03:06 | 0x101 | `CLOCK_WATCHDOG_TIMEOUT_IDLE_THREAD` | System | same as 08-20 |
+  | 12-01 05:11 | 0x50 | `AV_nvlddmkm!unknown_function` | System | the NVIDIA driver itself touched a bad address |
+  | 12-05 23:44 | 0x116 | `0x116_IMAGE_nvlddmkm.sys` | System | GPU hang; the TDR reset failed |
+  | 12-06 01:00 | 0x139/1d | `INVALID_BALANCED_TREE` | svchost | pool free tree was corrupt |
+- **Three groups.**
+  1. **Kernel memory found already corrupted (9 of 16).** No third-party driver is on any of these stacks; the kernel was the victim that found the damage, not the cause. They span the pool allocator, the memory manager, the object manager, event tracing and thread wait blocks.
+  2. **A CPU stopped responding (4: 0x101 twice, 0x133, 0x20001).** Two of them hit in the idle loop and one while a CPU was being put to idle.
+  3. **NVIDIA driver (3: 0x9F, 0x50, 0x116).**
+- **Across Windows builds.** The crashes span 5 builds (26100.8037, 9168, 9457, 9711, 9974), so they have persisted through every OS update since the 08-11 install. The dumps that record a BIOS show GU603ZW.311.
+- **Side note.** The two identical 0x3B crashes were both in Intel's PresentMon shared service (`C:\Program Files\Intel\PresentMonSharedService`). It is a user-mode program, so it can't corrupt kernel memory by itself. It is the only repeat with the same process and the same instruction.
+- **Reading (an inference).**
+  - No single driver is to blame. The pattern is memory corruption that the kernel keeps tripping over, plus CPUs hanging around idle-state transitions.
+  - Corruption fits bad or unstable RAM, or a driver that corrupts memory without appearing on the stack. The idle hangs fit firmware or CPU power management.
+  - **Next steps, cheapest and most telling first:**
+    1. Windows Memory Diagnostic, extended pass, after E3 (needs a reboot).
+    2. If the memory is clean, a BIOS update, between datasets; the BIOS dates from 2022.
+    3. Driver Verifier, only as a last resort, because it can make the machine fail to boot.
+
+### 2026-12-06 02:10: launcher detached from the session; memory test planned for after E3
+
+- **Launcher stopped again by an app session restart.** Pid 34176 stopped at about 02:07 while it was still waiting for the chroma backfill (0.34 cores). There was no reboot (last boot still 01:08) and no order session had started.
+  - I relaunched it at 02:07 through `Win32_Process.Create`, so its parent is WmiPrvSE and not the Claude session. It now survives session restarts and rewinds, but it no longer shows up as a task in the app.
+  - New pid **12184**, `-StartAt 02:08`, same log. To stop it by hand: `Stop-Process -Id 12184`.
+  - The watcher is a session background task on pid 12184 until 22:00. A session restart still kills the watcher, but no longer the launcher.
+  - Keep-awake isn't needed: the AC sleep timeout is already "never".
+- **Memory test after E3 (the user's go-ahead: "Yes, after E3").**
+  - When the launcher logs `done`, start Windows Memory Diagnostic with `Start-Process mdsched.exe`. That needs UAC, so the user has to be there. Pick "Restart now", or "next time I start" if they'd rather reboot later.
+  - At the test screen, F1 switches Test Mix to Extended (slower, catches marginal faults); F10 applies.
+  - Back in Windows, `diag\memtest-results.ps1` reads the result from the System log (provider MemoryDiagnostics-Results). No result exists yet: the test has never been run on this install.
+  - Not scheduled through BCD now: a crash-reboot during E3 would start the test mid-dataset, and the user asked for after E3.
+
+### 2026-12-06 16:50: E3 complete, 24 of 24 VALID
+
+- **Done.** The launcher (pid 12184) logged `done` at 16:50:09 with "E3 cells VALID after: 24 of 24". Session 2 (`order-session-20261206T033010.log`, 03:30–16:50) started 22 runs and all 22 were VALID. There was no gate refusal after 03:28.
+- **Checks at 16:50.**
+  - The order-session logs hold 24 distinct VALID lines, which is all 8 cells (2 stacks × 2 models × 2 workloads) for r1–r3, and no INVALID line.
+  - `data/raw` holds 27 new, untracked E3 folders: the 24 VALID runs plus 3 gate-refused attempts. The refused ones are `20261205T164356Z-sglang-M1-W1-r1` (22:44), `20261205T172801Z-sglang-M1-W1-r1` (23:28) and `20261205T212838Z-vllm-M1-W2-r1` (03:28). Each holds only `win.json` and `win-gpu-mem.csv`, with no `run.json`, so they count as STOPPED, not INVALID. They stay where they are, because data/raw is never edited.
+  - No crash since the 01:08 boot: the System log has no Kernel-Power 41, BugCheck 1001 or EventLog 6008 event after 01:30.
+- **E3 overall.** It ran from 22:01 on Dec 5 to 16:50 on Dec 6. Along the way there were two crash-reboots (23:44 and 01:00), three gate refusals (22:44, 23:28 and 03:28) and one pause by hand for the dump analysis.
+- **Next.**
+  1. Windows Memory Diagnostic. The user's go-ahead stands; it needs the user at the laptop for UAC.
+  2. `analysis/run.sh`, which now includes e3.py and plot_e3.py, then a check of the E3 charts by eye.
+  3. Commit with approval. The commit covers the E3 data/raw, diag/start-e3.ps1, diag/memtest-results.ps1, the E3 analysis code and outputs, and step0-log.
+
+### 2026-12-06 16:55: analysis/run.sh with E3 (preview; the tree is not clean yet)
+
+- **Run.** `wsl.exe -e bash …/analysis/run.sh` finished with no error. collect.py saw 72 run folders (60 VALID, 4 INVALID, 8 STOPPED) and 0 client-summary mismatches on VALID points. e3.py found 24 of 24 VALID open-loop runs, 144 points.
+- **E1 and E2 unchanged.** `git diff` is empty for e1.csv, e1.md, e2.csv, e2-compare.csv, e2.md and the E1/E2 charts. Only points.csv, runs.csv and MANIFEST.json changed, because they now include the E3 runs. The new outputs are e3.csv, e3-compare.csv, e3-max.csv, e3.md and three charts (e3-goodput, e3-ttft-p99, e3-tpot-p99), copied to `analysis\out`.
+- **MANIFEST.** It records `repo_head` eddd90f and a dirty tree, because the E3 data/raw folders and the analysis code are uncommitted. The run that counts comes after the commit.
+- **What the E3 tables say (e3.md; section 8 rule).**
+  - Goodput: no clear difference at 17 of 24 rates; vLLM better at 5, SGLang at 2.
+  - Max goodput: vLLM 1.30× on M1 W1 (2.97 vs 2.29 req/s); ≈ on M1 W2, M2 W1 and M2 W2.
+  - TTFT p99: vLLM better at 10 rates, SGLang at 4, no clear difference at 10. TPOT p99: no clear difference at 19.
+  - M2 W2 misses the 2000 ms TTFT SLO at p99 even at its lowest rate (vLLM 3,140 ms, SGLang 3,635 ms at 0.2 req/s), but goodput there is still 0.19 / 0.18 req/s.
+- **Spread follows the SM clock.** vLLM M1 W1 at nominal 4.4 req/s has goodput 1.49 [1.04–3.75]. The 3.75 run (r2) averaged 1442 MHz SM, against 1093 MHz (r1) and 1118 MHz (r3). It is the same throttling at a flat 87 °C as in E1.
+- **Charts checked by eye.** Axes, SLO lines, legends and the realised-rate x axis are right. One cosmetic issue: the "SGLang max" labels in M1 W1 and M2 W2 of e3-goodput have no leader line. It can be fixed before the commit if wanted.
+
+### 2026-12-06 17:10: Windows Memory Diagnostic started (the user's go-ahead: "Start it now")
+
+- E3 is finished and no benchmark process is running. I flushed the WSL disk (`wsl -e sync`) so the uncommitted E3 `data/raw` folders are on disk before the reboot.
+- Opened `mdsched.exe` through UAC, which the user approved. The user picks "Restart now". At the blue test screen, F1 → Test Mix Extended → F10 is optional: it is slower and catches marginal faults; Standard is the default.
+- **After the reboot:** run `pwsh -File diag\memtest-results.ps1` to read the result from the System log (provider MemoryDiagnostics-Results). Then log it here. If errors are found, the RAM is the suspect (mixed Samsung + Micron 8 GB DDR5-4800). If it's clean, the BIOS update is next, between datasets.
+
+### 2026-12-06 18:30: memory test result: no errors (Standard mix)
+
+- **Timeline (System log).**
+  - 17:10:07: mdsched.exe initiated the restart (event 1074).
+  - 17:10:37: the OS shut down cleanly (event 13).
+  - 17:27:44: the OS started again (event 12).
+  - 17:38:04: MemoryDiagnostics-Results logged events 1101 and 1201: "tested the computer's memory and detected no errors."
+- **Test mix: Standard, by inference.** The test took about 17 minutes, which fits the default Standard mix; Extended takes hours on 16 GB. The event doesn't record the mix.
+- **No crash and no unexpected shutdown since 17:00.** The one event 1001 at 17:10:07 is from MemoryDiagnostics-Schedule, not a bugcheck.
+- **E3 data intact after the reboot.** There are 27 untracked E3 folders in `data/raw`, of which 24 have a `run.json`, and `git fsck` is clean.
+- **What it means.** A clean Standard pass makes grossly bad RAM unlikely. It doesn't rule out marginal faults, which only an Extended pass (or a longer dedicated tester) would catch. The next steps from the 02:05 plan stand:
+  - an optional Extended pass on a night with no dataset;
+  - the BIOS update (GU603ZW.311 from 2022) between datasets;
+  - Driver Verifier as a last resort.
+
+### 2026-12-06 18:45: committing E3 (the user's go-ahead: "Yes, commit")
+
+- `diag/commit-e3.sh` makes three local commits on top of `eddd90f` (no push, no tag) and stops at the first surprise:
+  1. **Raw data:** the 27 new E3 folders in `data/raw`, unedited: 24 VALID open-loop runs and 3 gate refusals.
+     - It checks that every `run.json` is VALID and open-loop, and that each refused folder holds only its two Windows-side files.
+     - The gate attempt cut short by the 23:44 bugcheck (`20261205T180228Z-sglang-M1-W1-r1`) left an **empty folder**. Git can't track an empty folder, and data/raw is never edited, so it stays on disk only.
+  2. **Analysis code and tooling:** the E3 analysis code (`e3.py`, `plot_e3.py`, and the load-pattern split in common, collect, e2, plotstyle and run.sh), `diag/start-e3.ps1`, `diag/memtest-results.ps1` and the script itself.
+  3. **Outputs:** `analysis/run.sh` re-run on the clean tree, then its outputs and this log. The E3 tables must come out byte-identical to the 16:55 preview, the MANIFEST must show a clean tree, and the E1/E2 outputs must be unchanged.
+- The two "SGLang max" labels without a leader line in `e3-goodput.png` are committed as they are; the user chose to commit without fixing them.
