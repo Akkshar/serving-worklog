@@ -1,0 +1,14 @@
+{
+  "run_id": "20261205T220458Z-vllm-M1-W2-r1",
+  "kind": "raw",
+  "note": "order order-e3.txt; rest 286s to 47C (target <=47C, poll 30s)",
+  "ac_start": true,
+  "campaign_free_start": true,
+  "win_gpu_apps_start": [],
+  "windows_start": "2026-12-06T03:34:59.1735011+05:30",
+  "ac_end": true,
+  "campaign_free_end": true,
+  "win_gpu_apps_end": [],
+  "windows_end": "2026-12-06T03:58:14.5163408+05:30",
+  "run_sh_exit": 0
+}
