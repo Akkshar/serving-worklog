@@ -10,17 +10,57 @@ declare -A SGL_FRACTION=([M1]=0.75 [M2]=0.85)            # M1: 1.33 GB left afte
 VLLM_UTIL=0.85                                            # needed once --kv-cache-memory-bytes is set (default 0.92 > budget)
 CONTEXT=4096
 
-# server_cmd <stack> <model-id> <port>: fills the CMD array. Extra flags for knob runs (E4/E5) come from $SERVER_EXTRA.
+# E4 and E5 knobs (PROTOCOL v1.3, section 6): each changes ONE setting from the frozen default above, the same way on
+# both stacks where both have it. "default" (or no knob) gives exactly the v1.2 command. The values were fixed in
+# v1.3 before any E4/E5 data existed:
+#   kv-4224          KV cache 4,224 tokens, about N/2 (replaces v1's "memory fraction 0.80/0.90": with the KV size fixed,
+#                    a fraction's only effect is one stack's KV size; section 13). Planned as N/2 = 3,968 ("kv-half"),
+#                    but vLLM refuses a KV cache below one 4,096-token request (about 4,160 tokens; plumbing test,
+#                    2026-12-07), so it is the next multiple of 64 above that with a 64-token margin (the user's call)
+#   maxseqs-15       at most 15 running sequences = floor(N / (256 + 256)), the most W1 requests N holds at full length
+#   chunk-1024/4096  per-step prefill token budget at half / double the shared default 2048
+#   graphs-8         vLLM only: CUDA graphs up to batch 8, SGLang's default here (vLLM's default goes to 512)
+#   graphs-64        SGLang only: decode CUDA graphs up to batch 64, the sweep's top (SGLang's default stops at 8)
+#   attn-flashinfer  vLLM only: FlashInfer attention, SGLang's default (the same-attention-backend control)
+#   fp8-kv           FP8 (e4m3) KV cache at the same N tokens, so half the bytes. vLLM's default FLASH_ATTN can't use
+#                    an FP8 KV cache on sm_86 (fa_utils.flash_attn_supports_kv_cache_dtype: FA3/FA4 on sm90/sm100
+#                    only), so vLLM's fp8-kv also runs on FlashInfer and is compared with attn-flashinfer as well
+#   prefix-off       E5: prefix caching off (vLLM's and SGLang's defaults have it on)
+E4E5_KNOBS="default kv-4224 maxseqs-15 chunk-1024 chunk-4096 graphs-8 graphs-64 attn-flashinfer fp8-kv prefix-off"
+
+# server_cmd <stack> <model-id> <port> [knob]: fills the CMD array and sets SERVER_KV_TOKENS (the KV size the command
+# asks for). Free-form extra flags still come from $SERVER_EXTRA (manual and test runs only).
 server_cmd() {
-  local S="$1" M="$2" P="$3" MODEL="$HOME/models/${MODEL_DIR[$2]}" N="${KV_TOKENS[$2]}"
+  local S="$1" M="$2" P="$3" K="${4:-default}" MODEL="$HOME/models/${MODEL_DIR[$2]}" N="${KV_TOKENS[$2]}"
+  local BPT="${KV_BYTES_PER_TOKEN[$2]}" KX=()
   [[ "$N" =~ ^[0-9]+$ ]] || { echo "KV_TOKENS for $M is not frozen yet ($N)" >&2; return 1; }
   # shellcheck disable=SC2206
   local EXTRA=(${SERVER_EXTRA:-})
+  case "$S:$K" in
+    *:default) ;;
+    *:kv-4224)                N=4224 ;;
+    vllm:maxseqs-15)          KX=(--max-num-seqs 15) ;;
+    sglang:maxseqs-15)        KX=(--max-running-requests 15) ;;
+    vllm:chunk-1024)          KX=(--max-num-batched-tokens 1024) ;;
+    sglang:chunk-1024)        KX=(--chunked-prefill-size 1024) ;;
+    vllm:chunk-4096)          KX=(--max-num-batched-tokens 4096) ;;
+    sglang:chunk-4096)        KX=(--chunked-prefill-size 4096) ;;
+    vllm:graphs-8)            KX=(--max-cudagraph-capture-size 8) ;;
+    sglang:graphs-64)         KX=(--cuda-graph-max-bs-decode 64) ;;
+    vllm:attn-flashinfer)     KX=(--attention-backend FLASHINFER) ;;
+    vllm:fp8-kv)              KX=(--kv-cache-dtype fp8_e4m3 --attention-backend FLASHINFER); BPT=$(( BPT / 2 )) ;;
+    sglang:fp8-kv)            KX=(--kv-cache-dtype fp8_e4m3) ;;
+    vllm:prefix-off)          KX=(--disable-prefix-caching) ;;
+    sglang:prefix-off)        KX=(--disable-radix-cache) ;;
+    *) echo "knob '$K' is not defined for $S" >&2; return 1 ;;
+  esac
+  SERVER_KV_TOKENS=$N
   case "$S" in
     vllm)   CMD=("$R/.venv-vllm/bin/vllm" serve "$MODEL" --served-model-name m --port "$P" --max-model-len $CONTEXT --seed 0
-                 --kv-cache-memory-bytes $(( N * ${KV_BYTES_PER_TOKEN[$M]} )) --gpu-memory-utilization $VLLM_UTIL "${EXTRA[@]}") ;;
+                 --kv-cache-memory-bytes $(( N * BPT )) --gpu-memory-utilization $VLLM_UTIL "${KX[@]}" "${EXTRA[@]}") ;;
     sglang) CMD=("$R/.venv-sglang/bin/python" -m sglang.launch_server --model-path "$MODEL" --served-model-name m --port "$P"
-                 --context-length $CONTEXT --random-seed 0 --max-total-tokens "$N" --mem-fraction-static "${SGL_FRACTION[$M]}" "${EXTRA[@]}") ;;
+                 --context-length $CONTEXT --random-seed 0 --max-total-tokens "$N" --mem-fraction-static "${SGL_FRACTION[$M]}"
+                 "${KX[@]}" "${EXTRA[@]}") ;;
     *) echo "stack must be vllm or sglang" >&2; return 1 ;;
   esac
 }

@@ -6,13 +6,17 @@
 # bench/validate.py decides VALID/INVALID. Runs before PROTOCOL v1 is frozen, and any -Test run, go to data/test.
 # Usage: pwsh -File run.ps1 -Stack vllm -Model M1 -Workload W1 -Concurrency 1,2,4,8 [-Repeat 1] [-Test] [-Note "..."]
 #        pwsh -File run.ps1 -Stack sglang -Model M2 -Workload W1 -Rate 0.5,1,2 [-NumRequests 200]
+#        pwsh -File run.ps1 -Stack vllm -Model M2 -Workload W1 -Concurrency 1,2,4 -Experiment E4 -Knob kv-4224
+# -Experiment/-Knob (PROTOCOL v1.3, E4/E5): the knob names a server setting defined in bench/servers.sh; it goes into
+# the run id (<ts>-<stack>-<model>-<workload>-<experiment>-<knob>-r<repeat>) and run.json. Not with -ServerExtra.
 param(
   [Parameter(Mandatory)][ValidateSet('vllm', 'sglang')][string]$Stack,
   [Parameter(Mandatory)][ValidateSet('M1', 'M2')][string]$Model,
   [Parameter(Mandatory)][ValidateSet('W1', 'W2', 'W3', 'W4')][string]$Workload,
   [string]$Concurrency = '', [string]$Rate = '', [int]$NumRequests = 0, [int]$Warmup = 20,
   [int]$Repeat = 1, [switch]$Test, [string]$Note = '', [string]$ServerExtra = '',
-  [switch]$Crosscheck   # W1 single point only: our client, then the native client, then ours again (PROTOCOL section 4)
+  [switch]$Crosscheck,  # W1 single point only: our client, then the native client, then ours again (PROTOCOL section 4)
+  [ValidateSet('', 'E4', 'E5')][string]$Experiment = '', [string]$Knob = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = 'C:\Users\akksh\OneDrive\Desktop\GPU'
@@ -30,10 +34,15 @@ function Get-WinGpuApps {
 if (-not (Test-Campaign)) { 'ABORT: campaign process running'; exit 3 }
 if (-not (Test-AC)) { 'ABORT: not on AC power'; exit 4 }
 if (($Concurrency -eq '') -eq ($Rate -eq '')) { 'give exactly one of -Concurrency or -Rate'; exit 2 }
+if (($Experiment -eq '') -ne ($Knob -eq '')) { 'give both -Experiment and -Knob, or neither'; exit 2 }
+if ($Knob -and $ServerExtra) { '-Knob and -ServerExtra do not go together (a knob run changes one setting only)'; exit 2 }
+if ($Knob -and $Knob -notmatch '^[a-z0-9]+(-[a-z0-9]+)*$') { "bad knob id '$Knob'"; exit 2 }
+if ($Knob -match '-r\d') { "knob id '$Knob' would confuse the run id's -r<repeat>"; exit 2 }
 & wsl.exe -d $distro -- bash /mnt/c/Users/akksh/OneDrive/Desktop/GPU/bench/sync.sh
 if ($LASTEXITCODE) { 'ABORT: harness sync failed'; exit 5 }
 
-$id = "$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$Stack-$Model-$Workload-r$Repeat"
+$tag = if ($Knob) { "-$Experiment-$Knob" } else { '' }
+$id = "$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$Stack-$Model-$Workload$tag-r$Repeat"
 $kind = 'test'   # becomes 'raw' only when PROTOCOL v1 is frozen (the repo has FROZEN-v1) and -Test is not given
 & wsl.exe -d $distro -- test -f /home/akksh/serving-worklog/FROZEN-v1
 if (-not $Test -and $LASTEXITCODE -eq 0) { $kind = 'raw' }
@@ -41,14 +50,17 @@ $dir = "/home/akksh/serving-worklog/data/$kind/$id"
 $winDir = Join-Path $here "runs-win"; New-Item -ItemType Directory -Force $winDir | Out-Null
 $csv = Join-Path $winDir "$id-win-gpu-mem.csv"
 $win = [ordered]@{ run_id = $id; kind = $kind; note = $Note; ac_start = (Test-AC); campaign_free_start = (Test-Campaign);
-  win_gpu_apps_start = @(Get-WinGpuApps); windows_start = (Get-Date).ToString('o') }
+  win_gpu_apps_start = @(Get-WinGpuApps); windows_start = (Get-Date).ToString('o');
+  # v1.3: the Windows build and WSL's resource file, recorded per run (both changed between datasets unrecorded)
+  windows_build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | ForEach-Object { "$($_.CurrentBuild).$($_.UBR)" });
+  wslconfig = $(if (Test-Path "$env:USERPROFILE\.wslconfig") { Get-Content -Raw "$env:USERPROFILE\.wslconfig" } else { '' }) }
 "== run $id -> $dir"
 $job = Start-Job -ScriptBlock { param($o) & pwsh -NoProfile -File 'C:\Users\akksh\OneDrive\Desktop\GPU\gpu-shared-mem.ps1' -Seconds 14400 -Out $o } -ArgumentList $csv
 Start-Sleep -Seconds 3
 $sweep = if ($Concurrency) { @('--concurrency', $Concurrency) } else { @('--rate', $Rate) }
 if ($NumRequests) { $sweep += @('--num-requests', "$NumRequests") }
 $sweep += @('--warmup', "$Warmup")
-& wsl.exe -d $distro -- env "SERVER_EXTRA=$ServerExtra" "CROSSCHECK=$([int][bool]$Crosscheck)" bash /home/akksh/serving-worklog/bench/run.sh $dir $Stack $Model $Workload @sweep
+& wsl.exe -d $distro -- env "SERVER_EXTRA=$ServerExtra" "CROSSCHECK=$([int][bool]$Crosscheck)" "EXPERIMENT=$Experiment" "KNOB=$Knob" bash /home/akksh/serving-worklog/bench/run.sh $dir $Stack $Model $Workload @sweep
 $rc = $LASTEXITCODE
 Start-Sleep -Seconds 2
 Stop-Job $job; Remove-Job $job

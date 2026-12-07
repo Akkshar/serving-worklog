@@ -78,7 +78,8 @@ def main():
     rates, n_expected = order_rates()
     pts = []
     for d, run in all_runs():
-        if run["workload"] in WLS and pattern(run) == "rate" and run.get("validity", {}).get("valid"):
+        if (run["workload"] in WLS and pattern(run) == "rate" and run.get("validity", {}).get("valid")
+                and not run.get("knob")):  # E4/E5 knob runs are not E3 data (PROTOCOL v1.3)
             ex = open_loop_extras(d)
             for p in points.rows_for(d):
                 e = ex[p["point"]]

@@ -119,7 +119,8 @@ def per_run(d, run, mb):
 
 def main():
     mb = json.loads((DERIVED / "model-bytes.json").read_text())
-    runs = [per_run(d, r, mb) for d, r in all_runs() if r["workload"] == "W3" and r.get("validity", {}).get("valid")]
+    runs = [per_run(d, r, mb) for d, r in all_runs() if r["workload"] == "W3" and r.get("validity", {}).get("valid")
+            and not r.get("knob")]  # E4/E5 knob runs (PROTOCOL v1.3) are not E1 data
     reqs = [q for r in runs for q in r.pop("_requests")]
     write_csv(DERIVED / "e1-runs.csv", runs)
     write_csv(DERIVED / "e1-requests.csv", reqs)  # per measured request, in send order: the thermal-drift view

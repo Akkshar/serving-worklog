@@ -1,6 +1,6 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1.2, 2026-12-05** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, and v1.2 only how E1's roofline counts weight bytes; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
+**Status: v1.3, 2026-12-06** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's knobs, order and analysis rules before any of their data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
 - Step 0 is complete except nsys in WSL2 (E6, the one item still marked *(verify)*). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
@@ -19,9 +19,9 @@
 |---|---|---|
 | GPU | RTX 3070 Ti Laptop, 8 GB, sm_86 | `nvidia-smi -q` → `env.json` |
 | Memory bandwidth ceiling | 358 GB/s, measured on AC with gpu-qsim | cited from gpu-qsim's data, not re-assumed |
-| Driver / CUDA | driver 592.00 (CUDA 13.1 cap). torch 2.14.x wheels bring their own **CUDA 13.0.3** runtime, so no toolkit install is needed *(confirmed at step 0)* | `nvidia-smi`, wheel metadata |
-| OS | WSL2 Ubuntu-24.04 (24.04.4 LTS), kernel 6.18.33.2-microsoft-standard-WSL2, Python 3.12.3. Never switch mid-study | `uname -r`, `/etc/os-release` |
-| WSL resources | 20 threads, 7 GB RAM (default; no `.wslconfig`), 2 GB swap. Raise them only if a stack runs out of host memory, and record the change | `free -g`, `nproc` |
+| Driver / CUDA | driver 592.00 (CUDA 13.1 cap). torch 2.14.x wheels bring their own **CUDA 13.0.3** runtime, so no toolkit install is needed *(confirmed at step 0)*. **v1.3: driver 621.47 (CUDA 13.5 cap) from E4 on; E0–E3 ran on 592.00 (section 13)** | `nvidia-smi`, wheel metadata; from v1.3 also `run.json` per run |
+| OS | WSL2 Ubuntu-24.04 (24.04.4 LTS), kernel 6.18.33.2-microsoft-standard-WSL2, Python 3.12.3. Never switch mid-study. Windows 11 build 26200 at step 0 and through E1+E2; **26300 (26H2) from 2026-12-05, so E3 onwards** (Windows Update; found 2026-12-07, section 13) | `uname -r`, `/etc/os-release` |
+| WSL resources | 20 threads, 7 GB RAM (default; no `.wslconfig`), 2 GB swap. Raise them only if a stack runs out of host memory, and record the change. **Changed outside the study (found 2026-12-07, section 13):** `memory=9GB`, `swap=8GB` from 2026-12-05 23:51 (most of E3, and E0); `memory=6GB`, `swap=8GB`, `autoMemoryReclaim=dropcache` from 2026-12-07 00:07 (the user's fix for Windows lag), so E4 onwards. Recorded per run from v1.3 | `free -g`, `nproc` |
 | Power and GPU mode | AC only. **Armoury Crate GPU Mode = Standard** (MSHybrid/Optimus) for every benchmark session, so the display isn't on the dGPU and no monitor is on the dGPU port. In Ultimate mode Windows apps held ~2.0 GB and only 6030 MiB was free. **Armoury Crate Operating Mode = Manual** (Max TGP 120 W), with the **fan setting recorded and unchanged for the whole study**. Under sustained load the GPU sits at 87 °C with SW thermal slowdown (section 5), so the fan setting directly affects results | `nvidia-smi --query-gpu=display_active,memory.free` at the start of every run; a screenshot of the Armoury Crate settings goes in `env/` |
 | **WSL2 GPU memory (measured at step 0, Standard mode)** | `nvidia-smi` shows **8014 MiB free**. CUDA's own budget (`cudaMemGetInfo`) shows **7097 MiB**, and vLLM after its setup sees **6.87 GiB**. **The working ceiling is a Windows `Dedicated Usage` of 7,867 MiB on this card. It is neither `cudaMemGetInfo` nor the physical 8 GiB.** Measured with `ramp-with-spill.ps1` / `vram-ramp.py` on 2026-12-03 at 01:34 IST (zero-filled 64 MiB steps up to 9 GiB):
 - `cudaMemGetInfo` reports 7,097 MiB free at start and reaches 0 at ~7,100 MiB allocated. Allocations still land in VRAM after that, until Windows `Dedicated Usage` plateaus at **7,867 MiB** (~7,600 MiB of tensors plus ~250 MiB of CUDA context).
@@ -184,12 +184,12 @@ That's why they aren't used for results.
 
 | ID | What | Models × workloads | Output |
 |---|---|---|---|
-| E0 | Sanity: each stack answers, the chat template is applied, and greedy outputs are coherent. Report the share of 20 prompts whose first 32 greedy tokens match between stacks. A low match rate means a config problem, not a result. Qwen3 chat thinks by default (`<think>…</think>`); E0 sends `chat_template_kwargs: {"enable_thinking": false}`. At step 0, with thinking on, both stacks gave identical greedy chat output on M1 | M1, M2 | pass/fail plus the match rate |
+| E0 | Sanity: each stack answers, the chat template is applied, and greedy outputs are coherent. Report the share of 20 prompts whose first 32 greedy tokens match between stacks. A low match rate means a config problem, not a result. Qwen3 chat thinks by default (`<think>…</think>`); E0 sends `chat_template_kwargs: {"enable_thinking": false}`. At step 0, with thinking on, both stacks gave identical greedy chat output on M1 Not a performance run: nothing is timed, and section 7's validity conditions don't apply (v1.3) | M1, M2 | pass/fail plus the match rate |
 | E1 | Batch-1 decode vs roofline | M1, M2 × W3 | tok/s and % of ceiling |
 | E2 | Throughput vs latency curves | M1, M2 × W1, W2, concurrency sweep | Curves plus a table |
 | E3 | Goodput at the SLO | M1, M2 × W1, W2, Poisson sweep | Max goodput per stack |
-| E4 | Knobs, one at a time from the default, on M2 × W1 | Memory fraction (0.80 / 0.90), max sequences, chunked-prefill size, FP8 KV cache (only if both stacks support it on sm_86), CUDA-graph max batch, and the same-attention-backend control | Change vs default |
-| E5 | Prefix caching on vs off | M2 × W4 | TTFT and throughput change |
+| E4 | Knobs, one at a time from the default, on M2 × W1 (v1.3, section 13): KV cache 4,224 tokens (about N/2), at most 15 running sequences, chunked-prefill budget 1,024 / 4,096, CUDA-graph max batch (vLLM down to 8, SGLang up to 64), vLLM on FlashInfer (the same-attention-backend control), and an FP8 KV cache. Memory fraction is replaced by the KV-size knob. The four pairs that spilled in their plumbing test (vLLM FlashInfer and FP8, SGLang chunk 4,096 and graphs to 64) get one formal repeat | M2 × W1, concurrency sweep | Change vs an in-session default |
+| E5 | Prefix caching on (both defaults) vs off (v1.3, section 13) | M2 × W4, concurrency sweep | TTFT and throughput change |
 | E6 | Where time goes: one trace per stack at c=1 and c=16, M2 × W1. Primary tool is `nsys profile --trace=cuda,nvtx,osrt --cuda-graph-trace=node` *(verify it works in WSL2)*. Fallback is each server's `/start_profile` torch profiler | — | Time share for attention, GEMM, sampling and other kernels, plus CPU gaps between decode steps |
 | E7 | Does an 8B model fit? Qwen3-8B-AWQ under WSL2: the smallest changes from default that make each stack start **with no spill**, the KV tokens left over, and a single W3 (c=1) and W1 (c=4) point. Step-0 failures are included as data (section 2) | Qwen3-8B-AWQ × W3, W1 | Fit table plus two points per stack |
 
@@ -228,6 +228,8 @@ That's why they aren't used for results.
 ### Data layout
 
 ```
+<run_id>                 <UTC time>-<stack>-<model>-<workload>[-<experiment>-<knob>]-r<repeat>; the knob part only
+                         in E4/E5 runs (v1.3)
 data/raw/<run_id>/       run.json (config, preflight, harness sha256s, validity), win.json (AC, campaign check,
                          Windows GPU apps), server.log, requests.jsonl (one line per request, warm-up included and
                          marked), summary.json + client.log (the client's own check), telemetry.csv (nvidia-smi 1 Hz),
@@ -235,9 +237,11 @@ data/raw/<run_id>/       run.json (config, preflight, harness sha256s, validity)
                          native.log, after/, crosscheck.json
 data/test/<run_id>/      same layout: every run made before the FROZEN-v1 marker exists, and every -Test run.
                          Never used for results
+data/e0/<run_id>/        E0 (section 6): run.json, server.log, responses.jsonl (the 20 chat replies, with logprobs),
+                         client.log. Written by e0/run-e0.sh; not performance runs, so no telemetry or validity
 data/derived/            produced only by analysis/*.py
 docs/img/                produced only by analysis/plot_*.py
-runs/order.txt           the pre-registered run order
+runs/order-*.txt         the pre-registered run orders: order-e1e2.txt, order-e3.txt, order-e4e5.txt (v1.3)
 bench/                   client.py, run.sh, servers.sh (frozen server flags and N), validate.py, crosscheck.py,
                          env_snapshot.py, sync.sh. Edited in OneDrive\Desktop\GPU\bench and mirrored before every run
 win/                     run.ps1, gpu-shared-mem.ps1, check-with-spill.ps1, ramp-with-spill.ps1 (run from Windows)
@@ -287,7 +291,7 @@ Progress is logged in `step0-log.md`.
 
 1. The headline in three numbers
 2. Setup and why it matters (8 GB, consumer card)
-3. Method: link to this protocol
+3. Method: link to this protocol, and E0's sanity check (both stacks answer, and the greedy match rate)
 4. E1 roofline
 5. E2/E3 curves and goodput
 6. E6 where time goes
@@ -342,3 +346,104 @@ Each change is a new version, with its reason. `run.json` records every harness 
   - The change uses the same bytes for both stacks, so it lowers every E1 fraction of a model by the same factor (about 15 % for M1 and 20 % for M2). It changes no comparison between the stacks.
   - Under v1.2, E1 puts M1 at 83.8–87.2 % and M2 at 72.9–75.8 % across both stacks, from start to end of decode.
 - **v1's figure stays visible.** `e1.md` reports both, and the write-up shows the v1 number next to v1.2's, with this reason. The 358 GB/s ceiling itself is unchanged.
+
+### v1.3 (2026-12-06; environment record, plumbing-test results and one-repeat cells added 2026-12-07): E4 and E5 fixed before their data: knob values, cells, order and analysis rules
+
+- **Change.** Section 6's E4 and E5 rows become a design fixed before any E4 or E5 data exists: the knob values below, the cells, the run order (`runs/order-e4e5.txt`) and the analysis rules. The harness can now run a named knob. No frozen default, prompt, client, metric, SLO, validity condition or gate changes, and E0–E3's data and outputs stay as they are.
+- **Knobs.** Each changes one setting from section 3's frozen command. The flags are in `bench/servers.sh` (`server_cmd`'s fourth argument), and `default` gives exactly v1.2's command. M2's N is 7,936 tokens.
+
+  | Knob | vLLM | SGLang | Value and why |
+  |---|---|---|---|
+  | `default` | section 3 | section 3 | E4's and E5's own baseline, run in the same sessions as the knobs |
+  | `kv-4224` | `--kv-cache-memory-bytes 242221056` (4,224 tokens) | `--max-total-tokens 4224` | About N/2. Replaces v1's memory fraction (below). Planned as N/2 = 3,968 tokens (`kv-half`), but vLLM refuses a KV cache smaller than one request at the full context (below), so it is 4,224. N can't be doubled: it is already 90 % of SGLang's spill-free capacity for M2 |
+  | `maxseqs-15` | `--max-num-seqs 15` | `--max-running-requests 15` | 15 = floor(7,936 / (256 + 256)), the most W1 requests N holds at full length, so the server never has to preempt. The defaults (256 and 2,048) are never reached (section 4) |
+  | `chunk-1024`, `chunk-4096` | `--max-num-batched-tokens 1024` / `4096` | `--chunked-prefill-size 1024` / `4096` | Half and double the per-step prefill budget both stacks default to, 2,048 (section 3) |
+  | `graphs-8` | `--max-cudagraph-capture-size 8` | (not run) | vLLM's CUDA graphs cut to SGLang's default range, decode batch ≤ 8. vLLM's default captures up to min(2 × max_num_seqs, 512) = 512 |
+  | `graphs-64` | (not run) | `--cuda-graph-max-bs-decode 64` | SGLang's decode graphs extended to the sweep's top; its default stops at batch 8 here (section 3) |
+  | `attn-flashinfer` | `--attention-backend FLASHINFER` | (not run: its default) | The same-attention-backend control (section 3). Triton is not run |
+  | `fp8-kv` | `--kv-cache-dtype fp8_e4m3 --attention-backend FLASHINFER`, and `--kv-cache-memory-bytes 227540992` (7,936 tokens at 28,672 B) | `--kv-cache-dtype fp8_e4m3` | FP8 (e4m3) KV cache at the same N tokens, so half the bytes: the comparison changes the data type, not the capacity. Both stacks offer `fp8_e4m3` and `fp8_e5m2`; e4m3 keeps more mantissa. Neither command asks for calibrated scales |
+  | `prefix-off` (E5) | `--disable-prefix-caching` | `--disable-radix-cache` | Both defaults have prefix caching on (section 3) |
+
+- **Why `kv-4224` replaces the memory fraction (v1: 0.80 / 0.90).** Section 3 fixes the KV cache in tokens on both stacks, so a memory fraction no longer sets it the same way on both:
+  - vLLM takes its KV size from `--kv-cache-memory-bytes`. `--gpu-memory-utilization` only has to stay ≤ 0.85 for the server to start (section 3), so 0.90 doesn't start and 0.80 leaves the KV size at N.
+  - On SGLang, `--mem-fraction-static` sizes the memory pool that `--max-total-tokens` caps. 0.85 is M2's capacity-setting fraction, and 0.86 already peaked at 7,781 MiB at step 0, 19 MiB under the 7,800 MiB limit, so 0.90 would spill (condition 7). A fraction low enough to matter shrinks the pool below N, so only SGLang's KV size would change.
+
+  What a fraction can change here is the KV size, and on one stack at a time. `kv-4224` changes the KV size on both stacks to the same value, which is the question the fraction knob was asking: what more or less KV memory buys.
+- **FP8 KV cache on sm_86.** v1 would run it "only if both stacks support it on sm_86". Both accept `--kv-cache-dtype fp8_e4m3` (help text). vLLM's default attention backend, FLASH_ATTN, can't use an FP8 KV cache on sm_86: `flash_attn_supports_kv_cache_dtype` allows it only with FA3/FA4, on sm90/sm100. FLASHINFER and TRITON_ATTN can. So vLLM's `fp8-kv` also runs on FlashInfer, and its effect is read against `attn-flashinfer` (FP8 alone) as well as against `default`. `fp8-kv` holds 7,936 FP8 tokens in 227,540,992 B, and `kv-4224` holds 4,224 FP16 tokens in 242,221,056 B (6 % more), so comparing those two shows roughly what the same KV bytes buy as FP8.
+- **Why 4,224 tokens and not N/2 (changed 2026-12-07, before any E4 data).** vLLM's plumbing test of `kv-half` didn't start: "To serve at least one request with the model's max seq len (4096), (0.22 GiB KV cache is needed, which is larger than the available KV cache memory (0.21 GiB). Based on the available memory, the estimated maximum model length is 3904." vLLM won't run with less KV than one request at the full context, and from its estimate (3,904 tokens fit in 3,968) it needs about 64 tokens on top, so about 4,160. 4,224 is the next multiple of 64 above that with a 64-token margin. W1 then holds 8 full requests, against 15 at N. SGLang started and served `kv-half` (3,968 tokens) in its own test, so the limit is vLLM's. The test only showed that the planned value can't run on one stack; **the user chose the new value** (over keeping 3,968 and reporting vLLM as "doesn't start"). This is the only value changed after a plumbing test.
+- **E4.** M2 × W1, closed loop c = 1…64 (section 4), 3 repeats, except for the four cells with one formal repeat (below).
+  - Cells: `default`, `kv-4224`, `maxseqs-15`, `chunk-1024`, `chunk-4096` and `fp8-kv` on both stacks; `graphs-8` and `attn-flashinfer` on vLLM; `graphs-64` on SGLang. That makes 15 runs in r1 and 11 in each of r2 and r3, 37 in all.
+  - M2 because it is the memory-tight model (W1 is KV-limited from c = 16), so memory and scheduling knobs can matter. W1 because it is E2's main shape.
+  - The default is re-run inside E4 (`E4:default`), so each knob is compared with a default measured in the same sessions. E2's M2 W1 runs are compared with `E4:default` only as a reproducibility check, not as a baseline.
+- **E5.** M2 × W4 (a 1,024-token shared prefix plus 128 unique input tokens, 128 output), closed loop c = 1…64, 3 repeats. `default` (prefix caching on) and `prefix-off`, both stacks: 4 runs per repeat, 12 in all.
+  - W4's shared prefix depends on the seed only (section 4), so every request in a run shares the same 1,024 tokens, warm-up included.
+  - KV-limited points: with caching off, c × 1,280 > 7,936 from c = 8. With caching on, the prefix is held once, and 1,024 + c × 256 > 7,936 from c = 32.
+  - W4 uses the chat SLO (section 5).
+- **Order.** `runs/order-e4e5.txt`, written by `bench/make_order_e4e5.py`. 3 repeats, repeat-major. Within a repeat come E4's cells, then E5's. Each cell's two stacks run back to back, so a knob's pair is close in time. r2 reverses the stack order, the cell order and the sweep direction (section 7). Lines carry a sixth field, `<experiment>:<knob>`.
+  - 49 runs, estimated at 12.6–16.2 h of wall time. Add 1.0 h if the four one-repeat runs are INVALID again (`run-order.ps1` re-runs each once), and up to 2.1 h for contingent runs (below). The estimate comes from the medians of E2's M2 runs in `data/raw`, and the file's header shows how. W4 has never run, so its time is bracketed by M2 W1 and M2 W2.
+  - The plan as first drafted had 57 runs (14.7–18.3 h). The 8 runs dropped are the one-repeat cells' r2 and r3.
+- **Four cells get one formal repeat (the user's decision, 2026-12-07, after the plumbing tests and before any E4 data).** In their `-Test` runs (c = 64), four (knob, stack) pairs started, served every request exactly, and failed condition 7:
+
+  | Pair | Dedicated Usage peak, measured window (limit 7,800 MiB) | Shared Usage at warm-up end (bar 160 MiB) |
+  |---|---|---|
+  | vLLM `attn-flashinfer` | 7,998 MiB | 560 MiB |
+  | vLLM `fp8-kv` (on FlashInfer) | 7,954 MiB | 388 MiB |
+  | SGLang `chunk-4096` | 7,568 MiB (8,014 at startup) | 422 MiB |
+  | SGLang `graphs-64` | 7,568 MiB (7,653 at startup) | 212 MiB |
+  | for comparison: vLLM `default` / SGLang `default` | 7,351 / 7,467 MiB | 84 / 148 MiB |
+
+  - On vLLM, FlashInfer used about 600 MiB more than FLASH_ATTN in the measured window. That is more than the whole KV cache at N (434 MiB), so no KV size that vLLM accepts brings it under the limit. FP8's halved KV still spills.
+  - SGLang `graphs-64` never filled Dedicated Usage. But 212 MiB stayed in shared memory, above the 160 MiB bar, so condition 7 counts it as a spill. The bar is unchanged.
+  - The rule kept them in the order with 3 repeats, which would have spent up to 24 runs (about 6.2 h) on runs expected to be INVALID. **The user chose one formal repeat each instead**, over keeping 3 repeats or dropping the cells. A real, pre-registered run then settles each pair, not the `-Test`. This changes repeats only, not a knob's value. The plumbing test didn't make the change; the user did, as with `kv-4224`.
+  - So these pairs run in r1 only, at their places in the order, with `run-order.ps1`'s usual re-run of an INVALID run.
+  - If a pair's r1 run is VALID (either attempt), its r2 and r3 run after the main order. `python3 bench/make_order_e4e5.py --contingent > runs/order-e4e5-contingent.txt` lists them. It reads `data/raw` and prints only the pairs with a VALID r1 run, in r2-then-r3 order, with r2's sweep reversed. The file is then run with `run-order.ps1`. If no pair has a VALID r1 run, the file has no runs.
+  - In r2 and r3, `chunk-4096` therefore runs on vLLM only and `fp8-kv` on SGLang only, unless their contingent runs are added.
+- **Analysis rules (E4, E5).**
+  - Per cell and point: the median of the 3 repeats and the min–max range (section 8) for output throughput, TTFT p50/p99, TPOT p50/p99 and goodput.
+  - **Baseline.** Each knob is compared with the same stack's `E4:default` (in E5, `E5:default`) at each c, by section 8's rule. Every knob and stack is reported, including "no clear difference".
+  - **Further comparisons, fixed now:**
+    - vLLM `fp8-kv` vs vLLM `attn-flashinfer` (the FP8 effect alone);
+    - `fp8-kv` vs `kv-4224` on each stack (KV bytes within 6 %);
+    - across stacks at matched settings: vLLM `attn-flashinfer` vs SGLang `default` (both on FlashInfer), vLLM `graphs-8` vs SGLang `default` (decode graphs up to 8 on both), and vLLM `default` vs SGLang `graphs-64` (decode graphs that cover c = 64 on both);
+    - for each knob on both stacks, the vLLM–SGLang gap against the gap at `default`.
+    - A comparison that uses a one-repeat pair is made only if that pair ends with 3 VALID repeats (r1 plus its contingent r2 and r3). Otherwise it is reported as not possible, with the reason.
+  - **KV-limited points** are marked as in section 4, from the run's own KV size: `kv-4224` from c = 16 (c × 512 > 4,224), as at N, but with room for 8 full W1 requests instead of 15. With `maxseqs-15`, points from c = 16 queue at the server by design and are marked that way.
+  - **Knob evidence.** A knob run counts only if its `server.log` shows the setting in effect and the KV tokens it logs equal the knob's (7,936, or 4,224 for `kv-4224`).
+    - The setting shows up in the resolved arguments: vLLM's `non-default args`, SGLang's `server_args`.
+    - For `attn-flashinfer` and vLLM's `fp8-kv`, vLLM also logs `Using AttentionBackendEnum.FLASHINFER backend.` (the default logs `Using FLASH_ATTN attention backend …`; the wording was corrected by the plumbing test). For `fp8-kv`, the KV cache's logged dtype is FP8 (vLLM: FlashInfer's `kv_cache_dtype=torch.float8_e4m3fn`; SGLang: `KV Cache is allocated. dtype: torch.float8_e4m3fn`).
+    - `run.json` records `experiment`, `knob` and that `kv_tokens`.
+    - A run that fails this check is reported and not used.
+  - **Failure rule.** No value is re-tuned after data. A knob whose 3 repeats all end INVALID for the same reason (2 attempts each, `run-order.ps1`), for example no start or a spill (condition 7), is reported as "doesn't fit / doesn't work on this GPU" with the evidence. It is not retried in later sessions.
+    - For a one-repeat pair, r1 decides. If both its attempts are INVALID for the same reason, it is reported the same way, with r1's evidence and the plumbing test's as context.
+    - If r1 is VALID, the pair gets its contingent r2 and r3, and the 3-repeat rule above applies.
+  - **Separation.** E4's and E5's runs, `E4:default` and `E5:default` included, are not E1, E2 or E3 data. `analysis/e1.py`, `e2.py` and `e3.py` skip any run whose `run.json` has a knob.
+- **Plumbing test before this version is committed.** There is one `-Test` run per knob and stack at M2 W1, c = 64 only (the point with the most sequences in flight), plus W4 `default` and `prefix-off` on both stacks: 17 server starts (`diag/test-e4e5.ps1`). `diag/check-e4e5-test.py` checks the knob evidence, the KV tokens and validity.
+  - The runs go to `data/test/` and aren't results.
+  - They can fix plumbing only (a flag's spelling, a log pattern). They can't change a knob's value, a cell or the order.
+  - A knob that can't start in its test is reported to the user before the commit.
+  - **Results (2026-12-07, driver 621.47; `step0-log.md`).**
+    - With `kv-4224` re-tested, 13 of the 17 cells pass every check: the setting is in effect, the KV tokens are the knob's, VALID, and every request is exact with no errors.
+    - The 4 cells above fail condition 7 only.
+    - vLLM `kv-half` didn't start, which led to `kv-4224` (above).
+    - One log pattern was corrected: vLLM 0.34.0 prints an explicitly chosen backend as `Using AttentionBackendEnum.FLASHINFER backend.`
+    - Prefix caching was seen in effect in W4 `default` on both stacks, and absent with `prefix-off`.
+    - Swap in use stayed at or below 138 MiB with WSL at 6 GB.
+- **Environment changes found on 2026-12-07.** None of these was made by the study, and run.json didn't record any of them, so they surfaced only when the environment snapshot was compared with `env/env.json` (`env/env-20261207-driver-621.47.json`).
+  - **NVIDIA driver 592.00 → 621.47** (CUDA cap 13.1 → 13.5), on 2026-12-07 at 01:06–01:09, with NVIDIA's installer rather than Windows Update. This came after a bugcheck 0x50 at about 00:32 that names `nvlddmkm.sys`, while the plumbing-test launcher was only reading the temperature every 30 s, with no test started. 592.00 is no longer in the driver store.
+    - **The user's decision (2026-12-07): keep 621.47 and record it.** So E4 onwards runs on 621.47, and E0–E3 ran on 592.00.
+    - Checked on 621.47: `cudaMemGetInfo` 7,097 MiB free (step 0: 7,097). `nvidia-smi` free 8,017 MiB (step 0: 8,014), so the 7,914 MiB floor holds. torch sees the GPU in both venvs. The telemetry columns are unchanged, except that the temperature now has two decimals ("50.00"); `bench/points.py`, `analysis/e1.py` and the gate parse it as a number.
+  - **Windows 11 build 26200 → 26300 (26H2)**, by Windows Update on 2026-12-04 at 16:08, first booted 2026-12-05 at 04:15 (System event 6009). E1+E2 ran on 26200; E3, E0 and onwards on 26300.
+  - **WSL memory** (`%USERPROFILE%\.wslconfig`):
+    - from 2026-12-05 23:51 (the file's time), `memory=9GB` and `swap=8GB`. That took effect at the next WSL start, so it covers E3's runs after the 01:08 boot on 2026-12-06, and E0. E3's first VALID run came before that file existed in this form, and no earlier `.wslconfig` is recorded.
+    - from 2026-12-07 00:07, `memory=6GB`, `swap=8GB` and `autoMemoryReclaim=dropcache`, the user's fix for Windows lag; the 9 GB "starved Windows". WSL now sees 5,922 MiB of RAM and 8,192 MiB of swap. Step 0 saw 7,784 and 2,048.
+  - **What this means.** E4's and E5's comparisons are within E4/E5: in-session defaults, all on 621.47, 26300 and 6 GB. Any comparison across experiments, such as E4's default against E2's M2 W1 runs, now spans a driver, a Windows build and a WSL memory change as well as time. The write-up says so wherever it makes one. A swap-in-use check per run (below) shows whether 6 GB is enough. If a stack runs out of host memory, the change is recorded (section 1).
+  - **Recorded per run from v1.3.** `run.json` preflight gains `driver_version`, `host_mem_total_mib`, `swap_total_mib` and `swap_used_mib`, and `post` gains `swap_used_mib`. `win.json` gains `windows_build` and `wslconfig` (the file's text). `bench/run.sh` refuses to start (exit 3) unless the driver is 621.47, so the driver can't change unnoticed mid-dataset again.
+- **E0 and section 7.** This records what E0, pre-registered in `ee11d85`, already did. E0 isn't a performance run: nothing is timed, so section 7's cooldown gate, telemetry and validity conditions don't apply. `e0/run-e0.sh` runs bench/run.sh's preflight (no compute app, display off, free memory ≥ 7,914 MiB) and the frozen server command. Its raw output is in `data/e0/` (section 7's data layout). Its pass rule is section 6's.
+- **Harness changes.** None of them changes a run made without a knob, and `run.json`'s sha256s mark each run's version.
+  - `bench/servers.sh`: `server_cmd` takes an optional fourth argument, the knob. With none, or `default`, the command is v1.2's, checked for all four stack × model pairs. It also sets `SERVER_KV_TOKENS`.
+  - `bench/run.sh`: new env vars `EXPERIMENT` and `KNOB`, both or neither. `run.json` gains `experiment` and `knob`, and its `kv_tokens` is the knob's KV size.
+  - `bench/run.sh` and `run.ps1` (environment, added 2026-12-07): the driver check and the per-run environment fields above.
+  - `run.ps1`: `-Experiment E4|E5 -Knob <id>`, not combined with `-ServerExtra`. The run id gains `-<experiment>-<knob>` before `-r<repeat>`.
+  - `run-order.ps1` and `bench/valid_cells.py`: the optional sixth field is part of the resume key, so E2's VALID runs don't mark E4 cells as done.
+  - `analysis/e1.py`, `e2.py`, `e3.py`: skip knob runs. Their outputs on the current data are byte-identical (checked).
+  - New files: `bench/make_order_e4e5.py` (with `--contingent`), `runs/order-e4e5.txt`, `diag/test-e4e5.ps1` and `diag/check-e4e5-test.py`. `runs/order-e4e5-contingent.txt` is written only after the main order. The E4 and E5 analysis scripts are written once the data exists, and they apply the rules above. `analysis/collect.py` then gains `experiment` and `knob` columns.

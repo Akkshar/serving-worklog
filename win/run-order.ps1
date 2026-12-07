@@ -12,6 +12,9 @@
 # - Line format: "<repeat> <stack> <model> <workload> <list>". A list starting "rate:" (E3, 2026-12-05) is an
 #   open-loop rate list and goes to run.ps1 as -Rate; any other list is a concurrency list (-Concurrency). The resume
 #   check keys on the pattern too (valid_cells.py), so E2's VALID runs don't mark E3 cells as done.
+# - Optional 6th field (PROTOCOL v1.3, E4/E5): "<experiment>:<knob>", e.g. "E4:kv-4224", passed to run.ps1 as
+#   -Experiment/-Knob. "E4:default" is a knob run too (E4's in-session default), so it is not taken as done by an E2
+#   run. The resume key ends in that tag, or "-" for a 5-field line, as valid_cells.py prints it.
 # Usage: pwsh -File run-order.ps1 -Order C:\...\GPU\runs\order-e1e2.txt [-DryRun] [-MaxRuns 6]
 param([Parameter(Mandatory)][string]$Order, [switch]$DryRun, [int]$MaxRuns = 0,
       [int]$RestTargetC = 47, [int]$RestPollS = 30, [int]$RestMaxS = 2700)
@@ -40,21 +43,27 @@ $done = 0
 foreach ($line in Get-Content $Order) {
   if ($line -match '^\s*(#|$)') { continue }
   $f = $line.Trim() -split '\s+'
-  if ($f.Count -ne 5) { Write-Log "SKIP malformed line: $line"; continue }
-  $rep, $stack, $model, $wl, $list = $f
+  if ($f.Count -notin 5, 6) { Write-Log "SKIP malformed line: $line"; continue }
+  $rep, $stack, $model, $wl, $list = $f[0..4]
+  $tag = if ($f.Count -eq 6) { $f[5] } else { '-' }
+  $knobArgs = @()
+  if ($tag -ne '-') {
+    if ($tag -notmatch '^(E4|E5):([a-z0-9]+(-[a-z0-9]+)*)$') { Write-Log "SKIP malformed tag: $line"; continue }
+    $knobArgs = @('-Experiment', $Matches[1], '-Knob', $Matches[2])
+  }
   if ($list -like 'rate:*') { $pattern = 'rate'; $sweepArg = 'Rate'; $list = $list.Substring(5) }
   else { $pattern = 'c'; $sweepArg = 'Concurrency' }
-  $key = "$rep $stack $model $wl $pattern"
+  $key = "$rep $stack $model $wl $pattern $tag"
   if ($valid.ContainsKey($key)) { Write-Log "already VALID: $key"; continue }
   if ($MaxRuns -and $done -ge $MaxRuns) { Write-Log "MaxRuns $MaxRuns reached; stopping"; break }
   for ($attempt = 1; $attempt -le 2; $attempt++) {
-    $cmd = "run.ps1 -Stack $stack -Model $model -Workload $wl -$sweepArg $list -Repeat $rep"
+    $cmd = "run.ps1 -Stack $stack -Model $model -Workload $wl -$sweepArg $list -Repeat $rep $($knobArgs -join ' ')".TrimEnd()
     if ($DryRun) { Write-Log "DRY-RUN would rest to <=${RestTargetC}C, then run: $cmd"; break }
     $rest = Wait-GpuRest
     Write-Log "REST: $rest"
     Write-Log "START ($attempt/2): $cmd"
     $sweep = @("-$sweepArg", $list)
-    & pwsh -NoProfile -File (Join-Path $here 'run.ps1') -Stack $stack -Model $model -Workload $wl @sweep -Repeat ([int]$rep) -Note "order $(Split-Path $Order -Leaf); $rest" 2>&1 |
+    & pwsh -NoProfile -File (Join-Path $here 'run.ps1') -Stack $stack -Model $model -Workload $wl @sweep -Repeat ([int]$rep) @knobArgs -Note "order $(Split-Path $Order -Leaf); $rest" 2>&1 |
       ForEach-Object { Add-Content -Path $log -Value $_; $_ } | Select-Object -Last 12
     $rc = $LASTEXITCODE
     if ($rc -eq 0) { Write-Log "VALID: $key"; break }

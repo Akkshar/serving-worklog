@@ -1231,3 +1231,186 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
      - The runner is committed byte-for-byte as it ran. Its comment's "19:20" should read 19:17, and the commit message says so.
   2. **Outputs:** `analysis/run.sh` on the clean tree, then `data/derived/e0.csv`, `e0.md`, `MANIFEST.json` and this log. e0.csv and e0.md must be byte-identical to the 19:30 preview, the MANIFEST must show a clean tree at HEAD, and every E1, E2 and E3 output and chart must be unchanged.
 - This log is included up to this entry.
+
+### 2026-12-06 19:47: E0 committed (local; no push, no tag)
+
+- `835344b`, **Add E0 raw data: 4 complete runs, and the runner's resume fix.** 18 files: the 16 data/e0 files, `e0/run-e0.sh` and `diag/commit-e0.sh`. The empty folder `20261206T134612Z-sglang-M1-E0` stays on disk, untracked.
+- `7e4ce04`, **Add E0 analysis outputs.** 4 files: `data/derived/e0.csv`, `e0.md`, `MANIFEST.json` and `docs/step0-log.md`.
+  - `run.sh` ran on the clean tree. The MANIFEST shows `835344b` with no dirty files and lists e0.csv and e0.md.
+  - e0.csv and e0.md are byte-identical to the 19:30 preview (`6f1186e1…`, `d148a304…`). The E1, E2 and E3 outputs and charts are unchanged since `a50ebbb`.
+  - This log is included up to the 19:45 entry.
+- After the commits: `git status` is clean, there is no remote and no tag, the commit messages have no trailer lines, and `git fsck` is clean.
+- **Next:** E4–E7 (PROTOCOL section 6), each with a pre-registered order file before any data. The BIOS update goes between datasets, if the user wants it.
+
+### 2026-12-06 23:50: E4+E5 drafted as PROTOCOL v1.3 (workspace only; nothing run on the GPU, nothing committed)
+
+- The user's go-ahead: "Yes, draft E4+E5". The draft is in the workspace only. The repo is untouched (`git status` clean at 7e4ce04). The originals are backed up in the session scratchpad (`pre-v13/`).
+- **PROTOCOL.md v1.3** (section 13, plus the status line, section 6's E0/E4/E5 rows, the data layout and the section 12 outline):
+  - the knob table and its reasons;
+  - `kv-half` replaces v1's memory fraction 0.80/0.90, because with the KV size fixed a fraction changes only one stack's KV size;
+  - the FP8 note: vLLM's FLASH_ATTN can't use an FP8 KV cache on sm_86, so vLLM's `fp8-kv` runs on FlashInfer and is also read against `attn-flashinfer`;
+  - the E4 and E5 designs;
+  - the analysis rules: an in-session default baseline, fixed extra comparisons, the knob-evidence rule, the failure rule, and keeping knob runs out of E1–E3;
+  - the plumbing-test rule;
+  - E0 recorded as exempt from section 7's validity conditions;
+  - the harness changes.
+- **Harness:**
+  - `bench/servers.sh`: `server_cmd <stack> <model> <port> [knob]` sets `SERVER_KV_TOKENS`. The knobs are `default`, `kv-half`, `maxseqs-15`, `chunk-1024`, `chunk-4096`, `graphs-8` (vLLM), `graphs-64` (SGLang), `attn-flashinfer` (vLLM), `fp8-kv` and `prefix-off`.
+  - `bench/run.sh`: new env vars `EXPERIMENT` and `KNOB`, both or neither. `run.json` gains `experiment`, `knob`, and the knob's `kv_tokens`.
+  - `run.ps1`: `-Experiment E4|E5 -Knob <id>`. The run id becomes `<ts>-<stack>-<model>-<wl>-<exp>-<knob>-r<rep>`.
+  - `run-order.ps1` and `bench/valid_cells.py`: an optional sixth field `<exp>:<knob>`, which is part of the resume key.
+  - `analysis/e1.py`, `e2.py`, `e3.py`: skip knob runs.
+- **Order:** `bench/make_order_e4e5.py` writes `runs/order-e4e5.txt` (sha256 `b76bfc50…`).
+  - 57 runs: E4 is M2 W1 with 15 cells × 3 repeats; E5 is M2 W4, default and prefix-off on both stacks, × 3.
+  - Repeat-major. r2 reverses the stacks, the cell order and the sweep.
+  - Estimated 14.7–18.3 h of wall time from E2's M2 medians: server-on 12.8 (vLLM) and 12.9 (SGLang) min for W1, 29.9 and 32.0 min for W2. W4 is bracketed by those, with 0.4 min overhead and a 2.2 min gap per run.
+- **Plumbing tests, written but not run:**
+  - `diag/test-e4e5.ps1`: 17 `-Test` runs, M2 at c=64 with 128 requests, one per knob and stack, plus W4 default and prefix-off on both stacks.
+  - `diag/check-e4e5-test.py`: checks the knob evidence in server.log, the KV tokens logged against `kv_tokens`, and validity, and shows the memory margins.
+  - Rough duration 1.5–2 h, from E2's M2 c=64 point times (W1 144–190 s and W2 513–588 s for 256 requests) and M2 start times (median 59 s for vLLM, 53 s for SGLang).
+- **Offline checks (CPU only), all passed:**
+  - `bash -n` passes on run.sh and servers.sh. The PowerShell parser accepts run.ps1, run-order.ps1 and test-e4e5.ps1.
+  - With no knob or `default`, the server command is identical to HEAD's servers.sh for all 4 stack × model pairs. `SERVER_EXTRA` is still appended.
+  - Each knob's command differs from the default only by its own flags. Its KV size is 7,936, or 3,968 for `kv-half`.
+  - The generator reproduces the order file. All 57 lines name a knob defined for their stack: 19 cells × 3, with r2's blocks reversed.
+  - With the knob guards, the E1, E2 and E3 outputs are byte-identical to the committed ones.
+  - With three fake knob runs added (VALID copies of an E2 W1, an E1 W3 and an E3 run), e1, e2 and e3 still give the committed outputs. Without the guard (HEAD's e2.py), e2 picks the fake up (25 runs), so the test catches a missing guard.
+  - `valid_cells.py` prints 6 fields, with tag `-` on all real data and `E4:kv-half` etc. on the fakes. `collect.py` parses the new run ids.
+  - `run.ps1`'s argument rules (tested on a copy cut before the harness sync): run ids as above; exit 2 for experiment-only, knob-only, knob + ServerExtra, a bad knob id, or `-r<digit>` in a knob. `E9` is refused.
+  - `run-order.ps1 -DryRun`: order-e4e5 gives 57 runs. order-e1e2 (36) and order-e3 (24) are all "already VALID", so the old 5-field orders still resume.
+  - The fakes lived in /tmp and were removed.
+- **For the user to decide before the plumbing tests and the pre-registration commit:**
+  - `kv-half` in place of the memory fraction;
+  - the values `maxseqs-15` and `chunk-1024`/`4096`;
+  - FP8 at the same N tokens (with `kv-half` as the same-bytes comparison), and e4m3;
+  - re-running the defaults inside E4;
+  - running the 17 plumbing tests;
+  - what to do with a knob that can't start in its test;
+  - the BIOS update's timing.
+- **Risk to watch in the tests:** SGLang M2 has 0.00 GB free after graph capture. `graphs-64` (more decode graphs) and `chunk-4096` (larger prefill) need more memory there and may fail to start or spill.
+
+### 2026-12-06 23:55: v1.3 choices approved; E4/E5 plumbing tests launched
+
+- The user's answer: "Approve, run tests". That approves the draft's choices as recommended:
+  - `kv-half` instead of the memory fraction;
+  - the values `maxseqs-15` and chunk 1024/4096;
+  - FP8 at the same N tokens, e4m3;
+  - the in-session defaults;
+  - running the 17 plumbing tests;
+  - a knob that can't start stays in the order, so the failure is on record in data/raw.
+- The BIOS update timing is still open.
+- Before the launch:
+  - `diag/test-e4e5.ps1` now runs the checker with the vLLM venv's python (`bench/points.py` needs numpy).
+  - `diag/check-e4e5-test.py` was exercised on fakes in /tmp: copies of a VALID E2 M2 W1 run on each stack, labelled `E4:default` and `E4:kv-half`. The two defaults pass. Both mislabelled `kv-half` runs are caught: logged KV 7,936 instead of 3,968, and the setting missing from the resolved arguments.
+- Pre-flight at 23:50: no campaign process, on AC, Steam closed, no compute app on the GPU, display off. The GPU is at P0 and 59 °C idle, so the rest step waits for 47 °C or below.
+- The tests run detached. `run.ps1` calls `sync.sh`, so the drafted bench and win files are mirrored into the repo working tree. That is expected: they are what the pre-registration commit will hold. The test runs go to `data/test/`.
+
+### 2026-12-07 00:09–12:20: the plumbing tests haven't run; a crash, then driver, Windows and WSL changes found and recorded
+
+- **00:09:** the test launcher was relaunched with `-RestMaxS 14400` (the launcher's new rest-time parameter). From 23:54 to 00:08 the idle GPU stayed at 52–60 °C in P0, with the CPU at 0.85 cores. At 45 minutes per attempt, the first cell would have been skipped at about 02:11. The first launcher was stopped while it was still resting, before any run.
+- **About 00:32: bugcheck 0x50** (PAGE_FAULT_IN_NONPAGED_AREA). WER names `nvlddmkm.sys` as possibly related; the dump is `C:\WINDOWS\Minidump\120726-19500-01.dmp`. The launcher was only reading the temperature every 30 s, at 58–61 °C. Its last log line is 00:32:13, and no test had started (`data/test` has none). This is the same pattern as the earlier crashes (0x116, 0x139 and others since 2026-08-12).
+- **01:06–01:09:** NVIDIA's installer, not Windows Update, replaced driver 592.00 with **621.47** (driver date 2026-11-28, CUDA cap 13.5). The user restarted at 01:16, and the machine booted again at 09:52. 592.00 is no longer in the driver store.
+- **12:08, the user's question:** roll back or keep 621.47. **The user's answer: "Keep 621.47, record it".**
+- **Checked on 621.47:**
+  - torch 2.14.0 and 2.14.1 (cu130) see the GPU in both venvs, and a matmul runs.
+  - `cudaMemGetInfo` shows 7,097 MiB free, the same as at step 0. `nvidia-smi` shows 8,017 MiB free (step 0: 8,014), so the floor holds.
+  - The telemetry columns are unchanged. The temperature now prints with two decimals ("50.00"), which points.py, e1.py, the gate's awk and PowerShell's `[int]` all handle.
+- **Also found, by comparing the new snapshot (`env/env-20261207-driver-621.47.json`) with `env/env.json`:**
+  - **Windows 26200 → 26300 (26H2).** Windows Update installed it on 2026-12-04 at 16:08, and the first boot on 26300 was 2026-12-05 at 04:15 (event 6009). So E1+E2 ran on 26200; E3, E0 and later runs on 26300.
+  - **`.wslconfig`:**
+    - `memory=9GB`, `swap=8GB` from 2026-12-05 23:51 (the .bak file's time). That covers E3 after the 01:08 boot on 2026-12-06, and E0.
+    - `memory=6GB`, `swap=8GB`, `autoMemoryReclaim=dropcache` from 2026-12-07 00:07, the user's lag fix. WSL now sees 5,922 MiB of RAM and 8,192 MiB of swap; step 0 saw 7,784 and 2,048.
+- **Recorded:**
+  - PROTOCOL v1.3 section 13 gets an "Environment changes found on 2026-12-07" part, and the section 1 rows for driver, OS and WSL resources are updated.
+  - `bench/run.sh`: `DRIVER=621.47`, with exit 3 on any other driver. The preflight records `driver_version`, host RAM and swap used, and `post` records swap used. Tested on the live GPU without a run: 621.47 passes, and a "592.00" setting refuses.
+  - `run.ps1`: `win.json` gains `windows_build` and `wslconfig`, tested standalone.
+  - `diag/check-e4e5-test.py` prints the environment and requires 621.47. `diag/test-e4e5.ps1` gains `-RestMaxS`.
+
+### 2026-12-07 12:14–13:03: tests relaunched; vLLM can't start kv-half; the user chose 4,224 tokens (kv-4224)
+
+- **12:14:** batch 1 relaunched (pid 33808, `-RestMaxS 86400`; log `runs-win/test-e4e5-20261207T121435.log`). The chroma backfill went idle, and the rest reached 47.06 °C at 12:50.
+- **vLLM `kv-half` (12:50, `20261207T072053Z-vllm-M2-W1-E4-kv-half-r1`):**
+  - The preflight passed: driver 621.47, 8,017 MiB free, host RAM 5,922 MiB, 2 MiB of swap in use. The gate passed at 50.0 °C after 17 s.
+  - The engine then refused to start: "To serve at least one request with the model's max seq len (4096), (0.22 GiB KV cache is needed, which is larger than the available KV cache memory (0.21 GiB). Based on the available memory, the estimated maximum model length is 3904."
+  - So vLLM needs KV for one full 4,096-token request plus about 64 tokens, about 4,160 in all. That is above `kv-half`'s 3,968.
+  - INVALID (conditions 4, 5 and 7; nothing served).
+- **SGLang `kv-half` (12:54):** exit 0, VALID. SGLang serves with 3,968 tokens, less than one full-context request. Dedicated Usage peaked at 7,461 MiB at startup and 7,247 MiB measured; Shared stayed at 149 MiB. So the limit is vLLM's alone.
+- **The user's choice: "Use 4,224 tokens"** (over keeping 3,968 and reporting vLLM as "doesn't start"). 4,224 is the next multiple of 64 above about 4,160, with a 64-token margin; W1 then holds 8 full requests, against 15 at N.
+  - The knob is renamed `kv-4224` in servers.sh, make_order_e4e5.py, check-e4e5-test.py (which keeps the `kv-half` patterns for the test run above), test-e4e5.ps1, and the run.ps1 and run-order.ps1 comments.
+  - PROTOCOL v1.3: the knob table row, a "Why 4,224 tokens" item quoting the error, the cells, the KV-limited rule (`kv-4224` from c = 16, as at N), the knob-evidence size, and the fp8-kv comparison (now 6 % apart in bytes, not equal).
+  - `runs/order-e4e5.txt` was regenerated: sha256 `116d765c…`, 6 `kv-4224` lines.
+- **Offline checks re-run (steps 1–4 at 12:59, while the next test was still resting):** `bash -n`; the default commands are identical to HEAD's on all 4 pairs; the `kv-4224` commands are vLLM `--kv-cache-memory-bytes 242221056` and SGLang `--max-total-tokens 4224`; the generator matches the file; all 57 lines are defined.
+  - My output filter stopped the script after step 4, so steps 5–6 (the analysis guards, which don't depend on knob names) weren't repeated. They passed on 2026-12-06. The /tmp files were removed.
+- **13:02:** `chain-kv4224.ps1` (in the session scratchpad; pid 29920; log `runs-win/test-e4e5-kv4224-20261207T130244.log`) waits for batch 1 to end, then runs `test-e4e5.ps1 -Only` for vLLM and SGLang `kv-4224`.
+
+### 2026-12-07 13:57–15:57: batch 1 done, 12 of 17 pass; 4 knobs spill (condition 7); kv-4224 re-test relaunched
+
+- **Batch 1 ended at 15:53** (`runs-win/test-e4e5-20261207T121435.log`). vLLM `maxseqs-15` first missed the cooldown gate (56.9 °C, exit 4) and passed on its second attempt. Every other cell ran once. These are `-Test` runs, so no timing from them is a result.
+- **Pass every check (12):**
+  - SGLang `kv-half` (3,968 tokens; kept as a record);
+  - `maxseqs-15` and `chunk-1024` on both stacks;
+  - vLLM `chunk-4096` and `graphs-8`;
+  - SGLang `fp8-kv` (KV dtype `torch.float8_e4m3fn`, 7,936 tokens);
+  - E5 W4 `default` and `prefix-off` on both stacks.
+
+  Each logged its setting and the KV tokens asked for. All 128 requests were exact, with no errors.
+  - Prefix caching in W4 (`-Test`, plumbing only): vLLM `default` logged a prefix cache hit rate of up to 88.3 %, and `prefix-off` logged none. SGLang `default` had cached tokens in 17 of 20 prefill batches, and `prefix-off` in 0 of 100.
+  - Swap in use stayed at or below 138 of 8,192 MiB (WSL at 6 GB).
+- **vLLM `kv-half`:** didn't start (entry above).
+- **INVALID on condition 7 (spill), 4 cells.** The values come from validate.py's spill record: the Dedicated Usage peak in the measured window (limit 7,800 MiB), and Shared Usage at warm-up end (bar 160 MiB).
+  - vLLM `attn-flashinfer`: 7,998 MiB measured; Shared 560 MiB.
+  - vLLM `fp8-kv` (also FlashInfer): 7,954 MiB; Shared 388 MiB.
+  - SGLang `chunk-4096`: 7,568 MiB, but Dedicated hit 8,014 MiB at startup, and 422 MiB stayed in Shared.
+  - SGLang `graphs-64`: 7,568 MiB. Dedicated peaked at 7,653 MiB at startup and never filled, but Shared stayed at 212 MiB (default: 147–148). It captured decode graphs for 12 batch sizes, 1–64.
+  - For comparison: vLLM `default` (E2, and the E5 W4 test) measured 7,349–7,351 MiB with Shared 83–84. SGLang `default` measured 7,415–7,467 MiB with Shared 147–148.
+  - So in the measured window, FlashInfer on vLLM uses about 600 MiB more than FLASH_ATTN. That is more than the whole KV cache at N (455,081,984 B, 434 MiB). No KV size vLLM accepts would bring it under the limit, and FP8's halved KV still spills.
+  - Reported to the user before the commit (PROTOCOL v1.3, plumbing-test rule). Under the approved failure rule, these cells stay in the order with 3 repeats × 2 attempts.
+- **Plumbing fix:** vLLM 0.34.0 logs an explicitly chosen backend as `Using AttentionBackendEnum.FLASHINFER backend.`, not `Using FLASHINFER attention backend`.
+  - Fixed in `diag/check-e4e5-test.py`: the evidence patterns and the backend list. vLLM `fp8-kv` also gets FlashInfer's `kv_cache_dtype=torch.float8_e4m3fn` line.
+  - Fixed in PROTOCOL v1.3's knob-evidence item.
+- **The kv-4224 chain didn't start the re-tests (15:53:07).**
+  - Cause: `& pwsh -File test-e4e5.ps1 -Only 'a', 'b'` passed the second cell positionally to `-StartAt`, and `[datetime]::Parse` threw before the script logged anything.
+  - Replaced by `run-kv4224.ps1` (scratchpad), which calls the script in-process.
+  - Launched at 15:56:56, pid 35408, log `runs-win/test-e4e5-kv4224-20261207T155656.log`. The first `Win32_Process.Create`, with a bare `pwsh`, returned 9 (path not found), so the relaunch uses pwsh's full path.
+
+### 2026-12-07 15:57–16:05: kv-4224 VALID on both stacks; checker re-run over all 19 tests
+
+- **vLLM `kv-4224`** (`20261207T102710Z-vllm-M2-W1-E4-kv-4224-r1`): VALID. The gate passed at 46.6 °C. The server started in 49.6 s with `--kv-cache-memory-bytes 242221056` and logged `GPU KV cache size: 4,224 tokens`. Dedicated Usage peaked at 8,015 MiB at startup (the usual AWQ repack) and 7,149 MiB measured; Shared was 84 MiB.
+- **SGLang `kv-4224`** (`20261207T103156Z-sglang-M2-W1-E4-kv-4224-r1`): VALID. The chroma backfill was busy for about 2 minutes first, and the gate passed at 49.0 °C. The server started in 52.8 s with `--max-total-tokens 4224` and logged `#tokens: 4224` (float16). Dedicated Usage peaked at 7,499 MiB at startup and 7,249 MiB measured; Shared was 148 MiB.
+- Both served all 128 requests exactly, with no errors. The launcher's own check passed (2/2).
+- **The fixed checker, run over all 19 test runs since `20261207T064435Z`:** 14/19 pass every check.
+  - vLLM `attn-flashinfer` and `fp8-kv` now show the FlashInfer evidence. Their only problem left is condition 7.
+  - The 5 failures are vLLM `kv-half` (no start; superseded by `kv-4224`) and the 4 spills from the entry above.
+  - Of the 17 cells as they stand now, 13 pass and 4 spill: vLLM `attn-flashinfer` and `fp8-kv`, SGLang `chunk-4096` and `graphs-64`.
+- **Waiting on the user:** what the order does with those 4 cells. The options are 3 repeats as approved, one formal repeat each, or dropping them. After that comes the pre-registration commit.
+
+### 2026-12-07 17:20–17:45: the user chose one formal repeat for the 4 spilling cells; order regenerated (49 runs); pre-registration commit script drafted
+
+- **The user's choice: "One formal run each"** over keeping 3 repeats (as the approved rule had it) or dropping the cells. So vLLM `attn-flashinfer`, vLLM `fp8-kv`, SGLang `chunk-4096` and SGLang `graphs-64` run in r1 only, at their places, with `run-order.ps1`'s usual re-run of an INVALID run.
+  - If a pair's r1 run is VALID after all, its r2 and r3 run after the main order. `bench/make_order_e4e5.py --contingent` prints them, for pairs with a VALID r1 run in data/raw only.
+  - Like `kv-4224`, this is the user's decision, not the test's. It changes repeats only, not a knob's value.
+- **`bench/make_order_e4e5.py`:** `ONE_REPEAT` and `--contingent`. The header now gives the estimate for 49 runs: 12.6–16.2 h, +1.0 h if the four r1 runs need their re-run, and +2.1 h for up to 8 contingent runs.
+  - `runs/order-e4e5.txt` was regenerated (sha256 `edbcd165…`, 49 lines). It equals the old file minus exactly the 8 r2/r3 lines of the four pairs, with order kept.
+  - The r2 E4 block is r1's reversed without the pairs, and r3's is r1's without them.
+- **`--contingent` checked offline** on a fake HOME whose data/raw had copies of the real run.json/win.json plus two fake VALID r1 runs (vLLM `attn-flashinfer`, SGLang `graphs-64`). It printed exactly those two pairs' r2 and r3 lines, and the main lines were unchanged. On the real data it prints "none, so no runs".
+- **PROTOCOL v1.3:**
+  - the section 6 E4 row;
+  - E4's run counts (15 in r1, 11 in each of r2 and r3, 37 in all);
+  - a new item, "Four cells get one formal repeat", with the four pairs' memory numbers and the rule;
+  - the order item (49 runs, with the first draft's 57 noted);
+  - a further-comparisons rule: a comparison that uses a one-repeat pair needs 3 VALID repeats;
+  - the failure rule for one-repeat pairs (r1 decides);
+  - the plumbing-test results;
+  - the new-files list and the v1.3 heading.
+- **Offline checks (`v13check.sh`, all 6 steps), 17:39:**
+  - `bash -n`;
+  - the default commands are identical to HEAD's on all 4 pairs;
+  - every knob's flags;
+  - the generator reproduces the file, all 49 lines are defined, and the sweeps are right;
+  - E1/E2/E3 outputs are byte-identical with the guards, including with fake knob runs present.
+
+  All pass. ("r2's E4 block is r1's reversed" now reads False, as expected; the check above with the pairs removed is True.) `run-order.ps1 -DryRun` gives 49 runs, 0 already VALID, 0 malformed.
+- **Pre-registration commit script `diag/commit-e4e5-prereg.sh`:** one commit on HEAD 7e4ce04, plus the tag `protocol-v1.3`. It holds PROTOCOL, the README status line, the harness, the generator and order, the analysis guards, the test tooling, the env snapshot, this log and the script itself.
+  - Before staging, it checks that the default commands equal v1.2's, that the generator reproduces the order from the committed data/raw, that `--contingent` lists nothing, and that the E1–E3 outputs are unchanged. It stops on any unexpected repo state or any knob run in data/raw.
+  - Tested end to end at 17:43 on a throwaway local clone (`/tmp/cdr-home`, dummy identity, removed afterwards): all checks passed, the commit and tag were made, and the tree was clean after. The real repo was untouched (still 7e4ce04 with the 6 expected changes).
+  - **Not run on the real repo: waiting for the user's go-ahead.**

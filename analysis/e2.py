@@ -27,7 +27,8 @@ WLS = ("W1", "W2")
 def main():
     pts = []
     for d, run in all_runs():  # closed-loop runs only: E3's open-loop W1/W2 runs are e3.py's
-        if run["workload"] in WLS and pattern(run) == "c" and run.get("validity", {}).get("valid"):
+        if (run["workload"] in WLS and pattern(run) == "c" and run.get("validity", {}).get("valid")
+                and not run.get("knob")):  # E4/E5 knob runs, E4's in-session defaults too, are not E2 data (v1.3)
             for p in points.rows_for(d):
                 p.update(repeat=repeat_of(d.name), concurrency=conc(p["point"]))
                 pts.append(p)

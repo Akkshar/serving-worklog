@@ -4,7 +4,9 @@
 # GPU-memory logger, then runs validate.py. Writes into <run_dir>:
 #   run.json (config, preflight, timings), server.log, requests.jsonl, summary.json, telemetry.csv (nvidia-smi 1 Hz)
 # Usage: bench/run.sh <run_dir> <vllm|sglang> <M1|M2> <W1|W2|W3|W4> <client sweep args, e.g. --concurrency 1,2,4>
-# Env: SERVER_EXTRA (extra server flags, knob runs only), GATE_TIMEOUT (s, default 1800).
+# Env: EXPERIMENT and KNOB (E4/E5, PROTOCOL v1.3: both or neither; KNOB picks the server flags in servers.sh and is
+# recorded in run.json), SERVER_EXTRA (free-form extra server flags, manual and test runs only), GATE_TIMEOUT (s,
+# default 1800).
 set -uo pipefail
 R="$HOME/serving-worklog"; B="$R/bench"
 DIR="$1"; S="$2"; M="$3"; WL="$4"; shift 4; SWEEP=("$@")
@@ -13,15 +15,23 @@ mkdir -p "$DIR"
 NVSMI=/usr/lib/wsl/lib/nvidia-smi
 T_START=50          # PROTOCOL section 7: idle 45.0 C + 5, mean of the last 10 one-second samples
 FREE_FLOOR=7914     # PROTOCOL section 7 condition 6
+DRIVER=621.47       # PROTOCOL v1.3: the driver from E4 on (E0-E3 ran on 592.00); any other driver refuses to start
 case "$S" in vllm) PORT=8000 ;; sglang) PORT=30000 ;; *) echo "bad stack"; exit 2 ;; esac
-server_cmd "$S" "$M" "$PORT" || exit 2
+{ [ -z "${KNOB:-}" ] && [ -z "${EXPERIMENT:-}" ]; } || { [ -n "${KNOB:-}" ] && [ -n "${EXPERIMENT:-}" ]; } \
+  || { echo "give both EXPERIMENT and KNOB, or neither"; exit 2; }
+server_cmd "$S" "$M" "$PORT" "${KNOB:-default}" || exit 2
 MODEL="$HOME/models/${MODEL_DIR[$M]}"
 log() { echo "== $(date -u +%H:%M:%S) $*"; }
 
 # ---- preflight (condition 2 and 6) -------------------------------------------------------------------------------
 APPS=$("$NVSMI" --query-compute-apps=pid,process_name,used_memory --format=csv,noheader | tr '\n' ';')
 read -r FREE DISP PST < <("$NVSMI" --query-gpu=memory.free,display_active,pstate --format=csv,noheader,nounits | tr -d ',')
-log "preflight: free ${FREE} MiB, display_active ${DISP}, pstate ${PST}, compute apps [${APPS}]"
+DRV=$("$NVSMI" --query-gpu=driver_version --format=csv,noheader | tr -d ' ')
+# host memory (v1.3): WSL's RAM and swap, as .wslconfig sets them; swap in use at start and end of the run
+meminfo() { awk -v k="$1" '$1 == k":" {print int($2 / 1024)}' /proc/meminfo; }
+MEM_TOTAL=$(meminfo MemTotal); SWAP_TOTAL=$(meminfo SwapTotal); SWAP_USED=$(( SWAP_TOTAL - $(meminfo SwapFree) ))
+log "preflight: driver ${DRV}, free ${FREE} MiB, display_active ${DISP}, pstate ${PST}, compute apps [${APPS}]; host RAM ${MEM_TOTAL} MiB, swap ${SWAP_USED}/${SWAP_TOTAL} MiB used"
+if [ "$DRV" != "$DRIVER" ]; then log "ABORT: driver ${DRV} is not the frozen ${DRIVER} (PROTOCOL v1.3)"; exit 3; fi
 if [ -n "$APPS" ] || [ "$DISP" != Disabled ] || [ "$FREE" -lt $FREE_FLOOR ]; then
   log "ABORT: GPU not clean (needs no compute apps, display Disabled, free >= $FREE_FLOOR)"; exit 3
 fi
@@ -98,12 +108,14 @@ kill -KILL -- "-$SPID" 2>/dev/null; wait $SPID 2>/dev/null; sleep 3
 ENDED=$(date -u +%FT%T.%3NZ)
 kill $TEL 2>/dev/null; wait $TEL 2>/dev/null
 read -r FREE_AFTER < <("$NVSMI" --query-gpu=memory.free --format=csv,noheader,nounits)
-log "server stopped; free ${FREE_AFTER} MiB"
+SWAP_USED_AFTER=$(( SWAP_TOTAL - $(meminfo SwapFree) ))
+log "server stopped; free ${FREE_AFTER} MiB; swap ${SWAP_USED_AFTER} MiB used"
 
 # ---- run.json ----------------------------------------------------------------------------------------------------
 STACK_VER=$("$R/.venv-$S/bin/python" -I -c "import importlib.metadata as m; print(m.version('$S'))")
 export DIR S M WL STARTED ENDED READY_S CLIENT_RC GATE_MEAN GATE_WAIT FREE DISP PST APPS FREE_AFTER STACK_VER MODEL
-export KV_N="${KV_TOKENS[$M]}" CMD_JSON SWEEP_JSON
+export DRV MEM_TOTAL SWAP_TOTAL SWAP_USED SWAP_USED_AFTER
+export KV_N="$SERVER_KV_TOKENS" CMD_JSON SWEEP_JSON   # = KV_TOKENS[$M] unless a knob changes it (kv-4224)
 CMD_JSON=$(printf '%s\0' "${CMD[@]}" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split("\0")[:-1]))')
 SWEEP_JSON=$(printf '%s\0' "${SWEEP[@]}" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split("\0")[:-1]))')
 python3 - <<'EOF'
@@ -116,11 +128,14 @@ run.update({
     "model_revision": (pathlib.Path(e["MODEL"]) / "REVISION").read_text().split()[-1],
     "workload": e["WL"], "sweep_args": json.loads(e["SWEEP_JSON"]), "kv_tokens": int(e["KV_N"]),
     "server_cmd": json.loads(e["CMD_JSON"]), "server_extra": e.get("SERVER_EXTRA", ""),
+    "experiment": e.get("EXPERIMENT") or None, "knob": e.get("KNOB") or None,
     "server_started_utc": e["STARTED"], "server_stopped_utc": e["ENDED"], "server_ready_s": float(e["READY_S"]),
     "client_exit": int(e["CLIENT_RC"]),
     "preflight": {"free_mib": int(e["FREE"]), "display_active": e["DISP"], "pstate": e["PST"],
-                  "compute_apps": e["APPS"], "gate_mean_c": float(e["GATE_MEAN"]), "gate_wait_s": int(e["GATE_WAIT"])},
-    "post": {"free_mib": int(e["FREE_AFTER"])},
+                  "compute_apps": e["APPS"], "gate_mean_c": float(e["GATE_MEAN"]), "gate_wait_s": int(e["GATE_WAIT"]),
+                  "driver_version": e["DRV"], "host_mem_total_mib": int(e["MEM_TOTAL"]),
+                  "swap_total_mib": int(e["SWAP_TOTAL"]), "swap_used_mib": int(e["SWAP_USED"])},
+    "post": {"free_mib": int(e["FREE_AFTER"]), "swap_used_mib": int(e["SWAP_USED_AFTER"])},
     "harness_sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(b.glob("*")) if f.is_file()},
 })
 rj.write_text(json.dumps(run, indent=1))
