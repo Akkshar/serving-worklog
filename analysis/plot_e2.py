@@ -28,7 +28,7 @@ def tally(comps, metric):
     """(title part, subtitle lead) for one metric's 28 points, PROTOCOL section 8 rule (e2-compare.csv)."""
     t = {"vllm": 0, "sglang": 0, "none": 0}
     for r in comps:
-        if r["metric"] == metric:
+        if r["metric"] == metric and r["better"] in t:  # part 2: "no data" and "short" points aren't compared
             t[r["better"]] += 1
     a, b = sorted(("vllm", "sglang"), key=lambda s: -t[s])
     short = {s: NAME[s].split()[0] for s in NAME}

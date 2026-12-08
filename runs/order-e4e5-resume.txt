@@ -1,0 +1,24 @@
+# #7 E4 + E5 resume order (written 2026-12-08 ~14:50, not a new plan): the 15 repeat-3 lines of the pre-registered
+# runs/order-e4e5.txt (sha256 edbcd165...), verbatim and in order, then one re-run.
+# Why: the first session stopped at 14:20 after 34 of 49 lines, when drive C: filled and WSL could not start
+# (Wsl/Service/CreateInstance/E_FAIL); run-order.ps1 on the full order would also re-run the four one-repeat pairs'
+# r1 lines, which PROTOCOL v1.3 settles at r1 ("For a one-repeat pair, r1 decides").
+# Last line: r1 vllm chunk-4096 ended INVALID twice (condition 7) in session 1; section 7 re-runs it in a later
+# session, and v1.3's failure rule doesn't stop it (its r2 is VALID).
+# repeat stack model workload concurrency-list experiment:knob
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:default
+3 sglang M2 W1 1,2,4,8,16,32,64 E4:default
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:kv-4224
+3 sglang M2 W1 1,2,4,8,16,32,64 E4:kv-4224
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:maxseqs-15
+3 sglang M2 W1 1,2,4,8,16,32,64 E4:maxseqs-15
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:chunk-1024
+3 sglang M2 W1 1,2,4,8,16,32,64 E4:chunk-1024
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:chunk-4096
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:graphs-8
+3 sglang M2 W1 1,2,4,8,16,32,64 E4:fp8-kv
+3 vllm M2 W4 1,2,4,8,16,32,64 E5:default
+3 sglang M2 W4 1,2,4,8,16,32,64 E5:default
+3 vllm M2 W4 1,2,4,8,16,32,64 E5:prefix-off
+3 sglang M2 W4 1,2,4,8,16,32,64 E5:prefix-off
+1 vllm M2 W1 1,2,4,8,16,32,64 E4:chunk-4096

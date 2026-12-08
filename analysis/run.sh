@@ -18,10 +18,17 @@ raw_before=$(cd "$R" && find data/raw $([ -d "$R/data/e0" ] && echo data/e0) -ty
 "$PY" e2.py
 "$PY" e3.py  # exits 1 (and stops this script) until all 24 runs of runs/order-e3.txt are VALID
 if [ -d "$R/data/e0" ]; then "$PY" e0.py; fi  # E0 sanity, once data/e0 exists (reads data/e0 and the ~/models tokenizers)
+# E4 and E5 (PROTOCOL v1.3), once any of their runs is in data/raw; like e3.py, each exits 1 (and stops this script)
+# while runs of the pre-registered order are still due
+E4=no; E5=no
+if ls -d "$R"/data/raw/*-E4-* >/dev/null 2>&1; then E4=yes; "$PY" e4.py; fi
+if ls -d "$R"/data/raw/*-E5-* >/dev/null 2>&1; then E5=yes; "$PY" e5.py; fi
 PA="$R/.venv-analysis/bin/python"  # matplotlib 3.11.2 + numpy 2.3.5 (make-venv.sh); plots read data/derived only
 "$PA" plot_e1.py
 "$PA" plot_e2.py
 "$PA" plot_e3.py
+if [ "$E4" = yes ]; then "$PA" plot_e4.py; fi
+if [ "$E5" = yes ]; then "$PA" plot_e5.py; fi
 raw_after=$(cd "$R" && find data/raw $([ -d "$R/data/e0" ] && echo data/e0) -type f -printf '%P %s %T@\n' | sort | sha256sum)
 [ "$raw_before" = "$raw_after" ] || { echo "data/raw or data/e0 changed during analysis; this must never happen"; exit 9; }
 "$PA" - <<'EOF'

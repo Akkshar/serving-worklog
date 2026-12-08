@@ -16,13 +16,22 @@ Goodput SLOs per request (points.py): W1 TTFT <= 1000 ms and TPOT <= 50 ms; W2 T
 slo_share = the fraction of a point's requests that meet both.
 Writes data/derived/e3.csv (per model, workload, stack, rate), e3-compare.csv (per model, workload, rate, metric),
 e3-max.csv (per model, workload, stack) and e3.md. Exits 1 until all 24 runs of the order are in.
+
+Part 2 (PLATFORM=mi300x, PROTOCOL v1.5 DRAFT): the order is runs/order-mi300x-e3.txt, written on the VM from E2 by
+mi300x/harness/make_order_e3_mi300x.py (part 1's rule) and pulled back by pull-from-vm.sh; the runs are in
+data/raw-mi300x. Only the models in that order are analysed: if the budget cut M3's E3 lines, M2 alone.
+Requests per rate (v1.5): the order's N per (model, workload), "/n<N>" on its lines: 200, or 120 s x the top rate where
+that is more. Every run must have its cell's N (a run with another count isn't part of the order: the script stops).
 """
+import os
+import pathlib
 import sys
 
-from common import (DERIVED, MODELS, REPO, STACKS, all_runs, compare, fmt, open_loop_extras, pattern, points, rate_of,
-                    ratio_txt, repeat_of, spread, write_csv)
+from common import (DERIVED, MODELS, PART2, RAW_NAME, REPO, STACKS, all_runs, compare, fmt, open_loop_extras, pattern,
+                    n_txt, points, rate_of, ratio_txt, repeat_of, short, spread, write_csv)
 
-ORDER = REPO / "runs/order-e3.txt"
+# E3_ORDER only for trying the script on made-up data (the MI300X CPU test); run.sh and run-mi300x.sh never set it
+ORDER = pathlib.Path(os.environ.get("E3_ORDER", REPO / ("runs/order-mi300x-e3.txt" if PART2 else "runs/order-e3.txt")))
 METRICS = {  # name: higher is better
     "goodput_req_per_s": True, "slo_share": True, "ttft_ms_p50": False, "ttft_ms_p99": False, "tpot_ms_p50": False,
     "tpot_ms_p99": False, "output_tok_per_s": True, "itl_ms_p50": False, "itl_ms_p99": False,
@@ -36,14 +45,23 @@ BETTER = {None: "none", "a": "vllm", "b": "sglang"}
 
 
 def order_rates():
-    """{(model, workload): nominal rates in ascending order} and the number of runs, from the pre-registered order."""
-    rates, n = {}, 0
+    """{(model, workload): nominal rates in ascending order}, the number of runs and {(model, workload): requests per
+    rate}, from the pre-registered order. A list may end in "/n<N>" (part 2's E3, v1.5); without it, the client's 200."""
+    rates, n, nreq = {}, 0, {}
     for line in ORDER.read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             _, _, m, w, spec = line.split()
-            rates[(m, w)] = sorted(float(x) for x in spec.split(":")[1].split(","))
+            lst, _, nr = spec.split(":")[1].partition("/n")
+            rates[(m, w)] = sorted(float(x) for x in lst.split(","))
+            nreq[(m, w)] = int(nr) if nr else 200
             n += 1
-    return rates, n
+    return rates, n, nreq
+
+
+def requests_of(run):
+    """Requests per rate a run was given: its --num-requests, else the client's default for open loop, 200."""
+    a = run.get("sweep_args", [])
+    return int(a[a.index("--num-requests") + 1]) if "--num-requests" in a else 200
 
 
 def rate_txt(r):
@@ -55,31 +73,41 @@ def pct_txt(x):
 
 
 def better(a_vals, b_vals, win):
-    """e3-compare.csv's 'better': vllm, sglang, none (no clear difference), or 'no data' while a side has no runs."""
+    """e3-compare.csv's 'better': vllm, sglang, none (no clear difference), 'no data' while a side has no runs, or (part
+    2) 'short' when a side has fewer than 3 (common.short)."""
     if spread(a_vals)[0] is None or spread(b_vals)[0] is None:
         return "no data"
+    if short(len(a_vals), len(b_vals)):
+        return "short"
     return BETTER[win]
 
 
 def delta(b, ratio):
     if b == "no data":
         return "–"
+    if b == "short":
+        return "short"
     return "≈" if b == "none" else f"{'vLLM' if b == 'vllm' else 'SGLang'} {ratio_txt(ratio)}×"
 
 
 def val(row, k, nd):
-    """'median [min–max]', or – while the cell has no runs."""
+    """'median [min–max]', or – while the cell has no runs; with its n when it is short (part 2)."""
     if row[k] is None:
         return "–"
-    return f"{fmt(row[k], nd)} [{fmt(row[k + '_min'], nd)}–{fmt(row[k + '_max'], nd)}]"
+    return f"{fmt(row[k], nd)} [{fmt(row[k + '_min'], nd)}–{fmt(row[k + '_max'], nd)}]{n_txt(row['n_runs'])}"
 
 
 def main():
-    rates, n_expected = order_rates()
+    rates, n_expected, nreq = order_rates()
+    models = [m for m in MODELS if any(k[0] == m for k in rates)]  # part 2: M2 alone if M3's E3 lines were cut
     pts = []
     for d, run in all_runs():
         if (run["workload"] in WLS and pattern(run) == "rate" and run.get("validity", {}).get("valid")
                 and not run.get("knob")):  # E4/E5 knob runs are not E3 data (PROTOCOL v1.3)
+            want = nreq.get((run["model"], run["workload"]))
+            if want is not None and requests_of(run) != want:
+                sys.exit(f"{d.name}: {requests_of(run)} requests per rate, but {ORDER.name} gives this cell {want}; "
+                         "it isn't a run of this order")
             ex = open_loop_extras(d)
             for p in points.rows_for(d):
                 e = ex[p["point"]]
@@ -97,7 +125,7 @@ def main():
                       key=lambda p: p["repeat"])
 
     cells, comps, realised = [], [], {}
-    for m in MODELS:
+    for m in models:
         for w in WLS:
             for r in rates[(m, w)]:
                 by = {s: sel(m, w, s, r) for s in STACKS}
@@ -121,7 +149,7 @@ def main():
         if p["run_id"] not in runmax or p["goodput_req_per_s"] > runmax[p["run_id"]]["goodput_req_per_s"]:
             runmax[p["run_id"]] = p
     maxes, maxcmp = [], {}
-    for m in MODELS:
+    for m in models:
         for w in WLS:
             by = {s: sorted((p for p in runmax.values() if (p["model"], p["workload"], p["stack"]) == (m, w, s)),
                             key=lambda p: p["repeat"]) for s in STACKS}
@@ -150,33 +178,43 @@ def main():
 
     n_runs = len({p["run_id"] for p in pts})
     off = [p["realised_rate"] / p["rate_nominal"] - 1 for p in pts]
-    L = ["# E3: goodput at the SLO, open-loop Poisson sweep", ""]
+    only200 = set(nreq.values()) <= {200}
+    req_txt = ("200 requests" if only200 else
+               "N requests (200, or 120 s × the top rate where that is more, PROTOCOL v1.5: "
+               + ", ".join(f"{m} {w} {n:,}" for (m, w), n in sorted(nreq.items()) if m in models) + ")")
+    L = ["# E3 on MI300X: goodput at the SLO, open-loop Poisson sweep" if PART2 else
+         "# E3: goodput at the SLO, open-loop Poisson sweep", ""]
     if n_runs < n_expected:
-        L += [f"**Partial: {n_runs} of the {n_expected} runs in `runs/order-e3.txt` are VALID so far.** A – marks a "
+        L += [f"**Partial: {n_runs} of the {n_expected} runs in `runs/{ORDER.name}` are VALID so far.** A – marks a "
               f"cell with no runs yet.", ""]
-    L += ["Generated by `analysis/e3.py` from the VALID open-loop W1 and W2 runs in `data/raw` (v1.1 client). "
-          "W1 = chat (256 in, 256 out), W2 = RAG (2048 in, 128 out). Each rate gets 200 requests with Poisson arrivals "
+    if models != list(MODELS):
+        L += [f"Models: {', '.join(models)} only; `runs/{ORDER.name}` has no lines for "
+              f"{', '.join(m for m in MODELS if m not in models)} (the budget cut, harness/budget_check.py before-e3).", ""]
+    L += [f"Generated by `analysis/e3.py` from the VALID open-loop W1 and W2 runs in `{RAW_NAME}` (v1.1 client). "
+          f"W1 = chat (256 in, 256 out), W2 = RAG (2048 in, 128 out). Each rate gets {req_txt} with Poisson arrivals "
           "from arrival seed 0, so both stacks and all three repeats get the same arrival times. "
           "Rates are labelled by the nominal rate from the pre-registered order; next to it is the realised rate, "
           "(n − 1) ÷ (last send − first send), the rate the server was actually offered"
-          + (f" (here {pct_txt(min(off))} to {pct_txt(max(off))} off nominal: 200 gaps from one seed don't average "
+          + (f" (here {pct_txt(min(off))} to {pct_txt(max(off))} off nominal: {'200' if only200 else 'the'} gaps from one seed don't average "
              f"exactly 1 ÷ rate)" if off else "") + ". "
           "Goodput counts the requests per second that meet both per-request SLOs (W1 TTFT ≤ 1000 ms, W2 TTFT ≤ "
           "2000 ms, both TPOT ≤ 50 ms), from first send to last finish. Each value is the median of 3 runs with the "
           "min–max range in brackets. The Δ column names the better stack and the ratio of medians when the PROTOCOL "
-          "section 8 rule holds (more than 10 % apart and ranges don't overlap); ≈ means no clear difference.", ""]
+          "section 8 rule holds (more than 10 % apart and ranges don't overlap); ≈ means no clear difference."
+          + (" short = a cell the uptime limit left with fewer than 3 VALID runs: its value is the median of those it "
+             "has, with n, and section 8's rule isn't applied (PROTOCOL v1.5, 10.10)." if PART2 else ""), ""]
     L += ["## Max goodput per stack", "",
           "Each run's highest goodput over its 6 rates; median of 3 [min–max], and the nominal rate where each run "
           "peaked (r1 / r2 / r3).", "",
           "| Model × workload | vLLM req/s | vLLM peak at | SGLang req/s | SGLang peak at | Δ |", "|---|---|---|---|---|---|"]
-    for m in MODELS:
+    for m in models:
         for w in WLS:
             v, s = (next(x for x in maxes if (x["model"], x["workload"], x["stack"]) == (m, w, st)) for st in STACKS)
             L.append(f"| {m} × {w} | {val(v, 'max_goodput', 2)} | {v['peak_rate_nominal'] or '–'} | "
                      f"{val(s, 'max_goodput', 2)} | {s['peak_rate_nominal'] or '–'} | {delta(*maxcmp[(m, w)])} |")
     L.append("")
     tally = {}
-    for m in MODELS:
+    for m in models:
         for w in WLS:
             L += [f"## {m} × {w}", ""]
             head = "| Rate: nominal → realised |"
@@ -189,7 +227,7 @@ def main():
                     for s in STACKS:
                         line += f" {val(cell(m, w, s, r), k, nd)} |"
                     cp = comp(m, w, r, k)
-                    tally.setdefault(k, {"vllm": 0, "sglang": 0, "none": 0, "no data": 0})[cp["better"]] += 1
+                    tally.setdefault(k, {"vllm": 0, "sglang": 0, "none": 0, "no data": 0, "short": 0})[cp["better"]] += 1
                     line += f" {delta(cp['better'], cp['ratio'])} |"
                 L.append(line)
             L.append("")
@@ -197,10 +235,11 @@ def main():
     n_both = n_pts - tally["goodput_req_per_s"]["no data"]
     L += [f"## Tally over all {n_pts} (model, workload, rate) points" if n_both == n_pts else
           f"## Tally over the {n_both} of {n_pts} (model, workload, rate) points with runs on both stacks so far", "",
-          "| Metric | vLLM better | SGLang better | No clear difference |", "|---|---|---|---|"]
+          "| Metric | vLLM better | SGLang better | No clear difference |" + (" Short, not compared |" if PART2 else ""),
+          "|---|---|---|---|" + ("---|" if PART2 else "")]
     for k, _, _ in SHOWN:
         t = tally[k]
-        L.append(f"| {k} | {t['vllm']} | {t['sglang']} | {t['none']} |")
+        L.append(f"| {k} | {t['vllm']} | {t['sglang']} | {t['none']} |" + (f" {t['short']} |" if PART2 else ""))
     L += ["", "The share of requests meeting both SLOs (`slo_share`), output tok/s, ITL, chunks per request, the "
           "realised rate per stack, schedule lateness and thermal context are in `e3.csv`; every comparison, including "
           "the metrics not shown here, is in `e3-compare.csv`; max goodput with run ids in `e3-max.csv`.", ""]

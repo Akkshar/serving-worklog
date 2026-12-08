@@ -38,14 +38,15 @@ def series(cells, x_of, m, w, s, k):
 
 def tally(comps, metric):
     """(title part, subtitle lead) for one metric, PROTOCOL section 8 rule, over points with data on both stacks."""
-    rows = [r for r in comps if r["metric"] == metric and r["better"] != "no data"]
+    rows = [r for r in comps if r["metric"] == metric and r["better"] not in ("no data", "short")]
     t = {"vllm": 0, "sglang": 0, "none": 0}
     for r in rows:
         t[r["better"]] += 1
     n_all = sum(1 for r in comps if r["metric"] == metric)
     a, b = sorted(("vllm", "sglang"), key=lambda s: -t[s])
     short = {s: NAME[s].split()[0] for s in NAME}
-    part = f"PARTIAL: {len(rows)} of {n_all} rates have runs on both stacks so far. " if len(rows) < n_all else ""
+    part = (f"PARTIAL: {len(rows)} of {n_all} rates compared (the rest have no runs on a stack, or fewer than 3). "
+            if len(rows) < n_all else "")
     return (f"no clear vLLM–SGLang difference at {t['none']} of {len(rows)} rates",
             f"{part}{short[a]} is better at {t[a]} rates, {short[b]} at {t[b]} (PROTOCOL section 8: > 10 % apart and "
             f"the min–max ranges don't overlap; per rate in e3.md).")

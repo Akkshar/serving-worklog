@@ -1,0 +1,4 @@
+# #7 contingent E4 runs (bench/make_order_e4e5.py --contingent; PROTOCOL v1.3, one formal repeat)
+# One-repeat pairs: vllm attn-flashinfer, vllm fp8-kv, sglang chunk-4096, sglang graphs-64. A pair whose r1 run is VALID gets its r2 and r3 runs here, after the main order.
+# VALID in r1: none, so no runs
+# repeat stack model workload concurrency-list experiment:knob

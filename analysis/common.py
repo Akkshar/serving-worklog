@@ -1,6 +1,7 @@
 """#7 serving worklog: shared definitions for analysis/*.py (PROTOCOL sections 3-8).
 
-Everything here reads data/raw and never writes to it. Derived files go to data/derived only.
+Everything here reads data/raw and never writes to it. Derived files go to data/derived only. With PLATFORM=mi300x
+(#7 part 2) the same holds for data/raw-mi300x and data/derived-mi300x.
 Per-point metrics come from bench/points.py (the same code that checked every run against the client's summary),
 so the analysis and the harness can't disagree about a definition.
 """
@@ -11,19 +12,33 @@ import statistics
 import sys
 
 REPO = pathlib.Path.home() / "serving-worklog"
-RAW = REPO / "data/raw"
-# DERIVED_DIR only for trying the scripts without touching the committed outputs; run.sh never sets it
-DERIVED = pathlib.Path(os.environ.get("DERIVED_DIR", REPO / "data/derived"))
+# PLATFORM picks the dataset: "laptop" (part 1, the default: data/raw -> data/derived) or "mi300x" (#7 part 2, PROTOCOL
+# v1.5 DRAFT: data/raw-mi300x -> data/derived-mi300x, models M2 and M3, KV sizes per run). Unset, nothing in part 1
+# changes; run.sh never sets it (run-mi300x.sh does).
+PLATFORM = os.environ.get("PLATFORM", "laptop")
+if PLATFORM not in ("laptop", "mi300x"):
+    raise SystemExit(f"PLATFORM={PLATFORM!r}: use laptop (part 1) or mi300x (part 2)")
+PART2 = PLATFORM == "mi300x"
+RAW_NAME, DERIVED_NAME = ("data/raw-mi300x", "data/derived-mi300x") if PART2 else ("data/raw", "data/derived")
+# RAW_DIR and DERIVED_DIR only for trying the scripts (on data/test, say) without touching the committed outputs;
+# run.sh never sets them
+RAW = pathlib.Path(os.environ.get("RAW_DIR", REPO / RAW_NAME))
+DERIVED = pathlib.Path(os.environ.get("DERIVED_DIR", REPO / DERIVED_NAME))
+# part 2: the VM's step-0 files (bandwidth.json, model-bytes.json, kv-probe.json), where pull-from-vm.sh copies them
+STEP0 = pathlib.Path(os.environ.get("STEP0_DIR", REPO / "data/mi300x-step0"))
 sys.path.insert(0, str(REPO / "bench"))
 import points  # noqa: E402  bench/points.py
 
 STACKS = ("vllm", "sglang")
-MODELS = ("M1", "M2")
+MODELS = ("M2", "M3") if PART2 else ("M1", "M2")
 WORKLOADS = {"W1": (256, 256), "W2": (2048, 128), "W3": (128, 512), "W4": (1152, 128)}  # (input, output) tokens
-N_KV = {"M1": 11520, "M2": 7936}  # frozen KV-cache tokens, PROTOCOL section 3
-KV_BYTES_PER_TOKEN = {"M1": 114_688, "M2": 57_344}  # 2 x KV heads x 128 x 2 B x layers, PROTOCOL section 3
-BW_BYTES_PER_S = 358e9  # measured bandwidth ceiling, PROTOCOL section 1
-CONCURRENCY = (1, 2, 4, 8, 16, 32, 64)
+# Part 1's frozen sizes. Part 2 has none here: every run.json carries its own (pins, kv_logged), and limits() reads them.
+N_KV = {} if PART2 else {"M1": 11520, "M2": 7936}  # frozen KV-cache tokens, PROTOCOL section 3
+# 2 x KV heads x 128 x 2 B x layers, PROTOCOL section 3
+KV_BYTES_PER_TOKEN = {} if PART2 else {"M1": 114_688, "M2": 57_344}
+BW_BYTES_PER_S = None if PART2 else 358e9  # measured bandwidth ceiling, PROTOCOL section 1 (part 2: bandwidth())
+HIGH_C = (128, 256) if PART2 else ()  # part 2: E2's high-c runs, one more run per cell with --num-requests 1024
+CONCURRENCY = (1, 2, 4, 8, 16, 32, 64) + HIGH_C
 DIFF_RATIO = 1.10  # PROTOCOL section 8: a difference counts only if it exceeds 10 % ...
 
 
@@ -98,10 +113,57 @@ def open_loop_extras(run_dir):
     return out
 
 
-def kv_limited(model, workload, c):
-    """PROTOCOL section 4: a point is KV-limited when c x (input + output) > N."""
+SHARED_PREFIX = {"W4": 1024}  # W4's shared-prefix tokens, the same in every request of a run (PROTOCOL section 4)
+
+
+def kv_limited(model, workload, c, n_kv=None, prefix_cached=False):
+    """PROTOCOL section 4: a point is KV-limited when c x (input + output) > N.
+
+    v1.3 (E4, E5): N is the run's own KV size (n_kv; kv-4224 runs hold 4,224 tokens), and with prefix caching on, W4's
+    shared prefix is held once: 1,024 + c x (128 + 128) > N. With no extra arguments this is v1.2's rule unchanged."""
     i, o = WORKLOADS[workload]
-    return c * (i + o) > N_KV[model]
+    held = SHARED_PREFIX.get(workload, 0) if prefix_cached else 0
+    return held + c * (i - held + o) > (n_kv or N_KV[model])
+
+
+def limits(run, c, prefix_cached=False):
+    """Part 2 (PROTOCOL v1.5 DRAFT; mi300x/hybrid-kv-rule.md): {"kv_limited", "slot_limited"} for one closed-loop point
+    at concurrency c, from the run's own run.json: the pinned sizes (run["pins"], kv_tokens, kv_pool_bytes) and the
+    capacity lines the server printed (kv_logged). Tokens held: c x (input + output), or with prefix caching on in W4,
+    the shared prefix once plus c x the rest (v1.3).
+    - KV-limited: the tokens exceed the token capacity the server logged (vLLM's "GPU KV cache size", SGLang's
+      max_total_num_tokens; the pinned kv_tokens if it logged none). For M2 that is part 1's rule: both stacks hold N.
+      vLLM on a hybrid model (M3) gets one pool in bytes, so there it is c x (tokens x KV bytes per token + one state
+      slot) > the pinned --kv-cache-memory-bytes (its log line rounds to 0.01 GiB). An estimate: vLLM pages both kinds
+      of state in blocks and, with prefix caching on, may keep extra state per request; kv_logged keeps its own lines.
+    - Slot-limited: c is above the running cap the server logged (SGLang's max_running_requests; on M3 with the radix
+      cache on that is S // 3). None where the server logs no cap: vLLM doesn't print max_num_seqs (its default in
+      0.34.0's source is 1,024 on a GPU with >= 160 GiB, above every c here)."""
+    i, o = WORKLOADS[run["workload"]]
+    held = SHARED_PREFIX.get(run["workload"], 0) if prefix_cached else 0
+    tokens = held + c * (i - held + o)
+    logged = run.get("kv_logged") or {}
+    s = run["stack"]
+    if run.get("kv_hybrid") and s == "vllm":
+        pm = run["pins"]["models"][run["model"]]
+        kvl = tokens * pm["kv_bytes_per_token"] + c * pm["state_bytes_per_seq"] > run["kv_pool_bytes"]
+    else:
+        n = logged.get("kv_cache_tokens" if s == "vllm" else "max_total_num_tokens")
+        kvl = tokens > (n if n is not None else run["kv_tokens"])
+    cap = logged.get("max_running_requests") if s == "sglang" else None
+    return {"kv_limited": kvl, "slot_limited": None if cap is None else c > cap}
+
+
+def bandwidth():
+    """(bytes per second, where it comes from) for E1's roofline. Part 1: 358 GB/s (PROTOCOL section 1). Part 2: the
+    VM's own copy bandwidth, measured at step 0 by harness/bandwidth.py in the vLLM image, at its largest copy size
+    (gb_per_s as recorded in bandwidth.json)."""
+    if not PART2:
+        return BW_BYTES_PER_S, "PROTOCOL section 1"
+    b = json.loads((STEP0 / "bandwidth.json").read_text())
+    r = max(b["results"], key=lambda x: x["bytes"])
+    return r["gb_per_s"] * 1e9, (f"a {r['gib']:g} GiB device copy on {b['device_name']}, median of "
+                                 f"{r['iters'] - 1} (step 0, harness/bandwidth.py)")
 
 
 def spread(vals):
@@ -110,6 +172,21 @@ def spread(vals):
     if not vals:
         return None, None, None
     return statistics.median(vals), min(vals), max(vals)
+
+
+MIN_REPEATS = 3  # section 8 compares cells of 3 repeats
+
+
+def short(n_a, n_b=MIN_REPEATS):
+    """Part 2 (PROTOCOL v1.5, 10.10): a cell, or a pair of cells, left by the uptime limit with some VALID repeats but
+    fewer than 3 on a side. It is reported with the repeats it has and marked short, and section 8's rule isn't applied
+    to it. Part 1's cells all have their 3 repeats, so its outputs don't change."""
+    return PART2 and min(n_a, n_b) > 0 and min(n_a, n_b) < MIN_REPEATS
+
+
+def n_txt(n):
+    """' (n = 2)' after a short cell's value, '' otherwise."""
+    return f" (n = {n})" if short(n) else ""
 
 
 def compare(a_vals, b_vals, higher_is_better):
