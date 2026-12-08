@@ -1,0 +1,13 @@
+run_id,stack,knob,workload,repeat,valid,failed,evidence,used,kv_logged,client_exit,driver,swap_used_mib_start,swap_used_mib_end,dedicated_max_measured_mib,startup_dedicated_max_mib,shared_at_warmup_end_mib,shared_max_measured_mib,prefix_use
+20261208T033407Z-vllm-M2-W4-E5-default-r1,vllm,default,W4,1,True,,ok,True,7936,0,621.47,0,1,7351,8014,84,84,logged hit rate up to 88.8 %
+20261208T034711Z-sglang-M2-W4-E5-default-r1,sglang,default,W4,1,True,,ok,True,7936,0,621.47,0,23,7479,7667,148,148,163 of 165 prefill batches hit the cache
+20261208T035705Z-vllm-M2-W4-E5-prefix-off-r1,vllm,prefix-off,W4,1,True,,ok,True,7936,0,621.47,0,1,7351,8014,84,84,no hit-rate lines
+20261208T041627Z-sglang-M2-W4-E5-prefix-off-r1,sglang,prefix-off,W4,1,True,,ok,True,7936,0,621.47,0,26,7443,7631,148,148,0 of 574 prefill batches hit the cache
+20261208T072522Z-sglang-M2-W4-E5-prefix-off-r2,sglang,prefix-off,W4,2,True,,ok,True,7936,0,621.47,0,21,7449,7615,148,148,0 of 575 prefill batches hit the cache
+20261208T074519Z-vllm-M2-W4-E5-prefix-off-r2,vllm,prefix-off,W4,2,True,,ok,True,7936,0,621.47,0,1,7351,8014,84,84,no hit-rate lines
+20261208T081926Z-sglang-M2-W4-E5-default-r2,sglang,default,W4,2,True,,ok,True,7936,0,621.47,1,11,7469,7657,148,148,170 of 173 prefill batches hit the cache
+20261208T083122Z-vllm-M2-W4-E5-default-r2,vllm,default,W4,2,True,,ok,True,7936,0,621.47,1,1,7351,8015,84,84,logged hit rate up to 88.8 %
+20261208T123227Z-vllm-M2-W4-E5-default-r3,vllm,default,W4,3,True,,ok,True,7936,0,621.47,0,1,7351,8015,84,84,logged hit rate up to 88.8 %
+20261208T124116Z-sglang-M2-W4-E5-default-r3,sglang,default,W4,3,True,,ok,True,7936,0,621.47,0,28,7469,7615,148,148,157 of 160 prefill batches hit the cache
+20261208T125006Z-vllm-M2-W4-E5-prefix-off-r3,vllm,prefix-off,W4,3,True,,ok,True,7936,0,621.47,0,1,7351,8014,84,84,no hit-rate lines
+20261208T130859Z-sglang-M2-W4-E5-prefix-off-r3,sglang,prefix-off,W4,3,True,,ok,True,7936,0,621.47,0,27,7449,7667,148,148,0 of 574 prefill batches hit the cache

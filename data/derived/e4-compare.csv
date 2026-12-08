@@ -1,0 +1,1135 @@
+kind,label,a_stack,a_knob,b_stack,b_knob,concurrency,metric,a,b,n_a,n_b,ratio,better,status
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,output_tok_per_s,65.61,63.02,3,3,1.0410980641066327,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,ttft_ms_p50,151.262,156.076,3,3,1.031825574169322,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,ttft_ms_p99,171.711,180.605,3,3,1.0517963322093515,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,tpot_ms_p50,14.618,14.759,3,3,1.0096456423587359,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,tpot_ms_p99,16.472,16.959,3,3,1.0295653229723165,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,1,goodput_req_per_s,0.256,0.246,3,3,1.0406504065040652,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,output_tok_per_s,116.34,116.7,3,3,1.003094378545642,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,ttft_ms_p50,311.194,314.899,3,3,1.0119057565377223,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,ttft_ms_p99,418.343,442.645,3,3,1.0580910879350198,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,tpot_ms_p50,16.301,16.128,3,3,1.0107266865079363,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,tpot_ms_p99,17.28,17.149,3,3,1.0076389293836376,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,2,goodput_req_per_s,0.454,0.456,3,3,1.0044052863436124,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,output_tok_per_s,209.0,220.03,3,3,1.0527751196172248,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,ttft_ms_p50,611.596,597.593,3,3,1.0234323360548065,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,ttft_ms_p99,672.069,668.954,3,3,1.0046565234679814,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,tpot_ms_p50,17.191,16.004,3,3,1.0741689577605598,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,tpot_ms_p99,19.139,18.038,3,3,1.0610378090697417,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,4,goodput_req_per_s,0.816,0.859,3,3,1.0526960784313726,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,output_tok_per_s,363.1,358.43,3,3,1.0130290433278464,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,ttft_ms_p50,1210.635,1210.486,3,3,1.000123091055989,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,ttft_ms_p99,1251.781,1255.541,3,3,1.0030037202993176,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,tpot_ms_p50,17.632,17.644,3,3,1.0006805807622503,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,tpot_ms_p99,21.811,22.038,3,3,1.0104075924991978,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,8,goodput_req_per_s,0.177,0.175,3,3,1.0114285714285713,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,output_tok_per_s,321.95,470.98,3,3,1.4628979655225969,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,ttft_ms_p50,2804.189,1506.988,3,3,1.860790530515173,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,ttft_ms_p99,9137.869,2345.16,3,3,3.8964799843081073,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,tpot_ms_p50,25.375,26.25,3,3,1.0344827586206897,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,tpot_ms_p99,52.227,37.398,3,3,1.396518530402695,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,16,goodput_req_per_s,0.02,0.259,3,3,12.95,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,output_tok_per_s,328.7,422.26,3,3,1.284636446607849,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,ttft_ms_p50,16574.802,6617.29,3,3,2.5047718930256946,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,ttft_ms_p99,19151.665,13914.201,3,3,1.376411408747078,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,tpot_ms_p50,24.935,36.97,3,3,1.4826549027471425,a,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,tpot_ms_p99,51.956,73.511,3,3,1.414870274847948,a,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,32,goodput_req_per_s,0.005,0.006,3,3,1.2,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,output_tok_per_s,319.88,436.81,3,3,1.3655433287482805,none,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,ttft_ms_p50,40797.056,25180.039,3,3,1.620214170438735,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,ttft_ms_p99,48481.706,34795.649,3,3,1.3933266771371329,b,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,tpot_ms_p50,25.837,35.79,3,3,1.3852227425784727,a,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,tpot_ms_p99,54.417,71.218,3,3,1.3087454288182003,a,compared
+vs default,vLLM kv-4224 vs vLLM default,vllm,kv-4224,vllm,default,64,goodput_req_per_s,0.005,0.007,3,3,1.4,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,output_tok_per_s,66.13,63.02,3,3,1.0493494128847984,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,ttft_ms_p50,149.134,156.076,3,3,1.0465487414003514,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,ttft_ms_p99,170.204,180.605,3,3,1.0611090221146389,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,tpot_ms_p50,14.625,14.759,3,3,1.0091623931623932,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,tpot_ms_p99,15.723,16.959,3,3,1.0786109521083762,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,1,goodput_req_per_s,0.258,0.246,3,3,1.048780487804878,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,output_tok_per_s,118.86,116.7,3,3,1.0185089974293058,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,ttft_ms_p50,309.782,314.899,3,3,1.016518067544273,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,ttft_ms_p99,462.805,442.645,3,3,1.0455443978809205,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,tpot_ms_p50,15.854,16.128,3,3,1.0172827046802069,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,tpot_ms_p99,16.957,17.149,3,3,1.0113227575632482,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,2,goodput_req_per_s,0.464,0.456,3,3,1.0175438596491229,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,output_tok_per_s,218.29,220.03,3,3,1.0079710476888544,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,ttft_ms_p50,610.345,597.593,3,3,1.0213389380397697,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,ttft_ms_p99,655.898,668.954,3,3,1.019905534092191,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,tpot_ms_p50,16.157,16.004,3,3,1.009560109972507,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,tpot_ms_p99,18.171,18.038,3,3,1.0073733229848099,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,4,goodput_req_per_s,0.853,0.859,3,3,1.0070339976553342,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,output_tok_per_s,372.93,358.43,3,3,1.0404542030522,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,ttft_ms_p50,1181.019,1210.486,3,3,1.0249504876720867,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,ttft_ms_p99,1228.58,1255.541,3,3,1.021944846896417,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,tpot_ms_p50,16.934,17.644,3,3,1.0419274831699539,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,tpot_ms_p99,21.166,22.038,3,3,1.0411981479731645,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,8,goodput_req_per_s,0.185,0.175,3,3,1.0571428571428572,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,output_tok_per_s,492.7,470.98,3,3,1.0461166079239033,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,ttft_ms_p50,1366.883,1506.988,3,3,1.102499628717308,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,ttft_ms_p99,7420.045,2345.16,3,3,3.1639824148458957,b,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,tpot_ms_p50,25.554,26.25,3,3,1.0272364404789858,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,tpot_ms_p99,29.514,37.398,3,3,1.2671274649318969,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,16,goodput_req_per_s,0.541,0.259,3,3,2.088803088803089,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,output_tok_per_s,499.0,422.26,3,3,1.181736370956283,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,ttft_ms_p50,9455.793,6617.29,3,3,1.4289524865919432,b,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,ttft_ms_p99,16248.08,13914.201,3,3,1.1677335982137962,b,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,tpot_ms_p50,24.128,36.97,3,3,1.5322446949602122,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,tpot_ms_p99,29.192,73.511,3,3,2.518189915045218,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,32,goodput_req_per_s,0.008,0.006,3,3,1.3333333333333333,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,output_tok_per_s,490.83,436.81,3,3,1.123669329914608,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,ttft_ms_p50,24809.34,25180.039,3,3,1.0149419130053439,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,ttft_ms_p99,31788.751,34795.649,3,3,1.0945900013498484,none,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,tpot_ms_p50,24.336,35.79,3,3,1.4706607495069035,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,tpot_ms_p99,29.423,71.218,3,3,2.4204873738232,a,compared
+vs default,vLLM maxseqs-15 vs vLLM default,vllm,maxseqs-15,vllm,default,64,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,output_tok_per_s,65.56,63.02,3,3,1.0403046651856553,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,ttft_ms_p50,153.169,156.076,3,3,1.0189790362279572,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,ttft_ms_p99,171.793,180.605,3,3,1.0512942902213709,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,tpot_ms_p50,14.588,14.759,3,3,1.0117219632574719,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,tpot_ms_p99,16.172,16.959,3,3,1.0486643581498887,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,1,goodput_req_per_s,0.256,0.246,3,3,1.0406504065040652,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,output_tok_per_s,116.37,116.7,3,3,1.002835782418149,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,ttft_ms_p50,320.233,314.899,3,3,1.0169387644927421,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,ttft_ms_p99,483.9,442.645,3,3,1.093201097945306,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,tpot_ms_p50,16.235,16.128,3,3,1.0066344246031746,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,tpot_ms_p99,17.295,17.149,3,3,1.0085136159542831,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,2,goodput_req_per_s,0.455,0.456,3,3,1.0021978021978022,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,output_tok_per_s,216.04,220.03,3,3,1.01846880207369,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,ttft_ms_p50,517.22,597.593,3,3,1.1553942229612155,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,ttft_ms_p99,655.332,668.954,3,3,1.0207864105522086,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,tpot_ms_p50,16.531,16.004,3,3,1.032929267683079,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,tpot_ms_p99,17.751,18.038,3,3,1.0161681032054533,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,4,goodput_req_per_s,0.844,0.859,3,3,1.0177725118483412,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,output_tok_per_s,369.71,358.43,3,3,1.0314705800295734,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,ttft_ms_p50,923.939,1210.486,3,3,1.3101362752302914,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,ttft_ms_p99,1200.669,1255.541,3,3,1.0457011882542149,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,tpot_ms_p50,18.044,17.644,3,3,1.022670596236681,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,tpot_ms_p99,21.486,22.038,3,3,1.0256911477240993,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,8,goodput_req_per_s,0.722,0.175,3,3,4.1257142857142854,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,output_tok_per_s,489.71,470.98,3,3,1.039768143020935,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,ttft_ms_p50,1212.955,1506.988,3,3,1.2424104768932072,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,ttft_ms_p99,2329.667,2345.16,3,3,1.0066503066747308,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,tpot_ms_p50,25.904,26.25,3,3,1.013357010500309,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,tpot_ms_p99,35.138,37.398,3,3,1.0643178325459617,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,16,goodput_req_per_s,0.628,0.259,3,3,2.4247104247104247,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,output_tok_per_s,436.31,422.26,3,3,1.033273338701274,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,ttft_ms_p50,5785.797,6617.29,3,3,1.1437127849456177,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,ttft_ms_p99,13029.39,13914.201,3,3,1.0679088583579124,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,tpot_ms_p50,37.407,36.97,3,3,1.0118203949147957,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,tpot_ms_p99,70.005,73.511,3,3,1.050082136990215,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,32,goodput_req_per_s,0.027,0.006,3,3,4.5,a,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,output_tok_per_s,434.31,436.81,3,3,1.005756257051415,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,ttft_ms_p50,24917.399,25180.039,3,3,1.010540425989085,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,ttft_ms_p99,34053.106,34795.649,3,3,1.0218054411835442,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,tpot_ms_p50,37.661,35.79,3,3,1.0522771723945237,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,tpot_ms_p99,70.619,71.218,3,3,1.0084821365354932,none,compared
+vs default,vLLM chunk-1024 vs vLLM default,vllm,chunk-1024,vllm,default,64,goodput_req_per_s,0.027,0.007,3,3,3.857142857142857,none,compared
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,output_tok_per_s,57.1,63.02,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,ttft_ms_p50,170.94,156.076,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,ttft_ms_p99,251.733,180.605,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,tpot_ms_p50,16.984,14.759,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,tpot_ms_p99,17.57,16.959,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,1,goodput_req_per_s,0.223,0.246,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,output_tok_per_s,114.86,116.7,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,ttft_ms_p50,322.434,314.899,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,ttft_ms_p99,426.771,442.645,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,tpot_ms_p50,16.447,16.128,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,tpot_ms_p99,17.48,17.149,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,2,goodput_req_per_s,0.449,0.456,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,output_tok_per_s,216.17,220.03,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,ttft_ms_p50,525.842,597.593,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,ttft_ms_p99,674.428,668.954,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,tpot_ms_p50,16.525,16.004,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,tpot_ms_p99,17.706,18.038,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,4,goodput_req_per_s,0.844,0.859,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,output_tok_per_s,371.14,358.43,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,ttft_ms_p50,1186.06,1210.486,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,ttft_ms_p99,1235.093,1255.541,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,tpot_ms_p50,16.948,17.644,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,tpot_ms_p99,21.352,22.038,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,8,goodput_req_per_s,0.181,0.175,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,output_tok_per_s,490.79,470.98,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,ttft_ms_p50,2303.887,1506.988,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,ttft_ms_p99,2365.436,2345.16,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,tpot_ms_p50,21.849,26.25,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,tpot_ms_p99,35.645,37.398,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,16,goodput_req_per_s,0.389,0.259,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,output_tok_per_s,429.25,422.26,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,ttft_ms_p50,5794.193,6617.29,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,ttft_ms_p99,13931.888,13914.201,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,tpot_ms_p50,34.381,36.97,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,tpot_ms_p99,73.541,73.511,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,32,goodput_req_per_s,0.007,0.006,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,output_tok_per_s,475.62,436.81,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,ttft_ms_p50,23355.969,25180.039,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,ttft_ms_p99,34378.137,34795.649,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,tpot_ms_p50,31.104,35.79,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,tpot_ms_p99,67.945,71.218,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM chunk-4096 vs vLLM default,vllm,chunk-4096,vllm,default,64,goodput_req_per_s,0.058,0.007,1,3,,,"not possible: 1 and 3 used repeats, need 3 each"
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,output_tok_per_s,66.41,63.02,3,3,1.0537924468422721,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,ttft_ms_p50,150.093,156.076,3,3,1.0398619522562678,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,ttft_ms_p99,176.886,180.605,3,3,1.0210248408579536,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,tpot_ms_p50,14.499,14.759,3,3,1.0179322711911165,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,tpot_ms_p99,15.831,16.959,3,3,1.071252605647148,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,1,goodput_req_per_s,0.259,0.246,3,3,1.0528455284552847,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,output_tok_per_s,117.89,116.7,3,3,1.010197086546701,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,ttft_ms_p50,304.742,314.899,3,3,1.0333298331047245,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,ttft_ms_p99,446.1,442.645,3,3,1.0078053519185803,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,tpot_ms_p50,16.115,16.128,3,3,1.0008067018305926,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,tpot_ms_p99,17.06,17.149,3,3,1.005216881594373,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,2,goodput_req_per_s,0.461,0.456,3,3,1.0109649122807018,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,output_tok_per_s,214.02,220.03,3,3,1.0280814877114288,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,ttft_ms_p50,606.039,597.593,3,3,1.0141333650159892,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,ttft_ms_p99,668.254,668.954,3,3,1.0010475058884793,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,tpot_ms_p50,16.482,16.004,3,3,1.0298675331167206,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,tpot_ms_p99,18.222,18.038,3,3,1.0102006874376317,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,4,goodput_req_per_s,0.836,0.859,3,3,1.0275119617224882,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,output_tok_per_s,369.45,358.43,3,3,1.030745194319672,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,ttft_ms_p50,1196.703,1210.486,3,3,1.0115174776030478,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,ttft_ms_p99,1226.727,1255.541,3,3,1.0234885186353604,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,tpot_ms_p50,16.95,17.644,3,3,1.0409439528023599,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,tpot_ms_p99,21.598,22.038,3,3,1.0203722566904343,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,8,goodput_req_per_s,0.18,0.175,3,3,1.0285714285714287,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,output_tok_per_s,473.65,470.98,3,3,1.005669030532082,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,ttft_ms_p50,1410.748,1506.988,3,3,1.0682191291428378,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,ttft_ms_p99,2299.155,2345.16,3,3,1.02000952523862,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,tpot_ms_p50,25.839,26.25,3,3,1.0159061883199816,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,tpot_ms_p99,37.022,37.398,3,3,1.010156123386095,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,16,goodput_req_per_s,0.26,0.259,3,3,1.0038610038610039,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,output_tok_per_s,425.57,422.26,3,3,1.0078387723203714,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,ttft_ms_p50,6455.112,6617.29,3,3,1.0251239637670113,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,ttft_ms_p99,13765.647,13914.201,3,3,1.010791646771125,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,tpot_ms_p50,37.028,36.97,3,3,1.0015688395996754,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,tpot_ms_p99,73.146,73.511,3,3,1.0049900199600799,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,32,goodput_req_per_s,0.007,0.006,3,3,1.1666666666666667,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,output_tok_per_s,424.65,436.81,3,3,1.0286353467561522,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,ttft_ms_p50,25829.349,25180.039,3,3,1.025786695564689,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,ttft_ms_p99,35383.616,34795.649,3,3,1.016897716148361,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,tpot_ms_p50,36.582,35.79,3,3,1.0221290863369656,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,tpot_ms_p99,74.006,71.218,3,3,1.0391474065545228,none,compared
+vs default,vLLM graphs-8 vs vLLM default,vllm,graphs-8,vllm,default,64,goodput_req_per_s,0.013,0.007,3,3,1.857142857142857,none,compared
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,output_tok_per_s,,63.02,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,ttft_ms_p50,,156.076,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,ttft_ms_p99,,180.605,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,tpot_ms_p50,,14.759,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,tpot_ms_p99,,16.959,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,1,goodput_req_per_s,,0.246,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,output_tok_per_s,,116.7,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,ttft_ms_p50,,314.899,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,ttft_ms_p99,,442.645,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,tpot_ms_p50,,16.128,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,tpot_ms_p99,,17.149,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,2,goodput_req_per_s,,0.456,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,output_tok_per_s,,220.03,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,ttft_ms_p50,,597.593,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,ttft_ms_p99,,668.954,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,tpot_ms_p50,,16.004,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,tpot_ms_p99,,18.038,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,4,goodput_req_per_s,,0.859,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,output_tok_per_s,,358.43,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,ttft_ms_p50,,1210.486,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,ttft_ms_p99,,1255.541,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,tpot_ms_p50,,17.644,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,tpot_ms_p99,,22.038,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,8,goodput_req_per_s,,0.175,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,output_tok_per_s,,470.98,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,ttft_ms_p50,,1506.988,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,ttft_ms_p99,,2345.16,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,tpot_ms_p50,,26.25,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,tpot_ms_p99,,37.398,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,16,goodput_req_per_s,,0.259,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,output_tok_per_s,,422.26,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,ttft_ms_p50,,6617.29,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,ttft_ms_p99,,13914.201,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,tpot_ms_p50,,36.97,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,tpot_ms_p99,,73.511,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,32,goodput_req_per_s,,0.006,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,output_tok_per_s,,436.81,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,ttft_ms_p50,,25180.039,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,ttft_ms_p99,,34795.649,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,tpot_ms_p50,,35.79,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,tpot_ms_p99,,71.218,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM attn-flashinfer vs vLLM default,vllm,attn-flashinfer,vllm,default,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,output_tok_per_s,,63.02,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,ttft_ms_p50,,156.076,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,ttft_ms_p99,,180.605,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,tpot_ms_p50,,14.759,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,tpot_ms_p99,,16.959,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,1,goodput_req_per_s,,0.246,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,output_tok_per_s,,116.7,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,ttft_ms_p50,,314.899,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,ttft_ms_p99,,442.645,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,tpot_ms_p50,,16.128,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,tpot_ms_p99,,17.149,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,2,goodput_req_per_s,,0.456,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,output_tok_per_s,,220.03,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,ttft_ms_p50,,597.593,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,ttft_ms_p99,,668.954,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,tpot_ms_p50,,16.004,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,tpot_ms_p99,,18.038,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,4,goodput_req_per_s,,0.859,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,output_tok_per_s,,358.43,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,ttft_ms_p50,,1210.486,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,ttft_ms_p99,,1255.541,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,tpot_ms_p50,,17.644,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,tpot_ms_p99,,22.038,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,8,goodput_req_per_s,,0.175,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,output_tok_per_s,,470.98,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,ttft_ms_p50,,1506.988,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,ttft_ms_p99,,2345.16,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,tpot_ms_p50,,26.25,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,tpot_ms_p99,,37.398,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,16,goodput_req_per_s,,0.259,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,output_tok_per_s,,422.26,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,ttft_ms_p50,,6617.29,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,ttft_ms_p99,,13914.201,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,tpot_ms_p50,,36.97,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,tpot_ms_p99,,73.511,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,32,goodput_req_per_s,,0.006,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,output_tok_per_s,,436.81,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,ttft_ms_p50,,25180.039,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,ttft_ms_p99,,34795.649,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,tpot_ms_p50,,35.79,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,tpot_ms_p99,,71.218,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,vLLM fp8-kv vs vLLM default,vllm,fp8-kv,vllm,default,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,output_tok_per_s,66.43,65.1,3,3,1.020430107526882,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,ttft_ms_p50,154.8,165.004,3,3,1.0659173126614985,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,ttft_ms_p99,171.87,178.42,3,3,1.038110199569442,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,tpot_ms_p50,14.455,14.792,3,3,1.02331373227257,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,tpot_ms_p99,15.418,15.715,3,3,1.019263198858477,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,1,goodput_req_per_s,0.26,0.254,3,3,1.0236220472440944,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,output_tok_per_s,120.85,120.54,3,3,1.0025717604114817,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,ttft_ms_p50,313.584,311.577,3,3,1.006441425394044,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,ttft_ms_p99,479.983,430.215,3,3,1.1156816940367027,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,tpot_ms_p50,15.408,15.347,3,3,1.0039747181859646,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,tpot_ms_p99,16.31,16.777,3,3,1.0286327406499083,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,2,goodput_req_per_s,0.472,0.471,3,3,1.0021231422505308,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,output_tok_per_s,215.36,218.42,3,3,1.014208766716196,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,ttft_ms_p50,636.602,627.896,3,3,1.0138653534980315,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,ttft_ms_p99,698.406,709.316,3,3,1.0156212861859721,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,tpot_ms_p50,16.194,16.114,3,3,1.004964627032394,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,tpot_ms_p99,18.451,17.989,3,3,1.025682361443104,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,4,goodput_req_per_s,0.841,0.853,3,3,1.014268727705113,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,output_tok_per_s,371.92,368.63,3,3,1.0089249382850012,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,ttft_ms_p50,1278.581,1263.546,3,3,1.0118990523494988,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,ttft_ms_p99,1367.15,1338.346,3,3,1.0215220877112496,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,tpot_ms_p50,16.642,16.937,3,3,1.0177262348275449,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,tpot_ms_p99,21.201,21.148,3,3,1.0025061471533951,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,8,goodput_req_per_s,0.204,0.336,3,3,1.647058823529412,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,output_tok_per_s,364.11,430.35,3,3,1.1819230452335834,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,ttft_ms_p50,6923.622,1760.168,3,3,3.9335006658455334,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,ttft_ms_p99,7084.625,9395.172,3,3,1.3261353988390352,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,tpot_ms_p50,17.023,26.825,3,3,1.575809199318569,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,tpot_ms_p99,17.572,35.728,3,3,2.0332346915547466,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,16,goodput_req_per_s,0.056,0.118,3,3,2.107142857142857,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,output_tok_per_s,366.35,444.08,3,3,1.2121741504026202,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,ttft_ms_p50,18088.003,10573.509,3,3,1.7106906515140812,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,ttft_ms_p99,18583.534,19246.133,3,3,1.0356551665576634,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,tpot_ms_p50,16.905,26.269,3,3,1.5539189588879028,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,tpot_ms_p99,17.714,31.025,3,3,1.751439539347409,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,32,goodput_req_per_s,0.006,0.007,3,3,1.1666666666666667,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,output_tok_per_s,363.98,429.26,3,3,1.1793505137644924,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,ttft_ms_p50,40663.382,28399.155,3,3,1.431851827985727,b,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,ttft_ms_p99,41019.123,37705.46,3,3,1.0878828424318387,none,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,tpot_ms_p50,17.055,26.516,3,3,1.554734681911463,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,tpot_ms_p99,17.574,31.758,3,3,1.8071013997951517,a,compared
+vs default,SGLang kv-4224 vs SGLang default,sglang,kv-4224,sglang,default,64,goodput_req_per_s,0.006,0.007,3,3,1.1666666666666667,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,output_tok_per_s,66.74,65.1,3,3,1.0251920122887865,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,ttft_ms_p50,153.868,165.004,3,3,1.0723737229313437,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,ttft_ms_p99,177.491,178.42,3,3,1.005234068206275,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,tpot_ms_p50,14.42,14.792,3,3,1.0257975034674063,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,tpot_ms_p99,15.64,15.715,3,3,1.0047953964194374,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,1,goodput_req_per_s,0.261,0.254,3,3,1.0275590551181102,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,output_tok_per_s,122.12,120.54,3,3,1.0131076820972291,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,ttft_ms_p50,312.023,311.577,3,3,1.0014314278653431,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,ttft_ms_p99,414.0,430.215,3,3,1.0391666666666666,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,tpot_ms_p50,15.29,15.347,3,3,1.0037279267495096,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,tpot_ms_p99,16.296,16.777,3,3,1.0295164457535593,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,2,goodput_req_per_s,0.477,0.471,3,3,1.0127388535031847,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,output_tok_per_s,222.02,218.42,3,3,1.0164820071422032,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,ttft_ms_p50,620.127,627.896,3,3,1.0125280789257685,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,ttft_ms_p99,695.0,709.316,3,3,1.0205985611510793,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,tpot_ms_p50,15.796,16.114,3,3,1.0201316789060522,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,tpot_ms_p99,17.643,17.989,3,3,1.0196111772374312,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,4,goodput_req_per_s,0.867,0.853,3,3,1.0164126611957796,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,output_tok_per_s,370.39,368.63,3,3,1.0047744350703958,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,ttft_ms_p50,1257.499,1263.546,3,3,1.0048087513389672,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,ttft_ms_p99,1330.81,1338.346,3,3,1.0056627166913383,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,tpot_ms_p50,16.737,16.937,3,3,1.0119495728027725,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,tpot_ms_p99,21.058,21.148,3,3,1.004273910152911,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,8,goodput_req_per_s,0.226,0.336,3,3,1.4867256637168142,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,output_tok_per_s,457.57,430.35,3,3,1.0632508423376321,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,ttft_ms_p50,1607.37,1760.168,3,3,1.095060875840659,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,ttft_ms_p99,8602.682,9395.172,3,3,1.0921212710175734,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,tpot_ms_p50,25.006,26.825,3,3,1.0727425417899703,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,tpot_ms_p99,31.981,35.728,3,3,1.117163315718708,a,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,16,goodput_req_per_s,0.056,0.118,3,3,2.107142857142857,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,output_tok_per_s,448.05,444.08,3,3,1.0089398306611421,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,ttft_ms_p50,10470.768,10573.509,3,3,1.00981217423593,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,ttft_ms_p99,19493.57,19246.133,3,3,1.0128564527741755,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,tpot_ms_p50,25.982,26.269,3,3,1.0110461088445846,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,tpot_ms_p99,31.023,31.025,3,3,1.0000644682977147,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,32,goodput_req_per_s,0.013,0.007,3,3,1.857142857142857,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,output_tok_per_s,440.38,429.26,3,3,1.025905045892932,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,ttft_ms_p50,27391.401,28399.155,3,3,1.0367908892283384,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,ttft_ms_p99,37014.879,37705.46,3,3,1.0186568487769472,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,tpot_ms_p50,26.494,26.516,3,3,1.0008303766890616,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,tpot_ms_p99,31.667,31.758,3,3,1.0028736539615373,none,compared
+vs default,SGLang maxseqs-15 vs SGLang default,sglang,maxseqs-15,sglang,default,64,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,output_tok_per_s,66.8,65.1,3,3,1.0261136712749617,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,ttft_ms_p50,152.621,165.004,3,3,1.0811356235380452,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,ttft_ms_p99,173.223,178.42,3,3,1.030001789600688,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,tpot_ms_p50,14.4,14.792,3,3,1.0272222222222223,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,tpot_ms_p99,15.321,15.715,3,3,1.0257163370537172,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,1,goodput_req_per_s,0.261,0.254,3,3,1.0275590551181102,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,output_tok_per_s,121.42,120.54,3,3,1.007300481168077,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,ttft_ms_p50,310.526,311.577,3,3,1.0033845797131318,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,ttft_ms_p99,472.387,430.215,3,3,1.0980254059017003,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,tpot_ms_p50,15.367,15.347,3,3,1.0013031862904802,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,tpot_ms_p99,16.085,16.777,3,3,1.043021448554554,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,2,goodput_req_per_s,0.474,0.471,3,3,1.0063694267515924,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,output_tok_per_s,217.01,218.42,3,3,1.0064973964333441,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,ttft_ms_p50,637.443,627.896,3,3,1.0152047472829895,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,ttft_ms_p99,677.744,709.316,3,3,1.0465839609055927,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,tpot_ms_p50,16.128,16.114,3,3,1.000868809730669,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,tpot_ms_p99,18.163,17.989,3,3,1.0096725776863638,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,4,goodput_req_per_s,0.848,0.853,3,3,1.0058962264150944,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,output_tok_per_s,362.6,368.63,3,3,1.0166298952013237,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,ttft_ms_p50,926.658,1263.546,3,3,1.3635516015617413,a,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,ttft_ms_p99,1405.647,1338.346,3,3,1.0502866971620193,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,tpot_ms_p50,18.637,16.937,3,3,1.100371966700124,b,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,tpot_ms_p99,21.681,21.148,3,3,1.0252033289199924,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,8,goodput_req_per_s,0.877,0.336,3,3,2.6101190476190474,a,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,output_tok_per_s,433.86,430.35,3,3,1.0081561519693272,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,ttft_ms_p50,1561.798,1760.168,3,3,1.1270138647891723,a,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,ttft_ms_p99,9354.967,9395.172,3,3,1.0042977169240683,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,tpot_ms_p50,27.384,26.825,3,3,1.0208387698042871,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,tpot_ms_p99,35.347,35.728,3,3,1.0107788496902141,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,16,goodput_req_per_s,0.437,0.118,3,3,3.703389830508475,a,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,output_tok_per_s,450.93,444.08,3,3,1.01542514862187,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,ttft_ms_p50,10091.356,10573.509,3,3,1.047778811886133,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,ttft_ms_p99,18552.123,19246.133,3,3,1.0374086566804241,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,tpot_ms_p50,26.234,26.269,3,3,1.001334146527407,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,tpot_ms_p99,34.057,31.025,3,3,1.097727639000806,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,32,goodput_req_per_s,0.034,0.007,3,3,4.857142857142858,a,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,output_tok_per_s,451.94,429.26,3,3,1.0528351115873829,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,ttft_ms_p50,26769.358,28399.155,3,3,1.0608829318954902,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,ttft_ms_p99,35871.938,37705.46,3,3,1.0511129897693288,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,tpot_ms_p50,26.285,26.516,3,3,1.0087882822902796,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,tpot_ms_p99,33.715,31.758,3,3,1.0616222684048116,none,compared
+vs default,SGLang chunk-1024 vs SGLang default,sglang,chunk-1024,sglang,default,64,goodput_req_per_s,0.034,0.007,3,3,4.857142857142858,none,compared
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,output_tok_per_s,,65.1,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,ttft_ms_p50,,165.004,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,ttft_ms_p99,,178.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,tpot_ms_p50,,14.792,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,tpot_ms_p99,,15.715,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,1,goodput_req_per_s,,0.254,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,output_tok_per_s,,120.54,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,ttft_ms_p50,,311.577,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,ttft_ms_p99,,430.215,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,tpot_ms_p50,,15.347,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,tpot_ms_p99,,16.777,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,2,goodput_req_per_s,,0.471,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,output_tok_per_s,,218.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,ttft_ms_p50,,627.896,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,ttft_ms_p99,,709.316,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,tpot_ms_p50,,16.114,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,tpot_ms_p99,,17.989,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,4,goodput_req_per_s,,0.853,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,output_tok_per_s,,368.63,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,ttft_ms_p50,,1263.546,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,ttft_ms_p99,,1338.346,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,tpot_ms_p50,,16.937,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,tpot_ms_p99,,21.148,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,8,goodput_req_per_s,,0.336,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,output_tok_per_s,,430.35,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,ttft_ms_p50,,1760.168,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,ttft_ms_p99,,9395.172,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,tpot_ms_p50,,26.825,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,tpot_ms_p99,,35.728,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,16,goodput_req_per_s,,0.118,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,output_tok_per_s,,444.08,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,ttft_ms_p50,,10573.509,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,ttft_ms_p99,,19246.133,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,tpot_ms_p50,,26.269,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,tpot_ms_p99,,31.025,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,32,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,output_tok_per_s,,429.26,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,ttft_ms_p50,,28399.155,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,ttft_ms_p99,,37705.46,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,tpot_ms_p50,,26.516,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,tpot_ms_p99,,31.758,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang chunk-4096 vs SGLang default,sglang,chunk-4096,sglang,default,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,output_tok_per_s,,65.1,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,ttft_ms_p50,,165.004,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,ttft_ms_p99,,178.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,tpot_ms_p50,,14.792,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,tpot_ms_p99,,15.715,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,1,goodput_req_per_s,,0.254,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,output_tok_per_s,,120.54,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,ttft_ms_p50,,311.577,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,ttft_ms_p99,,430.215,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,tpot_ms_p50,,15.347,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,tpot_ms_p99,,16.777,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,2,goodput_req_per_s,,0.471,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,output_tok_per_s,,218.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,ttft_ms_p50,,627.896,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,ttft_ms_p99,,709.316,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,tpot_ms_p50,,16.114,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,tpot_ms_p99,,17.989,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,4,goodput_req_per_s,,0.853,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,output_tok_per_s,,368.63,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,ttft_ms_p50,,1263.546,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,ttft_ms_p99,,1338.346,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,tpot_ms_p50,,16.937,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,tpot_ms_p99,,21.148,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,8,goodput_req_per_s,,0.336,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,output_tok_per_s,,430.35,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,ttft_ms_p50,,1760.168,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,ttft_ms_p99,,9395.172,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,tpot_ms_p50,,26.825,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,tpot_ms_p99,,35.728,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,16,goodput_req_per_s,,0.118,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,output_tok_per_s,,444.08,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,ttft_ms_p50,,10573.509,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,ttft_ms_p99,,19246.133,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,tpot_ms_p50,,26.269,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,tpot_ms_p99,,31.025,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,32,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,output_tok_per_s,,429.26,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,ttft_ms_p50,,28399.155,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,ttft_ms_p99,,37705.46,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,tpot_ms_p50,,26.516,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,tpot_ms_p99,,31.758,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang graphs-64 vs SGLang default,sglang,graphs-64,sglang,default,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,output_tok_per_s,65.59,65.1,3,3,1.0075268817204301,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,ttft_ms_p50,154.866,165.004,3,3,1.0654630454715688,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,ttft_ms_p99,184.886,178.42,3,3,1.0362403318013675,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,tpot_ms_p50,14.654,14.792,3,3,1.0094172239661525,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,tpot_ms_p99,15.756,15.715,3,3,1.00260897231944,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,1,goodput_req_per_s,0.256,0.254,3,3,1.0078740157480315,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,output_tok_per_s,118.54,120.54,3,3,1.0168719419605197,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,ttft_ms_p50,310.695,311.577,3,3,1.0028387968908414,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,ttft_ms_p99,448.444,430.215,3,3,1.0423718373371456,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,tpot_ms_p50,15.645,15.347,3,3,1.0194174757281553,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,tpot_ms_p99,16.99,16.777,3,3,1.0126959527925135,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,2,goodput_req_per_s,0.463,0.471,3,3,1.017278617710583,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,output_tok_per_s,213.04,218.42,3,3,1.0252534735260983,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,ttft_ms_p50,631.794,627.896,3,3,1.0062080344515654,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,ttft_ms_p99,721.808,709.316,3,3,1.0176113326077516,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,tpot_ms_p50,16.625,16.114,3,3,1.0317115551694178,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,tpot_ms_p99,18.606,17.989,3,3,1.0342987381177386,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,4,goodput_req_per_s,0.832,0.853,3,3,1.0252403846153846,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,output_tok_per_s,360.8,368.63,3,3,1.0217017738359202,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,ttft_ms_p50,1281.603,1263.546,3,3,1.0142907341719256,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,ttft_ms_p99,1370.974,1338.346,3,3,1.0243793458492796,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,tpot_ms_p50,17.313,16.937,3,3,1.0221999173407332,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,tpot_ms_p99,22.082,21.148,3,3,1.0441649328541707,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,8,goodput_req_per_s,0.264,0.336,3,3,1.2727272727272727,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,output_tok_per_s,427.87,430.35,3,3,1.0057961530371375,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,ttft_ms_p50,1675.844,1760.168,3,3,1.0503173326395534,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,ttft_ms_p99,9585.95,9395.172,3,3,1.0203059614023033,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,tpot_ms_p50,26.682,26.825,3,3,1.0053594183344576,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,tpot_ms_p99,36.341,35.728,3,3,1.0171574115539632,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,16,goodput_req_per_s,0.156,0.118,3,3,1.3220338983050848,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,output_tok_per_s,426.5,444.08,3,3,1.041219226260258,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,ttft_ms_p50,10833.135,10573.509,3,3,1.0245543839798121,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,ttft_ms_p99,20869.751,19246.133,3,3,1.084360738855956,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,tpot_ms_p50,26.931,26.269,3,3,1.0252008070349081,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,tpot_ms_p99,34.583,31.025,3,3,1.1146817082997582,b,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,32,goodput_req_per_s,0.013,0.007,3,3,1.857142857142857,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,output_tok_per_s,433.04,429.26,3,3,1.0088058519312306,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,ttft_ms_p50,28361.029,28399.155,3,3,1.0013443094748078,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,ttft_ms_p99,38208.102,37705.46,3,3,1.0133307483849818,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,tpot_ms_p50,26.379,26.516,3,3,1.0051935251525834,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,tpot_ms_p99,33.559,31.758,3,3,1.0567101202846527,none,compared
+vs default,SGLang fp8-kv vs SGLang default,sglang,fp8-kv,sglang,default,64,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,1,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,2,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,4,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,8,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,16,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,32,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,output_tok_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,ttft_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,ttft_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,tpot_ms_p50,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,tpot_ms_p99,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 KV cache alone: vLLM `fp8-kv` vs vLLM `attn-flashinfer` (both on FlashInfer),vllm,fp8-kv,vllm,attn-flashinfer,64,goodput_req_per_s,,,0,0,,,"not possible: 0 and 0 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,output_tok_per_s,,65.61,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,ttft_ms_p50,,151.262,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,ttft_ms_p99,,171.711,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,tpot_ms_p50,,14.618,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,tpot_ms_p99,,16.472,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,1,goodput_req_per_s,,0.256,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,output_tok_per_s,,116.34,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,ttft_ms_p50,,311.194,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,ttft_ms_p99,,418.343,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,tpot_ms_p50,,16.301,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,tpot_ms_p99,,17.28,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,2,goodput_req_per_s,,0.454,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,output_tok_per_s,,209.0,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,ttft_ms_p50,,611.596,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,ttft_ms_p99,,672.069,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,tpot_ms_p50,,17.191,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,tpot_ms_p99,,19.139,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,4,goodput_req_per_s,,0.816,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,output_tok_per_s,,363.1,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,ttft_ms_p50,,1210.635,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,ttft_ms_p99,,1251.781,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,tpot_ms_p50,,17.632,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,tpot_ms_p99,,21.811,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,8,goodput_req_per_s,,0.177,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,output_tok_per_s,,321.95,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,ttft_ms_p50,,2804.189,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,ttft_ms_p99,,9137.869,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,tpot_ms_p50,,25.375,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,tpot_ms_p99,,52.227,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,16,goodput_req_per_s,,0.02,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,output_tok_per_s,,328.7,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,ttft_ms_p50,,16574.802,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,ttft_ms_p99,,19151.665,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,tpot_ms_p50,,24.935,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,tpot_ms_p99,,51.956,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,32,goodput_req_per_s,,0.005,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,output_tok_per_s,,319.88,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,ttft_ms_p50,,40797.056,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,ttft_ms_p99,,48481.706,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,tpot_ms_p50,,25.837,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,tpot_ms_p99,,54.417,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: vLLM `fp8-kv` vs vLLM `kv-4224`,vllm,fp8-kv,vllm,kv-4224,64,goodput_req_per_s,,0.005,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,output_tok_per_s,65.59,66.43,3,3,1.0128068303094984,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,ttft_ms_p50,154.866,154.8,3,3,1.0004263565891474,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,ttft_ms_p99,184.886,171.87,3,3,1.0757316576482225,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,tpot_ms_p50,14.654,14.455,3,3,1.0137668626772742,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,tpot_ms_p99,15.756,15.418,3,3,1.0219224283305228,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,1,goodput_req_per_s,0.256,0.26,3,3,1.015625,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,output_tok_per_s,118.54,120.85,3,3,1.0194870929644002,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,ttft_ms_p50,310.695,313.584,3,3,1.0092985081832666,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,ttft_ms_p99,448.444,479.983,3,3,1.0703298516648678,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,tpot_ms_p50,15.645,15.408,3,3,1.0153816199376946,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,tpot_ms_p99,16.99,16.31,3,3,1.0416922133660331,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,2,goodput_req_per_s,0.463,0.472,3,3,1.019438444924406,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,output_tok_per_s,213.04,215.36,3,3,1.0108899737138566,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,ttft_ms_p50,631.794,636.602,3,3,1.0076100754359807,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,ttft_ms_p99,721.808,698.406,3,3,1.0335077304605058,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,tpot_ms_p50,16.625,16.194,3,3,1.02661479560331,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,tpot_ms_p99,18.606,18.451,3,3,1.0084006286922118,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,4,goodput_req_per_s,0.832,0.841,3,3,1.0108173076923077,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,output_tok_per_s,360.8,371.92,3,3,1.030820399113082,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,ttft_ms_p50,1281.603,1278.581,3,3,1.0023635577253223,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,ttft_ms_p99,1370.974,1367.15,3,3,1.0027970595764912,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,tpot_ms_p50,17.313,16.642,3,3,1.0403196731162119,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,tpot_ms_p99,22.082,21.201,3,3,1.0415546436488845,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,8,goodput_req_per_s,0.264,0.204,3,3,1.2941176470588236,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,output_tok_per_s,427.87,364.11,3,3,1.1751119167284612,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,ttft_ms_p50,1675.844,6923.622,3,3,4.131423927286788,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,ttft_ms_p99,9585.95,7084.625,3,3,1.3530638530620889,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,tpot_ms_p50,26.682,17.023,3,3,1.5674087998590143,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,tpot_ms_p99,36.341,17.572,3,3,2.068119735943547,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,16,goodput_req_per_s,0.156,0.056,3,3,2.7857142857142856,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,output_tok_per_s,426.5,366.35,3,3,1.164187252627269,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,ttft_ms_p50,10833.135,18088.003,3,3,1.669692383599023,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,ttft_ms_p99,20869.751,18583.534,3,3,1.1230238016084562,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,tpot_ms_p50,26.931,16.905,3,3,1.5930789707187223,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,tpot_ms_p99,34.583,17.714,3,3,1.9522976177035114,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,32,goodput_req_per_s,0.013,0.006,3,3,2.1666666666666665,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,output_tok_per_s,433.04,363.98,3,3,1.1897356997637232,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,ttft_ms_p50,28361.029,40663.382,3,3,1.4337766799646092,a,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,ttft_ms_p99,38208.102,41019.123,3,3,1.07357133311673,none,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,tpot_ms_p50,26.379,17.055,3,3,1.5467018469656992,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,tpot_ms_p99,33.559,17.574,3,3,1.909582337544099,b,compared
+further,FP8 vs FP16 at about the same KV bytes: SGLang `fp8-kv` vs SGLang `kv-4224`,sglang,fp8-kv,sglang,kv-4224,64,goodput_req_per_s,0.007,0.006,3,3,1.1666666666666667,none,compared
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,output_tok_per_s,,65.1,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,ttft_ms_p50,,165.004,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,ttft_ms_p99,,178.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,tpot_ms_p50,,14.792,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,tpot_ms_p99,,15.715,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,1,goodput_req_per_s,,0.254,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,output_tok_per_s,,120.54,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,ttft_ms_p50,,311.577,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,ttft_ms_p99,,430.215,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,tpot_ms_p50,,15.347,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,tpot_ms_p99,,16.777,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,2,goodput_req_per_s,,0.471,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,output_tok_per_s,,218.42,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,ttft_ms_p50,,627.896,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,ttft_ms_p99,,709.316,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,tpot_ms_p50,,16.114,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,tpot_ms_p99,,17.989,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,4,goodput_req_per_s,,0.853,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,output_tok_per_s,,368.63,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,ttft_ms_p50,,1263.546,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,ttft_ms_p99,,1338.346,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,tpot_ms_p50,,16.937,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,tpot_ms_p99,,21.148,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,8,goodput_req_per_s,,0.336,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,output_tok_per_s,,430.35,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,ttft_ms_p50,,1760.168,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,ttft_ms_p99,,9395.172,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,tpot_ms_p50,,26.825,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,tpot_ms_p99,,35.728,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,16,goodput_req_per_s,,0.118,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,output_tok_per_s,,444.08,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,ttft_ms_p50,,10573.509,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,ttft_ms_p99,,19246.133,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,tpot_ms_p50,,26.269,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,tpot_ms_p99,,31.025,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,32,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,output_tok_per_s,,429.26,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,ttft_ms_p50,,28399.155,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,ttft_ms_p99,,37705.46,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,tpot_ms_p50,,26.516,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,tpot_ms_p99,,31.758,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Both stacks on FlashInfer: vLLM `attn-flashinfer` vs SGLang `default`,vllm,attn-flashinfer,sglang,default,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,output_tok_per_s,66.41,65.1,3,3,1.0201228878648234,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,ttft_ms_p50,150.093,165.004,3,3,1.0993450727215792,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,ttft_ms_p99,176.886,178.42,3,3,1.008672252185023,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,tpot_ms_p50,14.499,14.792,3,3,1.020208290226912,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,tpot_ms_p99,15.831,15.715,3,3,1.007381482659879,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,1,goodput_req_per_s,0.259,0.254,3,3,1.0196850393700787,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,output_tok_per_s,117.89,120.54,3,3,1.0224785817287303,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,ttft_ms_p50,304.742,311.577,3,3,1.0224288086315636,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,ttft_ms_p99,446.1,430.215,3,3,1.0369233987657336,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,tpot_ms_p50,16.115,15.347,3,3,1.0500423535544405,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,tpot_ms_p99,17.06,16.777,3,3,1.0168683316445133,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,2,goodput_req_per_s,0.461,0.471,3,3,1.021691973969631,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,output_tok_per_s,214.02,218.42,3,3,1.020558826277918,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,ttft_ms_p50,606.039,627.896,3,3,1.0360653357292187,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,ttft_ms_p99,668.254,709.316,3,3,1.0614466954182094,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,tpot_ms_p50,16.482,16.114,3,3,1.0228372843490132,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,tpot_ms_p99,18.222,17.989,3,3,1.0129523597754184,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,4,goodput_req_per_s,0.836,0.853,3,3,1.020334928229665,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,output_tok_per_s,369.45,368.63,3,3,1.0022244527032527,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,ttft_ms_p50,1196.703,1263.546,3,3,1.0558559642618093,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,ttft_ms_p99,1226.727,1338.346,3,3,1.0909892747123036,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,tpot_ms_p50,16.95,16.937,3,3,1.000767550333589,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,tpot_ms_p99,21.598,21.148,3,3,1.0212786079061849,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,8,goodput_req_per_s,0.18,0.336,3,3,1.866666666666667,b,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,output_tok_per_s,473.65,430.35,3,3,1.100615777855234,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,ttft_ms_p50,1410.748,1760.168,3,3,1.2476842072432495,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,ttft_ms_p99,2299.155,9395.172,3,3,4.0863586839512775,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,tpot_ms_p50,25.839,26.825,3,3,1.0381593714927049,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,tpot_ms_p99,37.022,35.728,3,3,1.036218092252575,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,16,goodput_req_per_s,0.26,0.118,3,3,2.203389830508475,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,output_tok_per_s,425.57,444.08,3,3,1.0434946072326527,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,ttft_ms_p50,6455.112,10573.509,3,3,1.638005506333585,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,ttft_ms_p99,13765.647,19246.133,3,3,1.3981277451034448,a,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,tpot_ms_p50,37.028,26.269,3,3,1.4095702158437702,b,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,tpot_ms_p99,73.146,31.025,3,3,2.3576470588235297,b,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,32,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,output_tok_per_s,424.65,429.26,3,3,1.010855999058048,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,ttft_ms_p50,25829.349,28399.155,3,3,1.0994917061208163,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,ttft_ms_p99,35383.616,37705.46,3,3,1.0656191837487723,none,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,tpot_ms_p50,36.582,26.516,3,3,1.379619852164731,b,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,tpot_ms_p99,74.006,31.758,3,3,2.3303104729516972,b,compared
+further,Decode CUDA graphs up to batch 8 on both: vLLM `graphs-8` vs SGLang `default`,vllm,graphs-8,sglang,default,64,goodput_req_per_s,0.013,0.007,3,3,1.857142857142857,none,compared
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,output_tok_per_s,63.02,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,ttft_ms_p50,156.076,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,ttft_ms_p99,180.605,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,tpot_ms_p50,14.759,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,tpot_ms_p99,16.959,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,1,goodput_req_per_s,0.246,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,output_tok_per_s,116.7,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,ttft_ms_p50,314.899,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,ttft_ms_p99,442.645,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,tpot_ms_p50,16.128,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,tpot_ms_p99,17.149,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,2,goodput_req_per_s,0.456,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,output_tok_per_s,220.03,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,ttft_ms_p50,597.593,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,ttft_ms_p99,668.954,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,tpot_ms_p50,16.004,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,tpot_ms_p99,18.038,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,4,goodput_req_per_s,0.859,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,output_tok_per_s,358.43,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,ttft_ms_p50,1210.486,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,ttft_ms_p99,1255.541,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,tpot_ms_p50,17.644,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,tpot_ms_p99,22.038,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,8,goodput_req_per_s,0.175,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,output_tok_per_s,470.98,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,ttft_ms_p50,1506.988,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,ttft_ms_p99,2345.16,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,tpot_ms_p50,26.25,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,tpot_ms_p99,37.398,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,16,goodput_req_per_s,0.259,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,output_tok_per_s,422.26,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,ttft_ms_p50,6617.29,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,ttft_ms_p99,13914.201,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,tpot_ms_p50,36.97,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,tpot_ms_p99,73.511,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,32,goodput_req_per_s,0.006,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,output_tok_per_s,436.81,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,ttft_ms_p50,25180.039,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,ttft_ms_p99,34795.649,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,tpot_ms_p50,35.79,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,tpot_ms_p99,71.218,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+further,Decode CUDA graphs covering c = 64 on both: vLLM `default` vs SGLang `graphs-64`,vllm,default,sglang,graphs-64,64,goodput_req_per_s,0.007,,3,0,,,"not possible: 3 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,output_tok_per_s,63.02,65.1,3,3,1.0330053951126625,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,ttft_ms_p50,156.076,165.004,3,3,1.0572029011507214,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,ttft_ms_p99,180.605,178.42,3,3,1.0122463849344243,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,tpot_ms_p50,14.759,14.792,3,3,1.0022359238430787,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,tpot_ms_p99,16.959,15.715,3,3,1.0791600381800828,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,goodput_req_per_s,0.246,0.254,3,3,1.032520325203252,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,output_tok_per_s,116.7,120.54,3,3,1.032904884318766,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,ttft_ms_p50,314.899,311.577,3,3,1.010661890961143,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,ttft_ms_p99,442.645,430.215,3,3,1.0288925304789467,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,tpot_ms_p50,16.128,15.347,3,3,1.0508894246432527,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,tpot_ms_p99,17.149,16.777,3,3,1.0221732133277701,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,goodput_req_per_s,0.456,0.471,3,3,1.032894736842105,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,output_tok_per_s,220.03,218.42,3,3,1.0073711198608186,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,ttft_ms_p50,597.593,627.896,3,3,1.0507084252994932,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,ttft_ms_p99,668.954,709.316,3,3,1.0603359872278215,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,tpot_ms_p50,16.004,16.114,3,3,1.00687328167958,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,tpot_ms_p99,18.038,17.989,3,3,1.0027238868197232,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,goodput_req_per_s,0.859,0.853,3,3,1.0070339976553342,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,output_tok_per_s,358.43,368.63,3,3,1.028457439388444,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,ttft_ms_p50,1210.486,1263.546,3,3,1.0438336337636287,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,ttft_ms_p99,1255.541,1338.346,3,3,1.0659516495279724,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,tpot_ms_p50,17.644,16.937,3,3,1.041742929680581,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,tpot_ms_p99,22.038,21.148,3,3,1.0420843578588992,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,goodput_req_per_s,0.175,0.336,3,3,1.9200000000000002,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,output_tok_per_s,470.98,430.35,3,3,1.094411525502498,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,ttft_ms_p50,1506.988,1760.168,3,3,1.168003992068948,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,ttft_ms_p99,2345.16,9395.172,3,3,4.006196592130175,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,tpot_ms_p50,26.25,26.825,3,3,1.0219047619047619,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,tpot_ms_p99,37.398,35.728,3,3,1.046742051052396,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,goodput_req_per_s,0.259,0.118,3,3,2.1949152542372885,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,output_tok_per_s,422.26,444.08,3,3,1.0516743238762847,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,ttft_ms_p50,6617.29,10573.509,3,3,1.5978609068062606,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,ttft_ms_p99,13914.201,19246.133,3,3,1.3832007313966503,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,tpot_ms_p50,36.97,26.269,3,3,1.40736229015189,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,tpot_ms_p99,73.511,31.025,3,3,2.369411764705882,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,goodput_req_per_s,0.006,0.007,3,3,1.1666666666666667,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,output_tok_per_s,436.81,429.26,3,3,1.017588407957881,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,ttft_ms_p50,25180.039,28399.155,3,3,1.1278439640224545,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,ttft_ms_p99,34795.649,37705.46,3,3,1.0836257142380072,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,tpot_ms_p50,35.79,26.516,3,3,1.349751093679288,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,tpot_ms_p99,71.218,31.758,3,3,2.2425215693683485,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,output_tok_per_s,65.61,66.43,3,3,1.0124980948026217,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,ttft_ms_p50,151.262,154.8,3,3,1.0233898798111887,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,ttft_ms_p99,171.711,171.87,3,3,1.000925974457082,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,tpot_ms_p50,14.618,14.455,3,3,1.0112763749567624,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,tpot_ms_p99,16.472,15.418,3,3,1.0683616552081983,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,1,goodput_req_per_s,0.256,0.26,3,3,1.015625,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,output_tok_per_s,116.34,120.85,3,3,1.0387656867801272,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,ttft_ms_p50,311.194,313.584,3,3,1.0076800966599613,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,ttft_ms_p99,418.343,479.983,3,3,1.1473432088023463,a,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,tpot_ms_p50,16.301,15.408,3,3,1.0579569055036344,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,tpot_ms_p99,17.28,16.31,3,3,1.0594727161250768,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,2,goodput_req_per_s,0.454,0.472,3,3,1.0396475770925109,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,output_tok_per_s,209.0,215.36,3,3,1.0304306220095694,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,ttft_ms_p50,611.596,636.602,3,3,1.040886467537394,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,ttft_ms_p99,672.069,698.406,3,3,1.0391879405239641,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,tpot_ms_p50,17.191,16.194,3,3,1.0615660121032482,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,tpot_ms_p99,19.139,18.451,3,3,1.037287951872527,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,4,goodput_req_per_s,0.816,0.841,3,3,1.030637254901961,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,output_tok_per_s,363.1,371.92,3,3,1.0242908289727348,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,ttft_ms_p50,1210.635,1278.581,3,3,1.0561242653648704,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,ttft_ms_p99,1251.781,1367.15,3,3,1.0921638848967992,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,tpot_ms_p50,17.632,16.642,3,3,1.059488042302608,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,tpot_ms_p99,21.811,21.201,3,3,1.0287722277251072,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,8,goodput_req_per_s,0.177,0.204,3,3,1.152542372881356,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,output_tok_per_s,321.95,364.11,3,3,1.1309520111818607,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,ttft_ms_p50,2804.189,6923.622,3,3,2.469028300160938,a,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,ttft_ms_p99,9137.869,7084.625,3,3,1.289816892213773,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,tpot_ms_p50,25.375,17.023,3,3,1.4906303236797274,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,tpot_ms_p99,52.227,17.572,3,3,2.9721716366947417,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,16,goodput_req_per_s,0.02,0.056,3,3,2.8,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,output_tok_per_s,328.7,366.35,3,3,1.114542135686036,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,ttft_ms_p50,16574.802,18088.003,3,3,1.0912952685648976,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,ttft_ms_p99,19151.665,18583.534,3,3,1.0305717416289066,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,tpot_ms_p50,24.935,16.905,3,3,1.4750073942620525,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,tpot_ms_p99,51.956,17.714,3,3,2.933047307214633,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,32,goodput_req_per_s,0.005,0.006,3,3,1.2,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,output_tok_per_s,319.88,363.98,3,3,1.137864199074653,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,ttft_ms_p50,40797.056,40663.382,3,3,1.0032873310931196,none,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,ttft_ms_p99,48481.706,41019.123,3,3,1.181929364993981,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,tpot_ms_p50,25.837,17.055,3,3,1.5149223101729699,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,tpot_ms_p99,54.417,17.574,3,3,3.096449300102424,b,compared
+vLLM vs SGLang,vLLM kv-4224 vs SGLang kv-4224,vllm,kv-4224,sglang,kv-4224,64,goodput_req_per_s,0.005,0.006,3,3,1.2,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,output_tok_per_s,66.13,66.74,3,3,1.0092242552548012,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,ttft_ms_p50,149.134,153.868,3,3,1.0317432644467392,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,ttft_ms_p99,170.204,177.491,3,3,1.0428133298864892,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,tpot_ms_p50,14.625,14.42,3,3,1.0142163661581138,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,tpot_ms_p99,15.723,15.64,3,3,1.005306905370844,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,1,goodput_req_per_s,0.258,0.261,3,3,1.0116279069767442,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,output_tok_per_s,118.86,122.12,3,3,1.027427225307084,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,ttft_ms_p50,309.782,312.023,3,3,1.0072341194775682,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,ttft_ms_p99,462.805,414.0,3,3,1.1178864734299516,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,tpot_ms_p50,15.854,15.29,3,3,1.0368868541530412,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,tpot_ms_p99,16.957,16.296,3,3,1.0405621011291115,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,2,goodput_req_per_s,0.464,0.477,3,3,1.0280172413793103,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,output_tok_per_s,218.29,222.02,3,3,1.017087360850245,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,ttft_ms_p50,610.345,620.127,3,3,1.016027001122316,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,ttft_ms_p99,655.898,695.0,3,3,1.059615976874453,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,tpot_ms_p50,16.157,15.796,3,3,1.0228538870600152,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,tpot_ms_p99,18.171,17.643,3,3,1.029926883183132,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,4,goodput_req_per_s,0.853,0.867,3,3,1.0164126611957796,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,output_tok_per_s,372.93,370.39,3,3,1.006857636545263,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,ttft_ms_p50,1181.019,1257.499,3,3,1.0647576372607046,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,ttft_ms_p99,1228.58,1330.81,3,3,1.0832098845822007,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,tpot_ms_p50,16.934,16.737,3,3,1.011770329210731,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,tpot_ms_p99,21.166,21.058,3,3,1.0051286921834932,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,8,goodput_req_per_s,0.185,0.226,3,3,1.2216216216216216,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,output_tok_per_s,492.7,457.57,3,3,1.0767751382302162,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,ttft_ms_p50,1366.883,1607.37,3,3,1.175938247823698,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,ttft_ms_p99,7420.045,8602.682,3,3,1.159384073816264,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,tpot_ms_p50,25.554,25.006,3,3,1.021914740462289,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,tpot_ms_p99,29.514,31.981,3,3,1.0835874500237177,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,16,goodput_req_per_s,0.541,0.056,3,3,9.660714285714286,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,output_tok_per_s,499.0,448.05,3,3,1.1137149871666108,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,ttft_ms_p50,9455.793,10470.768,3,3,1.10733896141762,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,ttft_ms_p99,16248.08,19493.57,3,3,1.1997460623039768,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,tpot_ms_p50,24.128,25.982,3,3,1.0768401856763925,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,tpot_ms_p99,29.192,31.023,3,3,1.0627226637434914,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,32,goodput_req_per_s,0.008,0.013,3,3,1.625,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,output_tok_per_s,490.83,440.38,3,3,1.1145601525954858,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,ttft_ms_p50,24809.34,27391.401,3,3,1.1040761664760128,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,ttft_ms_p99,31788.751,37014.879,3,3,1.1644018036443142,a,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,tpot_ms_p50,24.336,26.494,3,3,1.0886752136752138,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,tpot_ms_p99,29.423,31.667,3,3,1.0762668660571664,none,compared
+vLLM vs SGLang,vLLM maxseqs-15 vs SGLang maxseqs-15,vllm,maxseqs-15,sglang,maxseqs-15,64,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,output_tok_per_s,65.56,66.8,3,3,1.018913971934106,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,ttft_ms_p50,153.169,152.621,3,3,1.0035905936928733,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,ttft_ms_p99,171.793,173.223,3,3,1.0083239712910306,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,tpot_ms_p50,14.588,14.4,3,3,1.0130555555555554,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,tpot_ms_p99,16.172,15.321,3,3,1.0555446772403891,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,1,goodput_req_per_s,0.256,0.261,3,3,1.01953125,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,output_tok_per_s,116.37,121.42,3,3,1.0433960642777347,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,ttft_ms_p50,320.233,310.526,3,3,1.031259862298165,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,ttft_ms_p99,483.9,472.387,3,3,1.0243719662056745,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,tpot_ms_p50,16.235,15.367,3,3,1.056484674952821,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,tpot_ms_p99,17.295,16.085,3,3,1.0752253652471246,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,2,goodput_req_per_s,0.455,0.474,3,3,1.0417582417582416,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,output_tok_per_s,216.04,217.01,3,3,1.00448990927606,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,ttft_ms_p50,517.22,637.443,3,3,1.2324407408839564,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,ttft_ms_p99,655.332,677.744,3,3,1.0341994592054105,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,tpot_ms_p50,16.531,16.128,3,3,1.024987599206349,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,tpot_ms_p99,17.751,18.163,3,3,1.0232099600022533,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,4,goodput_req_per_s,0.844,0.848,3,3,1.004739336492891,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,output_tok_per_s,369.71,362.6,3,3,1.0196083838940981,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,ttft_ms_p50,923.939,926.658,3,3,1.002942834970707,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,ttft_ms_p99,1200.669,1405.647,3,3,1.170719823698288,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,tpot_ms_p50,18.044,18.637,3,3,1.032864109953447,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,tpot_ms_p99,21.486,21.681,3,3,1.009075677185144,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,8,goodput_req_per_s,0.722,0.877,3,3,1.2146814404432134,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,output_tok_per_s,489.71,433.86,3,3,1.1287281611579771,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,ttft_ms_p50,1212.955,1561.798,3,3,1.2875976437707912,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,ttft_ms_p99,2329.667,9354.967,3,3,4.015581196797655,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,tpot_ms_p50,25.904,27.384,3,3,1.057134033353922,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,tpot_ms_p99,35.138,35.347,3,3,1.0059479765496044,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,16,goodput_req_per_s,0.628,0.437,3,3,1.437070938215103,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,output_tok_per_s,436.31,450.93,3,3,1.033508285393413,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,ttft_ms_p50,5785.797,10091.356,3,3,1.7441600526254206,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,ttft_ms_p99,13029.39,18552.123,3,3,1.4238673491237885,a,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,tpot_ms_p50,37.407,26.234,3,3,1.4258976900205838,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,tpot_ms_p99,70.005,34.057,3,3,2.055524561764101,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,32,goodput_req_per_s,0.027,0.034,3,3,1.2592592592592593,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,output_tok_per_s,434.31,451.94,3,3,1.0405931247265778,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,ttft_ms_p50,24917.399,26769.358,3,3,1.07432392923515,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,ttft_ms_p99,34053.106,35871.938,3,3,1.0534116329946526,none,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,tpot_ms_p50,37.661,26.285,3,3,1.4327943694122123,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,tpot_ms_p99,70.619,33.715,3,3,2.094586979089426,b,compared
+vLLM vs SGLang,vLLM chunk-1024 vs SGLang chunk-1024,vllm,chunk-1024,sglang,chunk-1024,64,goodput_req_per_s,0.027,0.034,3,3,1.2592592592592593,none,compared
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,output_tok_per_s,57.1,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,ttft_ms_p50,170.94,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,ttft_ms_p99,251.733,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,tpot_ms_p50,16.984,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,tpot_ms_p99,17.57,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,1,goodput_req_per_s,0.223,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,output_tok_per_s,114.86,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,ttft_ms_p50,322.434,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,ttft_ms_p99,426.771,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,tpot_ms_p50,16.447,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,tpot_ms_p99,17.48,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,2,goodput_req_per_s,0.449,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,output_tok_per_s,216.17,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,ttft_ms_p50,525.842,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,ttft_ms_p99,674.428,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,tpot_ms_p50,16.525,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,tpot_ms_p99,17.706,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,4,goodput_req_per_s,0.844,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,output_tok_per_s,371.14,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,ttft_ms_p50,1186.06,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,ttft_ms_p99,1235.093,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,tpot_ms_p50,16.948,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,tpot_ms_p99,21.352,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,8,goodput_req_per_s,0.181,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,output_tok_per_s,490.79,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,ttft_ms_p50,2303.887,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,ttft_ms_p99,2365.436,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,tpot_ms_p50,21.849,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,tpot_ms_p99,35.645,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,16,goodput_req_per_s,0.389,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,output_tok_per_s,429.25,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,ttft_ms_p50,5794.193,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,ttft_ms_p99,13931.888,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,tpot_ms_p50,34.381,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,tpot_ms_p99,73.541,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,32,goodput_req_per_s,0.007,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,output_tok_per_s,475.62,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,ttft_ms_p50,23355.969,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,ttft_ms_p99,34378.137,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,tpot_ms_p50,31.104,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,tpot_ms_p99,67.945,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM chunk-4096 vs SGLang chunk-4096,vllm,chunk-4096,sglang,chunk-4096,64,goodput_req_per_s,0.058,,1,0,,,"not possible: 1 and 0 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,output_tok_per_s,,65.59,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,ttft_ms_p50,,154.866,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,ttft_ms_p99,,184.886,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,tpot_ms_p50,,14.654,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,tpot_ms_p99,,15.756,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,1,goodput_req_per_s,,0.256,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,output_tok_per_s,,118.54,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,ttft_ms_p50,,310.695,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,ttft_ms_p99,,448.444,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,tpot_ms_p50,,15.645,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,tpot_ms_p99,,16.99,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,2,goodput_req_per_s,,0.463,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,output_tok_per_s,,213.04,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,ttft_ms_p50,,631.794,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,ttft_ms_p99,,721.808,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,tpot_ms_p50,,16.625,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,tpot_ms_p99,,18.606,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,4,goodput_req_per_s,,0.832,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,output_tok_per_s,,360.8,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,ttft_ms_p50,,1281.603,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,ttft_ms_p99,,1370.974,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,tpot_ms_p50,,17.313,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,tpot_ms_p99,,22.082,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,8,goodput_req_per_s,,0.264,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,output_tok_per_s,,427.87,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,ttft_ms_p50,,1675.844,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,ttft_ms_p99,,9585.95,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,tpot_ms_p50,,26.682,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,tpot_ms_p99,,36.341,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,16,goodput_req_per_s,,0.156,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,output_tok_per_s,,426.5,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,ttft_ms_p50,,10833.135,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,ttft_ms_p99,,20869.751,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,tpot_ms_p50,,26.931,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,tpot_ms_p99,,34.583,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,32,goodput_req_per_s,,0.013,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,output_tok_per_s,,433.04,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,ttft_ms_p50,,28361.029,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,ttft_ms_p99,,38208.102,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,tpot_ms_p50,,26.379,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,tpot_ms_p99,,33.559,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+vLLM vs SGLang,vLLM fp8-kv vs SGLang fp8-kv,vllm,fp8-kv,sglang,fp8-kv,64,goodput_req_per_s,,0.007,0,3,,,"not possible: 0 and 3 used repeats, need 3 each"
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,output_tok_per_s,63.02,53.54,3,3,1.1770638774747852,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,ttft_ms_p50,156.076,178.667,3,3,1.1447435864578797,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,ttft_ms_p99,180.605,230.53,3,3,1.2764319924697545,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,tpot_ms_p50,14.759,18.237,3,3,1.235652822006911,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,tpot_ms_p99,16.959,18.614,3,3,1.0975883011970047,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,1,goodput_req_per_s,0.246,0.209,3,3,1.1770334928229664,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,output_tok_per_s,116.7,106.24,3,3,1.098456325301205,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,ttft_ms_p50,314.899,324.516,3,3,1.0305399509048934,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,ttft_ms_p99,442.645,440.011,3,3,1.005986213981014,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,tpot_ms_p50,16.128,17.879,3,3,1.1085689484126986,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,tpot_ms_p99,17.149,18.712,3,3,1.091142340661263,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,2,goodput_req_per_s,0.456,0.415,3,3,1.0987951807228917,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,output_tok_per_s,220.03,201.07,3,3,1.0942955189734918,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,ttft_ms_p50,597.593,627.722,3,3,1.0504172572302555,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,ttft_ms_p99,668.954,718.282,3,3,1.073739001485902,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,tpot_ms_p50,16.004,17.837,3,3,1.1145338665333666,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,tpot_ms_p99,18.038,19.892,3,3,1.1027830136378756,a,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,4,goodput_req_per_s,0.859,0.785,3,3,1.0942675159235669,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,output_tok_per_s,358.43,351.49,3,3,1.0197445162024523,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,ttft_ms_p50,1210.486,1233.525,3,3,1.0190328512680031,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,ttft_ms_p99,1255.541,1264.508,3,3,1.0071419412030354,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,tpot_ms_p50,17.644,18.355,3,3,1.0402969848107007,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,tpot_ms_p99,22.038,22.182,3,3,1.0065341682548326,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,8,goodput_req_per_s,0.175,0.343,3,3,1.9600000000000002,b,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,output_tok_per_s,470.98,458.59,3,3,1.0270175974181732,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,ttft_ms_p50,1506.988,1860.322,3,3,1.2344637117216593,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,ttft_ms_p99,2345.16,2365.781,3,3,1.0087930034624504,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,tpot_ms_p50,26.25,27.144,3,3,1.0340571428571428,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,tpot_ms_p99,37.398,37.712,3,3,1.008396170918231,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,16,goodput_req_per_s,0.259,0.253,3,3,1.023715415019763,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,output_tok_per_s,422.26,415.07,3,3,1.0173223793576986,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,ttft_ms_p50,6617.29,6664.022,3,3,1.0070621054842692,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,ttft_ms_p99,13914.201,14089.67,3,3,1.0126107851970805,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,tpot_ms_p50,36.97,37.56,3,3,1.0159588855829051,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,tpot_ms_p99,73.511,74.775,3,3,1.017194705554271,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,32,goodput_req_per_s,0.006,0.006,3,3,1.0,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,output_tok_per_s,436.81,412.72,3,3,1.058368869936034,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,ttft_ms_p50,25180.039,26430.875,3,3,1.049675697484027,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,ttft_ms_p99,34795.649,36385.613,3,3,1.045694333794435,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,tpot_ms_p50,35.79,38.461,3,3,1.074629784856105,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,tpot_ms_p99,71.218,75.296,3,3,1.057260804852706,none,compared
+reproducibility,vLLM E4 default vs E2,vllm,default,vllm,E2,64,goodput_req_per_s,0.007,0.031,3,3,4.428571428571429,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,output_tok_per_s,65.1,64.24,3,3,1.013387297633873,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,ttft_ms_p50,165.004,162.878,3,3,1.0130527143015018,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,ttft_ms_p99,178.42,178.853,3,3,1.0024268579755633,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,tpot_ms_p50,14.792,15.014,3,3,1.0150081124932395,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,tpot_ms_p99,15.715,16.192,3,3,1.0303531657651925,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,1,goodput_req_per_s,0.254,0.251,3,3,1.0119521912350598,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,output_tok_per_s,120.54,114.59,3,3,1.0519242516799023,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,ttft_ms_p50,311.577,325.808,3,3,1.0456741030307115,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,ttft_ms_p99,430.215,470.88,3,3,1.0945225061887662,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,tpot_ms_p50,15.347,16.491,3,3,1.074542255815469,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,tpot_ms_p99,16.777,17.303,3,3,1.0313524468021695,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,2,goodput_req_per_s,0.471,0.448,3,3,1.0513392857142856,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,output_tok_per_s,218.42,205.66,3,3,1.0620441505397258,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,ttft_ms_p50,627.896,651.73,3,3,1.0379585154229365,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,ttft_ms_p99,709.316,744.372,3,3,1.0494222603183911,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,tpot_ms_p50,16.114,17.069,3,3,1.0592652351992056,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,tpot_ms_p99,17.989,19.233,3,3,1.0691533715048085,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,4,goodput_req_per_s,0.853,0.803,3,3,1.0622665006226648,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,output_tok_per_s,368.63,342.23,3,3,1.0771411039359495,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,ttft_ms_p50,1263.546,1359.471,3,3,1.0759172994097563,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,ttft_ms_p99,1338.346,1476.281,3,3,1.1030637817126512,a,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,tpot_ms_p50,16.937,18.329,3,3,1.0821869280273957,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,tpot_ms_p99,21.148,23.336,3,3,1.1034613202194061,a,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,8,goodput_req_per_s,0.336,0.251,3,3,1.3386454183266934,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,output_tok_per_s,430.35,421.0,3,3,1.0222090261282661,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,ttft_ms_p50,1760.168,1740.479,3,3,1.0113124030798417,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,ttft_ms_p99,9395.172,9491.167,3,3,1.0102174819151792,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,tpot_ms_p50,26.825,27.701,3,3,1.0326561043802425,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,tpot_ms_p99,35.728,35.76,3,3,1.0008956560680697,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,16,goodput_req_per_s,0.118,0.066,3,3,1.7878787878787876,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,output_tok_per_s,444.08,423.72,3,3,1.0480505994524685,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,ttft_ms_p50,10573.509,11082.961,3,3,1.0481819233331149,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,ttft_ms_p99,19246.133,20317.424,3,3,1.0556626622085588,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,tpot_ms_p50,26.269,27.581,3,3,1.0499448018577031,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,tpot_ms_p99,31.025,32.071,3,3,1.0337147461724416,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,32,goodput_req_per_s,0.007,0.006,3,3,1.1666666666666667,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,output_tok_per_s,429.26,421.28,3,3,1.0189422711735663,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,ttft_ms_p50,28399.155,29059.999,3,3,1.0232698472894703,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,ttft_ms_p99,37705.46,37485.058,3,3,1.005879729464471,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,tpot_ms_p50,26.516,28.447,3,3,1.0728239553477146,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,tpot_ms_p99,31.758,31.203,3,3,1.017786751273916,none,compared
+reproducibility,SGLang E4 default vs E2,sglang,default,sglang,E2,64,goodput_req_per_s,0.007,0.006,3,3,1.1666666666666667,none,compared

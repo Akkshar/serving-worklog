@@ -1,73 +1,131 @@
-run_id,stack,model,workload,repeat,pattern,verdict,failed
-20261203T053925Z-vllm-M1-W3-r1,vllm,M1,W3,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261203T075008Z-vllm-M1-W3-r1,vllm,M1,W3,1,c,INVALID,2_gpu_exclusive
-20261203T075732Z-vllm-M1-W3-r1,vllm,M1,W3,1,c,INVALID,2_gpu_exclusive
-20261203T080629Z-sglang-M1-W3-r1,sglang,M1,W3,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261203T143048Z-vllm-M1-W3-r1,vllm,M1,W3,1,c,VALID,
-20261203T143529Z-sglang-M1-W3-r1,sglang,M1,W3,1,c,VALID,
-20261203T144424Z-vllm-M1-W1-r1,vllm,M1,W1,1,c,VALID,
-20261203T145527Z-sglang-M1-W1-r1,sglang,M1,W1,1,c,VALID,
-20261203T150934Z-vllm-M1-W2-r1,vllm,M1,W2,1,c,INVALID,4_exact_tokens 5_no_errors
-20261203T152747Z-vllm-M1-W2-r1,vllm,M1,W2,1,c,VALID,
-20261203T154533Z-sglang-M1-W2-r1,sglang,M1,W2,1,c,VALID,
-20261203T160114Z-vllm-M2-W3-r1,vllm,M2,W3,1,c,VALID,
-20261203T161355Z-sglang-M2-W3-r1,sglang,M2,W3,1,c,VALID,
-20261203T162453Z-vllm-M2-W1-r1,vllm,M2,W1,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261203T170604Z-vllm-M2-W1-r1,vllm,M2,W1,1,c,VALID,
-20261203T172820Z-sglang-M2-W1-r1,sglang,M2,W1,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261203T200938Z-sglang-M2-W1-r1,sglang,M2,W1,1,c,VALID,
-20261203T202520Z-vllm-M2-W2-r1,vllm,M2,W2,1,c,VALID,
-20261203T205753Z-sglang-M2-W2-r1,sglang,M2,W2,1,c,VALID,
-20261203T213433Z-sglang-M1-W3-r2,sglang,M1,W3,2,c,VALID,
-20261203T214431Z-vllm-M1-W3-r2,vllm,M1,W3,2,c,VALID,
-20261203T215317Z-sglang-M1-W1-r2,sglang,M1,W1,2,c,VALID,
-20261203T220340Z-vllm-M1-W1-r2,vllm,M1,W1,2,c,VALID,
-20261203T221327Z-sglang-M1-W2-r2,sglang,M1,W2,2,c,VALID,
-20261203T223001Z-vllm-M1-W2-r2,vllm,M1,W2,2,c,VALID,
-20261203T224657Z-sglang-M2-W3-r2,sglang,M2,W3,2,c,VALID,
-20261203T225525Z-vllm-M2-W3-r2,vllm,M2,W3,2,c,VALID,
-20261203T230352Z-sglang-M2-W1-r2,sglang,M2,W1,2,c,VALID,
-20261203T232011Z-vllm-M2-W1-r2,vllm,M2,W1,2,c,VALID,
-20261203T233534Z-sglang-M2-W2-r2,sglang,M2,W2,2,c,VALID,
-20261204T001220Z-vllm-M2-W2-r2,vllm,M2,W2,2,c,VALID,
-20261204T004533Z-vllm-M1-W3-r3,vllm,M1,W3,3,c,VALID,
-20261204T005251Z-sglang-M1-W3-r3,sglang,M1,W3,3,c,VALID,
-20261204T005935Z-vllm-M1-W1-r3,vllm,M1,W1,3,c,VALID,
-20261204T011147Z-sglang-M1-W1-r3,sglang,M1,W1,3,c,VALID,
-20261204T012542Z-vllm-M1-W2-r3,vllm,M1,W2,3,c,INVALID,4_exact_tokens 5_no_errors
-20261204T014213Z-vllm-M1-W2-r3,vllm,M1,W2,3,c,VALID,
-20261204T015648Z-sglang-M1-W2-r3,sglang,M1,W2,3,c,VALID,
-20261204T021050Z-vllm-M2-W3-r3,vllm,M2,W3,3,c,VALID,
-20261204T022331Z-sglang-M2-W3-r3,sglang,M2,W3,3,c,VALID,
-20261204T023157Z-vllm-M2-W1-r3,vllm,M2,W1,3,c,VALID,
-20261204T024713Z-sglang-M2-W1-r3,sglang,M2,W1,3,c,VALID,
-20261204T030314Z-vllm-M2-W2-r3,vllm,M2,W2,3,c,VALID,
-20261204T033549Z-sglang-M2-W2-r3,sglang,M2,W2,3,c,VALID,
-20261205T163108Z-vllm-M1-W1-r1,vllm,M1,W1,1,rate,VALID,
-20261205T164356Z-sglang-M1-W1-r1,sglang,M1,W1,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261205T172801Z-sglang-M1-W1-r1,sglang,M1,W1,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261205T180228Z-sglang-M1-W1-r1,sglang,M1,W1,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261205T205754Z-sglang-M1-W1-r1,sglang,M1,W1,1,rate,VALID,
-20261205T212838Z-vllm-M1-W2-r1,vllm,M1,W2,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
-20261205T220458Z-vllm-M1-W2-r1,vllm,M1,W2,1,rate,VALID,
-20261205T223227Z-sglang-M1-W2-r1,sglang,M1,W2,1,rate,VALID,
-20261205T225734Z-vllm-M2-W1-r1,vllm,M2,W1,1,rate,VALID,
-20261205T232725Z-sglang-M2-W1-r1,sglang,M2,W1,1,rate,VALID,
-20261205T235718Z-vllm-M2-W2-r1,vllm,M2,W2,1,rate,VALID,
-20261206T010525Z-sglang-M2-W2-r1,sglang,M2,W2,1,rate,VALID,
-20261206T021456Z-sglang-M1-W1-r2,sglang,M1,W1,2,rate,VALID,
-20261206T022647Z-vllm-M1-W1-r2,vllm,M1,W1,2,rate,VALID,
-20261206T024221Z-sglang-M1-W2-r2,sglang,M1,W2,2,rate,VALID,
-20261206T030717Z-vllm-M1-W2-r2,vllm,M1,W2,2,rate,VALID,
-20261206T033212Z-sglang-M2-W1-r2,sglang,M2,W1,2,rate,VALID,
-20261206T040236Z-vllm-M2-W1-r2,vllm,M2,W1,2,rate,VALID,
-20261206T043227Z-sglang-M2-W2-r2,sglang,M2,W2,2,rate,VALID,
-20261206T054058Z-vllm-M2-W2-r2,vllm,M2,W2,2,rate,VALID,
-20261206T064905Z-vllm-M1-W1-r3,vllm,M1,W1,3,rate,VALID,
-20261206T070105Z-sglang-M1-W1-r3,sglang,M1,W1,3,rate,VALID,
-20261206T071258Z-vllm-M1-W2-r3,vllm,M1,W2,3,rate,VALID,
-20261206T073755Z-sglang-M1-W2-r3,sglang,M1,W2,3,rate,VALID,
-20261206T080554Z-vllm-M2-W1-r3,vllm,M2,W1,3,rate,VALID,
-20261206T083541Z-sglang-M2-W1-r3,sglang,M2,W1,3,rate,VALID,
-20261206T090529Z-vllm-M2-W2-r3,vllm,M2,W2,3,rate,VALID,
-20261206T101330Z-sglang-M2-W2-r3,sglang,M2,W2,3,rate,VALID,
+run_id,stack,model,workload,experiment,knob,repeat,pattern,verdict,failed
+20261203T053925Z-vllm-M1-W3-r1,vllm,M1,W3,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261203T075008Z-vllm-M1-W3-r1,vllm,M1,W3,,,1,c,INVALID,2_gpu_exclusive
+20261203T075732Z-vllm-M1-W3-r1,vllm,M1,W3,,,1,c,INVALID,2_gpu_exclusive
+20261203T080629Z-sglang-M1-W3-r1,sglang,M1,W3,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261203T143048Z-vllm-M1-W3-r1,vllm,M1,W3,,,1,c,VALID,
+20261203T143529Z-sglang-M1-W3-r1,sglang,M1,W3,,,1,c,VALID,
+20261203T144424Z-vllm-M1-W1-r1,vllm,M1,W1,,,1,c,VALID,
+20261203T145527Z-sglang-M1-W1-r1,sglang,M1,W1,,,1,c,VALID,
+20261203T150934Z-vllm-M1-W2-r1,vllm,M1,W2,,,1,c,INVALID,4_exact_tokens 5_no_errors
+20261203T152747Z-vllm-M1-W2-r1,vllm,M1,W2,,,1,c,VALID,
+20261203T154533Z-sglang-M1-W2-r1,sglang,M1,W2,,,1,c,VALID,
+20261203T160114Z-vllm-M2-W3-r1,vllm,M2,W3,,,1,c,VALID,
+20261203T161355Z-sglang-M2-W3-r1,sglang,M2,W3,,,1,c,VALID,
+20261203T162453Z-vllm-M2-W1-r1,vllm,M2,W1,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261203T170604Z-vllm-M2-W1-r1,vllm,M2,W1,,,1,c,VALID,
+20261203T172820Z-sglang-M2-W1-r1,sglang,M2,W1,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261203T200938Z-sglang-M2-W1-r1,sglang,M2,W1,,,1,c,VALID,
+20261203T202520Z-vllm-M2-W2-r1,vllm,M2,W2,,,1,c,VALID,
+20261203T205753Z-sglang-M2-W2-r1,sglang,M2,W2,,,1,c,VALID,
+20261203T213433Z-sglang-M1-W3-r2,sglang,M1,W3,,,2,c,VALID,
+20261203T214431Z-vllm-M1-W3-r2,vllm,M1,W3,,,2,c,VALID,
+20261203T215317Z-sglang-M1-W1-r2,sglang,M1,W1,,,2,c,VALID,
+20261203T220340Z-vllm-M1-W1-r2,vllm,M1,W1,,,2,c,VALID,
+20261203T221327Z-sglang-M1-W2-r2,sglang,M1,W2,,,2,c,VALID,
+20261203T223001Z-vllm-M1-W2-r2,vllm,M1,W2,,,2,c,VALID,
+20261203T224657Z-sglang-M2-W3-r2,sglang,M2,W3,,,2,c,VALID,
+20261203T225525Z-vllm-M2-W3-r2,vllm,M2,W3,,,2,c,VALID,
+20261203T230352Z-sglang-M2-W1-r2,sglang,M2,W1,,,2,c,VALID,
+20261203T232011Z-vllm-M2-W1-r2,vllm,M2,W1,,,2,c,VALID,
+20261203T233534Z-sglang-M2-W2-r2,sglang,M2,W2,,,2,c,VALID,
+20261204T001220Z-vllm-M2-W2-r2,vllm,M2,W2,,,2,c,VALID,
+20261204T004533Z-vllm-M1-W3-r3,vllm,M1,W3,,,3,c,VALID,
+20261204T005251Z-sglang-M1-W3-r3,sglang,M1,W3,,,3,c,VALID,
+20261204T005935Z-vllm-M1-W1-r3,vllm,M1,W1,,,3,c,VALID,
+20261204T011147Z-sglang-M1-W1-r3,sglang,M1,W1,,,3,c,VALID,
+20261204T012542Z-vllm-M1-W2-r3,vllm,M1,W2,,,3,c,INVALID,4_exact_tokens 5_no_errors
+20261204T014213Z-vllm-M1-W2-r3,vllm,M1,W2,,,3,c,VALID,
+20261204T015648Z-sglang-M1-W2-r3,sglang,M1,W2,,,3,c,VALID,
+20261204T021050Z-vllm-M2-W3-r3,vllm,M2,W3,,,3,c,VALID,
+20261204T022331Z-sglang-M2-W3-r3,sglang,M2,W3,,,3,c,VALID,
+20261204T023157Z-vllm-M2-W1-r3,vllm,M2,W1,,,3,c,VALID,
+20261204T024713Z-sglang-M2-W1-r3,sglang,M2,W1,,,3,c,VALID,
+20261204T030314Z-vllm-M2-W2-r3,vllm,M2,W2,,,3,c,VALID,
+20261204T033549Z-sglang-M2-W2-r3,sglang,M2,W2,,,3,c,VALID,
+20261205T163108Z-vllm-M1-W1-r1,vllm,M1,W1,,,1,rate,VALID,
+20261205T164356Z-sglang-M1-W1-r1,sglang,M1,W1,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261205T172801Z-sglang-M1-W1-r1,sglang,M1,W1,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261205T180228Z-sglang-M1-W1-r1,sglang,M1,W1,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261205T205754Z-sglang-M1-W1-r1,sglang,M1,W1,,,1,rate,VALID,
+20261205T212838Z-vllm-M1-W2-r1,vllm,M1,W2,,,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261205T220458Z-vllm-M1-W2-r1,vllm,M1,W2,,,1,rate,VALID,
+20261205T223227Z-sglang-M1-W2-r1,sglang,M1,W2,,,1,rate,VALID,
+20261205T225734Z-vllm-M2-W1-r1,vllm,M2,W1,,,1,rate,VALID,
+20261205T232725Z-sglang-M2-W1-r1,sglang,M2,W1,,,1,rate,VALID,
+20261205T235718Z-vllm-M2-W2-r1,vllm,M2,W2,,,1,rate,VALID,
+20261206T010525Z-sglang-M2-W2-r1,sglang,M2,W2,,,1,rate,VALID,
+20261206T021456Z-sglang-M1-W1-r2,sglang,M1,W1,,,2,rate,VALID,
+20261206T022647Z-vllm-M1-W1-r2,vllm,M1,W1,,,2,rate,VALID,
+20261206T024221Z-sglang-M1-W2-r2,sglang,M1,W2,,,2,rate,VALID,
+20261206T030717Z-vllm-M1-W2-r2,vllm,M1,W2,,,2,rate,VALID,
+20261206T033212Z-sglang-M2-W1-r2,sglang,M2,W1,,,2,rate,VALID,
+20261206T040236Z-vllm-M2-W1-r2,vllm,M2,W1,,,2,rate,VALID,
+20261206T043227Z-sglang-M2-W2-r2,sglang,M2,W2,,,2,rate,VALID,
+20261206T054058Z-vllm-M2-W2-r2,vllm,M2,W2,,,2,rate,VALID,
+20261206T064905Z-vllm-M1-W1-r3,vllm,M1,W1,,,3,rate,VALID,
+20261206T070105Z-sglang-M1-W1-r3,sglang,M1,W1,,,3,rate,VALID,
+20261206T071258Z-vllm-M1-W2-r3,vllm,M1,W2,,,3,rate,VALID,
+20261206T073755Z-sglang-M1-W2-r3,sglang,M1,W2,,,3,rate,VALID,
+20261206T080554Z-vllm-M2-W1-r3,vllm,M2,W1,,,3,rate,VALID,
+20261206T083541Z-sglang-M2-W1-r3,sglang,M2,W1,,,3,rate,VALID,
+20261206T090529Z-vllm-M2-W2-r3,vllm,M2,W2,,,3,rate,VALID,
+20261206T101330Z-sglang-M2-W2-r3,sglang,M2,W2,,,3,rate,VALID,
+20261207T215407Z-vllm-M2-W1-E4-default-r1,vllm,M2,W1,E4,default,1,c,VALID,
+20261207T221842Z-sglang-M2-W1-E4-default-r1,sglang,M2,W1,E4,default,1,c,VALID,
+20261207T223542Z-vllm-M2-W1-E4-kv-4224-r1,vllm,M2,W1,E4,kv-4224,1,c,VALID,
+20261207T225507Z-sglang-M2-W1-E4-kv-4224-r1,sglang,M2,W1,E4,kv-4224,1,c,VALID,
+20261207T231204Z-vllm-M2-W1-E4-maxseqs-15-r1,vllm,M2,W1,E4,maxseqs-15,1,c,VALID,
+20261207T232604Z-sglang-M2-W1-E4-maxseqs-15-r1,sglang,M2,W1,E4,maxseqs-15,1,c,VALID,
+20261207T234141Z-vllm-M2-W1-E4-chunk-1024-r1,vllm,M2,W1,E4,chunk-1024,1,c,VALID,
+20261207T235638Z-sglang-M2-W1-E4-chunk-1024-r1,sglang,M2,W1,E4,chunk-1024,1,c,VALID,
+20261208T001325Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
+20261208T003240Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
+20261208T004821Z-sglang-M2-W1-E4-chunk-4096-r1,sglang,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
+20261208T010757Z-sglang-M2-W1-E4-chunk-4096-r1,sglang,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
+20261208T012950Z-vllm-M2-W1-E4-graphs-8-r1,vllm,M2,W1,E4,graphs-8,1,c,VALID,
+20261208T014545Z-sglang-M2-W1-E4-graphs-64-r1,sglang,M2,W1,E4,graphs-64,1,c,INVALID,7_no_spill
+20261208T020131Z-sglang-M2-W1-E4-graphs-64-r1,sglang,M2,W1,E4,graphs-64,1,c,INVALID,7_no_spill
+20261208T021623Z-vllm-M2-W1-E4-attn-flashinfer-r1,vllm,M2,W1,E4,attn-flashinfer,1,c,INVALID,7_no_spill
+20261208T023138Z-vllm-M2-W1-E4-attn-flashinfer-r1,vllm,M2,W1,E4,attn-flashinfer,1,c,INVALID,7_no_spill
+20261208T024728Z-vllm-M2-W1-E4-fp8-kv-r1,vllm,M2,W1,E4,fp8-kv,1,c,INVALID,7_no_spill
+20261208T030255Z-vllm-M2-W1-E4-fp8-kv-r1,vllm,M2,W1,E4,fp8-kv,1,c,INVALID,7_no_spill
+20261208T031737Z-sglang-M2-W1-E4-fp8-kv-r1,sglang,M2,W1,E4,fp8-kv,1,c,VALID,
+20261208T033407Z-vllm-M2-W4-E5-default-r1,vllm,M2,W4,E5,default,1,c,VALID,
+20261208T034529Z-sglang-M2-W4-E5-default-r1,sglang,M2,W4,E5,default,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261208T034711Z-sglang-M2-W4-E5-default-r1,sglang,M2,W4,E5,default,1,c,VALID,
+20261208T035705Z-vllm-M2-W4-E5-prefix-off-r1,vllm,M2,W4,E5,prefix-off,1,c,VALID,
+20261208T041627Z-sglang-M2-W4-E5-prefix-off-r1,sglang,M2,W4,E5,prefix-off,1,c,VALID,
+20261208T043759Z-sglang-M2-W1-E4-fp8-kv-r2,sglang,M2,W1,E4,fp8-kv,2,c,VALID,
+20261208T045316Z-vllm-M2-W1-E4-graphs-8-r2,vllm,M2,W1,E4,graphs-8,2,c,VALID,
+20261208T050810Z-vllm-M2-W1-E4-chunk-4096-r2,vllm,M2,W1,E4,chunk-4096,2,c,VALID,
+20261208T052358Z-sglang-M2-W1-E4-chunk-1024-r2,sglang,M2,W1,E4,chunk-1024,2,c,VALID,
+20261208T053950Z-vllm-M2-W1-E4-chunk-1024-r2,vllm,M2,W1,E4,chunk-1024,2,c,VALID,
+20261208T055433Z-sglang-M2-W1-E4-maxseqs-15-r2,sglang,M2,W1,E4,maxseqs-15,2,c,VALID,
+20261208T060921Z-vllm-M2-W1-E4-maxseqs-15-r2,vllm,M2,W1,E4,maxseqs-15,2,c,VALID,
+20261208T062314Z-sglang-M2-W1-E4-kv-4224-r2,sglang,M2,W1,E4,kv-4224,2,c,VALID,
+20261208T063928Z-vllm-M2-W1-E4-kv-4224-r2,vllm,M2,W1,E4,kv-4224,2,c,VALID,
+20261208T065612Z-sglang-M2-W1-E4-default-r2,sglang,M2,W1,E4,default,2,c,VALID,
+20261208T071054Z-vllm-M2-W1-E4-default-r2,vllm,M2,W1,E4,default,2,c,VALID,
+20261208T072522Z-sglang-M2-W4-E5-prefix-off-r2,sglang,M2,W4,E5,prefix-off,2,c,VALID,
+20261208T074519Z-vllm-M2-W4-E5-prefix-off-r2,vllm,M2,W4,E5,prefix-off,2,c,VALID,
+20261208T081926Z-sglang-M2-W4-E5-default-r2,sglang,M2,W4,E5,default,2,c,VALID,
+20261208T083122Z-vllm-M2-W4-E5-default-r2,vllm,M2,W4,E5,default,2,c,VALID,
+20261208T092940Z-vllm-M2-W1-E4-default-r3,vllm,M2,W1,E4,default,3,c,VALID,
+20261208T094428Z-sglang-M2-W1-E4-default-r3,sglang,M2,W1,E4,default,3,c,VALID,
+20261208T095932Z-vllm-M2-W1-E4-kv-4224-r3,vllm,M2,W1,E4,kv-4224,3,c,VALID,
+20261208T101850Z-sglang-M2-W1-E4-kv-4224-r3,sglang,M2,W1,E4,kv-4224,3,c,VALID,
+20261208T103501Z-vllm-M2-W1-E4-maxseqs-15-r3,vllm,M2,W1,E4,maxseqs-15,3,c,VALID,
+20261208T104849Z-sglang-M2-W1-E4-maxseqs-15-r3,sglang,M2,W1,E4,maxseqs-15,3,c,VALID,
+20261208T110333Z-vllm-M2-W1-E4-chunk-1024-r3,vllm,M2,W1,E4,chunk-1024,3,c,VALID,
+20261208T111813Z-sglang-M2-W1-E4-chunk-1024-r3,sglang,M2,W1,E4,chunk-1024,3,c,VALID,
+20261208T113244Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,M2,W1,E4,chunk-4096,3,c,INVALID,7_no_spill
+20261208T114815Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,M2,W1,E4,chunk-4096,3,c,INVALID,7_no_spill
+20261208T120254Z-vllm-M2-W1-E4-graphs-8-r3,vllm,M2,W1,E4,graphs-8,3,c,VALID,
+20261208T121723Z-sglang-M2-W1-E4-fp8-kv-r3,sglang,M2,W1,E4,fp8-kv,3,c,VALID,
+20261208T123227Z-vllm-M2-W4-E5-default-r3,vllm,M2,W4,E5,default,3,c,VALID,
+20261208T124116Z-sglang-M2-W4-E5-default-r3,sglang,M2,W4,E5,default,3,c,VALID,
+20261208T125006Z-vllm-M2-W4-E5-prefix-off-r3,vllm,M2,W4,E5,prefix-off,3,c,VALID,
+20261208T130859Z-sglang-M2-W4-E5-prefix-off-r3,sglang,M2,W4,E5,prefix-off,3,c,VALID,
+20261208T132853Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
+20261208T134318Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill

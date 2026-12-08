@@ -1,0 +1,169 @@
+kind,label,a_stack,a_knob,b_stack,b_knob,concurrency,metric,a,b,n_a,n_b,ratio,better,status
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,output_tok_per_s,52.48,67.91,3,3,1.2940167682926829,none,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,ttft_ms_p50,605.507,81.955,3,3,7.388286254651943,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,ttft_ms_p99,704.087,93.367,3,3,7.541069114355179,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,tpot_ms_p50,14.474,14.234,3,3,1.0168610369537727,none,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,tpot_ms_p99,15.088,15.038,3,3,1.0033249102274238,none,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,1,goodput_req_per_s,0.41,0.531,3,3,1.2951219512195122,none,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,output_tok_per_s,78.11,120.56,3,3,1.5434643451542696,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,ttft_ms_p50,1176.883,170.563,3,3,6.899990033008332,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,ttft_ms_p99,1349.219,307.945,3,3,4.381363555180308,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,tpot_ms_p50,17.403,15.638,3,3,1.11286609540862,none,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,tpot_ms_p99,21.076,16.45,3,3,1.2812158054711247,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,2,goodput_req_per_s,0.288,0.942,3,3,3.2708333333333335,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,output_tok_per_s,108.17,214.84,3,3,1.986132938892484,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,ttft_ms_p50,1958.428,312.635,3,3,6.264263438194701,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,ttft_ms_p99,2615.074,486.321,3,3,5.377259053176811,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,tpot_ms_p50,21.844,16.369,3,3,1.3344737002871283,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,tpot_ms_p99,32.392,18.279,3,3,1.7720881886317634,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,4,goodput_req_per_s,0.188,1.678,3,3,8.925531914893616,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,output_tok_per_s,122.24,361.69,3,3,2.958851439790576,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,ttft_ms_p50,2796.45,528.638,3,3,5.289914837752866,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,ttft_ms_p99,6804.066,697.203,3,3,9.759088816313183,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,tpot_ms_p50,38.456,17.987,3,3,2.13798854728415,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,tpot_ms_p99,44.107,20.264,3,3,2.1766186340307936,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,8,goodput_req_per_s,0.015,2.826,3,3,188.4,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,output_tok_per_s,120.92,502.26,3,3,4.153655309295401,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,ttft_ms_p50,12570.95,1169.907,3,3,10.74525581947967,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,ttft_ms_p99,14143.582,1293.049,3,3,10.938163982958109,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,tpot_ms_p50,38.841,23.579,3,3,1.6472708766275075,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,tpot_ms_p99,44.568,31.752,3,3,1.4036281179138321,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,16,goodput_req_per_s,0.007,1.716,3,3,245.14285714285714,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,output_tok_per_s,121.8,523.23,3,3,4.295812807881774,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,ttft_ms_p50,28195.035,1614.568,3,3,17.462897196030145,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,ttft_ms_p99,30736.285,2493.552,3,3,12.326306008457012,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,tpot_ms_p50,39.087,45.345,3,3,1.1601043825312762,a,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,tpot_ms_p99,45.152,74.116,3,3,1.6414776754075124,a,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,32,goodput_req_per_s,0.004,0.144,3,3,36.0,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,output_tok_per_s,121.44,482.73,3,3,3.9750494071146245,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,ttft_ms_p50,61703.104,9544.441,3,3,6.46482114562812,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,ttft_ms_p99,65063.021,12393.523,3,3,5.249759975432329,b,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,tpot_ms_p50,38.969,53.595,3,3,1.3753239754676794,a,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,tpot_ms_p99,45.829,103.003,3,3,2.2475506775186016,a,compared
+vs default,vLLM prefix-off vs vLLM default,vllm,prefix-off,vllm,default,64,goodput_req_per_s,0.004,0.0,3,3,,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,output_tok_per_s,49.29,68.08,3,3,1.3812132278352607,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,ttft_ms_p50,738.745,83.189,3,3,8.880320715479211,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,ttft_ms_p99,788.529,88.191,3,3,8.94115045752968,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,tpot_ms_p50,14.535,14.176,3,3,1.0253244920993227,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,tpot_ms_p99,15.77,14.609,3,3,1.0794715586282428,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,1,goodput_req_per_s,0.385,0.532,3,3,1.3818181818181818,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,output_tok_per_s,74.93,124.64,3,3,1.663419191245162,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,ttft_ms_p50,1309.142,160.567,3,3,8.153244440015694,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,ttft_ms_p99,1591.095,296.168,3,3,5.372271818697496,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,tpot_ms_p50,15.718,14.93,3,3,1.0527796383121233,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,tpot_ms_p99,21.888,15.673,3,3,1.3965418235181524,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,2,goodput_req_per_s,0.093,0.974,3,3,10.473118279569892,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,output_tok_per_s,103.42,225.87,3,3,2.18400696190292,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,ttft_ms_p50,2517.952,314.28,3,3,8.011811123838617,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,ttft_ms_p99,3034.867,459.22,3,3,6.608743086102522,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,tpot_ms_p50,18.319,15.48,3,3,1.1833979328165374,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,tpot_ms_p99,33.741,17.398,3,3,1.9393608460742615,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,4,goodput_req_per_s,0.1,1.765,3,3,17.65,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,output_tok_per_s,118.59,379.02,3,3,3.1960536301543128,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,ttft_ms_p50,3879.685,618.963,3,3,6.268040254425547,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,ttft_ms_p99,9094.622,733.745,3,3,12.394799283129696,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,tpot_ms_p50,21.325,16.457,3,3,1.2958011788296773,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,tpot_ms_p99,41.538,20.847,3,3,1.9925169089077561,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,8,goodput_req_per_s,0.0,2.961,3,3,,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,output_tok_per_s,116.76,467.12,3,3,4.000685166152792,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,ttft_ms_p50,14399.959,1384.474,3,3,10.40103244986905,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,ttft_ms_p99,17069.187,1426.517,3,3,11.96563868499289,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,tpot_ms_p50,23.43,22.865,3,3,1.0247102558495518,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,tpot_ms_p99,42.367,34.553,3,3,1.2261453419384714,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,16,goodput_req_per_s,0.007,0.285,3,3,40.71428571428571,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,output_tok_per_s,117.18,555.13,3,3,4.737412527735108,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,ttft_ms_p50,30153.278,2086.658,3,3,14.450512733758957,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,ttft_ms_p99,35525.5,6524.202,3,3,5.445187012909778,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,tpot_ms_p50,23.47,33.339,3,3,1.4204942479761398,a,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,tpot_ms_p99,42.159,44.607,3,3,1.0580658934035438,none,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,32,goodput_req_per_s,0.004,0.366,3,3,91.5,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,output_tok_per_s,117.31,561.46,3,3,4.7861222402182255,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,ttft_ms_p50,66488.904,7962.495,3,3,8.350260062957652,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,ttft_ms_p99,69387.04,13150.967,3,3,5.276192997822897,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,tpot_ms_p50,25.17,36.252,3,3,1.4402860548271752,a,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,tpot_ms_p99,42.185,37.264,3,3,1.132057750107342,b,compared
+vs default,SGLang prefix-off vs SGLang default,sglang,prefix-off,sglang,default,64,goodput_req_per_s,0.004,0.017,3,3,4.25,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,output_tok_per_s,67.91,68.08,3,3,1.0025033132086585,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,ttft_ms_p50,81.955,83.189,3,3,1.0150570434994814,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,ttft_ms_p99,93.367,88.191,3,3,1.0586907961129821,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,tpot_ms_p50,14.234,14.176,3,3,1.0040914221218962,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,tpot_ms_p99,15.038,14.609,3,3,1.029365459648162,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,1,goodput_req_per_s,0.531,0.532,3,3,1.0018832391713748,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,output_tok_per_s,120.56,124.64,3,3,1.0338420703384208,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,ttft_ms_p50,170.563,160.567,3,3,1.062254386019543,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,ttft_ms_p99,307.945,296.168,3,3,1.0397645930687986,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,tpot_ms_p50,15.638,14.93,3,3,1.047421299397187,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,tpot_ms_p99,16.45,15.673,3,3,1.0495757034390352,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,2,goodput_req_per_s,0.942,0.974,3,3,1.0339702760084926,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,output_tok_per_s,214.84,225.87,3,3,1.0513405324892944,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,ttft_ms_p50,312.635,314.28,3,3,1.0052617269339645,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,ttft_ms_p99,486.321,459.22,3,3,1.059015286790645,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,tpot_ms_p50,16.369,15.48,3,3,1.0574289405684754,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,tpot_ms_p99,18.279,17.398,3,3,1.0506380043683181,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,4,goodput_req_per_s,1.678,1.765,3,3,1.0518474374255065,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,output_tok_per_s,361.69,379.02,3,3,1.0479139594680527,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,ttft_ms_p50,528.638,618.963,3,3,1.1708636155554462,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,ttft_ms_p99,697.203,733.745,3,3,1.0524122816453745,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,tpot_ms_p50,17.987,16.457,3,3,1.0929695570274045,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,tpot_ms_p99,20.264,20.847,3,3,1.028770232925385,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,8,goodput_req_per_s,2.826,2.961,3,3,1.0477707006369426,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,output_tok_per_s,502.26,467.12,3,3,1.0752269224182223,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,ttft_ms_p50,1169.907,1384.474,3,3,1.1834051766507936,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,ttft_ms_p99,1293.049,1426.517,3,3,1.1032195995666059,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,tpot_ms_p50,23.579,22.865,3,3,1.0312267657992567,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,tpot_ms_p99,31.752,34.553,3,3,1.088214915595868,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,16,goodput_req_per_s,1.716,0.285,3,3,6.021052631578947,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,output_tok_per_s,523.23,555.13,3,3,1.0609674521720849,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,ttft_ms_p50,1614.568,2086.658,3,3,1.29239400260627,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,ttft_ms_p99,2493.552,6524.202,3,3,2.6164290939190358,a,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,tpot_ms_p50,45.345,33.339,3,3,1.3601187798074328,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,tpot_ms_p99,74.116,44.607,3,3,1.6615329432600265,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,32,goodput_req_per_s,0.144,0.366,3,3,2.541666666666667,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,output_tok_per_s,482.73,561.46,3,3,1.1630932405278314,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,ttft_ms_p50,9544.441,7962.495,3,3,1.1986746616481392,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,ttft_ms_p99,12393.523,13150.967,3,3,1.0611161168620094,none,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,tpot_ms_p50,53.595,36.252,3,3,1.4784011916583912,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,tpot_ms_p99,103.003,37.264,3,3,2.764142335766423,b,compared
+vLLM vs SGLang,vLLM default vs SGLang default,vllm,default,sglang,default,64,goodput_req_per_s,0.0,0.017,3,3,,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,output_tok_per_s,52.48,49.29,3,3,1.0647190099411645,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,ttft_ms_p50,605.507,738.745,3,3,1.2200436989167756,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,ttft_ms_p99,704.087,788.529,3,3,1.119931201683883,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,tpot_ms_p50,14.474,14.535,3,3,1.0042144535028326,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,tpot_ms_p99,15.088,15.77,3,3,1.045201484623542,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,1,goodput_req_per_s,0.41,0.385,3,3,1.0649350649350648,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,output_tok_per_s,78.11,74.93,3,3,1.0424396103029494,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,ttft_ms_p50,1176.883,1309.142,3,3,1.1123807549263607,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,ttft_ms_p99,1349.219,1591.095,3,3,1.1792711190696248,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,tpot_ms_p50,17.403,15.718,3,3,1.1072019340883064,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,tpot_ms_p99,21.076,21.888,3,3,1.0385272347694061,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,2,goodput_req_per_s,0.288,0.093,3,3,3.096774193548387,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,output_tok_per_s,108.17,103.42,3,3,1.0459292206536452,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,ttft_ms_p50,1958.428,2517.952,3,3,1.2857005720914938,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,ttft_ms_p99,2615.074,3034.867,3,3,1.1605281533142084,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,tpot_ms_p50,21.844,18.319,3,3,1.1924231672034502,b,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,tpot_ms_p99,32.392,33.741,3,3,1.0416460854531981,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,4,goodput_req_per_s,0.188,0.1,3,3,1.88,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,output_tok_per_s,122.24,118.59,3,3,1.030778311830677,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,ttft_ms_p50,2796.45,3879.685,3,3,1.3873607609647947,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,ttft_ms_p99,6804.066,9094.622,3,3,1.3366451765753007,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,tpot_ms_p50,38.456,21.325,3,3,1.8033294255568584,b,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,tpot_ms_p99,44.107,41.538,3,3,1.0618469834850017,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,8,goodput_req_per_s,0.015,0.0,3,3,,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,output_tok_per_s,120.92,116.76,3,3,1.0356286399451866,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,ttft_ms_p50,12570.95,14399.959,3,3,1.1454948909986915,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,ttft_ms_p99,14143.582,17069.187,3,3,1.2068503579927632,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,tpot_ms_p50,38.841,23.43,3,3,1.6577464788732394,b,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,tpot_ms_p99,44.568,42.367,3,3,1.0519508107725353,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,16,goodput_req_per_s,0.007,0.007,3,3,1.0,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,output_tok_per_s,121.8,117.18,3,3,1.0394265232974909,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,ttft_ms_p50,28195.035,30153.278,3,3,1.0694534693785624,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,ttft_ms_p99,30736.285,35525.5,3,3,1.1558163258832355,a,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,tpot_ms_p50,39.087,23.47,3,3,1.6654026416702175,b,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,tpot_ms_p99,45.152,42.159,3,3,1.0709931449986954,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,32,goodput_req_per_s,0.004,0.004,3,3,1.0,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,output_tok_per_s,121.44,117.31,3,3,1.0352058648026596,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,ttft_ms_p50,61703.104,66488.904,3,3,1.0775617382230884,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,ttft_ms_p99,65063.021,69387.04,3,3,1.0664589337159736,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,tpot_ms_p50,38.969,25.17,3,3,1.5482320222487087,b,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,tpot_ms_p99,45.829,42.185,3,3,1.0863814151949744,none,compared
+vLLM vs SGLang,vLLM prefix-off vs SGLang prefix-off,vllm,prefix-off,sglang,prefix-off,64,goodput_req_per_s,0.004,0.004,3,3,1.0,none,compared

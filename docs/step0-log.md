@@ -1414,3 +1414,531 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
   - Before staging, it checks that the default commands equal v1.2's, that the generator reproduces the order from the committed data/raw, that `--contingent` lists nothing, and that the E1–E3 outputs are unchanged. It stops on any unexpected repo state or any knob run in data/raw.
   - Tested end to end at 17:43 on a throwaway local clone (`/tmp/cdr-home`, dummy identity, removed afterwards): all checks passed, the commit and tag were made, and the tree was clean after. The real repo was untouched (still 7e4ce04 with the 6 expected changes).
   - **Not run on the real repo: waiting for the user's go-ahead.**
+
+### 2026-12-07 17:50: PROTOCOL v1.3 committed and tagged (user: "Yes, commit")
+
+- `diag/commit-e4e5-prereg.sh` ran on the real repo with the global git identity. Every check passed: the default commands equal v1.2's on all 4 pairs; the generator reproduces `runs/order-e4e5.txt` (49 lines, sha256 `edbcd165…`) from the committed data/raw; `--contingent` lists nothing; and the E1–E3 outputs are unchanged.
+- **Commit `dea919e`** "PROTOCOL v1.3: pre-register E4 (server knobs) and E5 (prefix caching)", 17 files, on 7e4ce04. **Tag `protocol-v1.3`** points at it. Local only: there is no remote, nothing was pushed, and there are no attribution lines.
+- Checked afterwards: the tree is clean; PROTOCOL, the order, the generator, the checker, the commit script and the log equal the workspace copies; data/raw is unchanged, with no knob runs.
+- Next: the 49 E4/E5 runs (`run-order.ps1 -Order runs\order-e4e5.txt`), when the user says so.
+
+### 2026-12-07 19:00: #7 write-up drafted (E0–E3); nothing committed or published
+
+- User: "Schedule the runs for later and instead let's work on something that doesn't require my gpu and laptop under minimal use please". Answers: the 49 E4/E5 runs are "Not scheduled yet"; the work is the "#7 write-up draft". No GPU use since.
+- New in the workspace, not in the repo:
+  - `writeup/README-draft.md`, the worklog README, following PROTOCOL section 12;
+  - `writeup/post-draft.md`, the blog post;
+  - `writeup/notes.md`: where every number comes from, the corrections, and a pre-publish checklist;
+  - `writeup/checks/`: 4 read-only check scripts.
+- Number check: every number in both drafts is either a whole token in `e0.md`–`e3.md` or PROTOCOL, or derived and recomputed by script from the committed tables. Every comparison claim was checked against all non-tie Δ cells in `e2.md` and `e3.md`. Seven corrections:
+  - v1 ceiling 98.9–102.6 % (was rounded to 99–103);
+  - SM clock drop 23–38 % (was 24–38);
+  - M1's SM clock drop 23–24 % (was "about 24");
+  - M1 RAG goodput 1.103× (was 1.10×);
+  - vLLM's M1 chat goodput past 2.5 req/s qualified (it falls at 4.4);
+  - vLLM's other two E2 goodput wins added;
+  - vLLM's 1.12× at 1.4 req/s on 7B chat added.
+- Privacy finding for publishing, the user's decision (counts only; nothing changed):
+  - the user's personal email is on every commit;
+  - the username is in 209 tracked files, including all 128 in `data/raw` (never edited);
+  - the computer name is in 3 files.
+- Repo untouched: `dea919e`, clean.
+
+### 2026-12-07 19:22–20:12: no-GPU work (E4/E5 analysis code, MI300X plan, E6 draft, teardown offer and prospect list); nothing committed
+
+- User: "Let's go in the order of 1,2,3,4". No GPU use, no downloads, no commits.
+- Repo still `dea919e`, clean.
+- **E4/E5 analysis code**, written before the data:
+  - **Files** (in the workspace `analysis/`, which `run.sh` mirrors into the repo only when run there):
+    - new: `e4.py`, `e5.py`, `plot_e4.py`, `plot_e5.py`;
+    - `collect.py` gains the `experiment` and `knob` columns v1.3 calls for, and marks KV-limited points at each run's
+      own KV size;
+    - also edited: `common.py`, `knobs.py`, `run.sh`.
+  - Stricter than v1.3, which only asks for the scripts "once the data exists".
+  - Smoke-tested on the plumbing-test runs, with outputs going to a scratch folder. No test numbers quoted.
+- **Found:** `weights.py` ignores `DERIVED_DIR` and writes `model-bytes.json` straight into the repo's `data/derived/`.
+  - The smoke test rewrote it at 19:34 with identical bytes: `git status` is clean, and only the mtime changed.
+  - Fix before E4's analysis.
+- **MI300X part 2 plan:** `mi300x/PLAN.md`.
+  - Credit facts were checked today, with sources.
+  - The design pre-registers as v1.5.
+  - The budget is planned to 38 h at $2.59/h.
+  - Waiting on the user: requesting the credit, the larger model, and the concurrency range.
+- **E6 draft:** `e6/PROTOCOL-v1.4-draft.md`, `e6/extract.py`, `e6/e6.py`, `e6/test_e6.py`.
+  - Tested on synthetic traces: 90 ok, 0 FAIL.
+  - Waiting on the user: the 222 MB nsys CLI download, 8 runs or 24, trace storage outside git, and version numbering.
+- **GPU bet:**
+  - `gpu-bet/teardown-offer.md`: one page built from the report's offer terms. The name, contact and proof links are
+    placeholders.
+  - `gpu-bet/prospects.md`:
+    - 58 companies: (a) 24, (b) 14, (c) 12, (d) 8;
+    - fit: 11 High, 31 Medium, 16 Low;
+    - each has a public evidence link from today;
+    - nobody contacted; roughly 110–120 Firecrawl credits used.
+- **Still waiting on the user:**
+  - the E4/E5 launch time;
+  - the write-up's privacy decisions;
+  - the decisions above.
+
+### 2026-12-07 20:16: `weights.py` now honours `DERIVED_DIR` (user: "Yes, fix it")
+
+- **Change** (workspace `analysis/weights.py` only):
+  - the default output is `common.DERIVED / "model-bytes.json"`, the same definition every other script uses, in place
+    of a hard-coded `~/serving-worklog/data/derived/model-bytes.json`;
+  - a path given as the first argument still takes precedence;
+  - the docstring says so.
+- **No effect on `run.sh`:** it never sets `DERIVED_DIR`, and with it unset the path resolves to the same repo file.
+- **Checked in WSL:**
+  - with `DERIVED_DIR` set to a temp folder, the file was written there, byte-identical to the committed one (1,029
+    bytes);
+  - the repo copy's mtime didn't change;
+  - the explicit-argument path works;
+  - the repo is still `dea919e`, clean.
+- Not committed: it goes into the repo with the E4/E5 analysis code, on the user's OK.
+
+### 2026-12-07 20:26–20:51: MI300X harness ported to native Linux; CPU test 66/66 (user: "Yes, start the port")
+- **Where:** `mi300x/harness/`, workspace only.
+  - Nothing committed, `bench/` untouched, the repo is still `dea919e` and clean.
+  - Files:
+    - `run-linux.sh` (one run) and `servers-mi300x.sh`;
+    - `validate_linux.py` and `run_order.py` (resume, one re-run, credit meter, `--stop-after-uptime-h`);
+    - `amd_telemetry.py`, and `pins.json` + `pins.py` (a run refuses while any pin is TBD);
+    - `bootstrap.sh` (the VM's first hour) and `bandwidth.py`;
+    - `watchdog.sh`, `sync-to-vm.sh`, `pull-from-vm.sh`;
+    - `README.md` and `test/`.
+- **Design:**
+  - `amd-smi` at 1 Hz, kept raw (`telemetry-amd.jsonl`) and also written in nvidia-smi's CSV layout (`telemetry.csv`),
+    so `points.py` and `collect.py` run unchanged.
+  - Throttle mapping: any thermal violation → 0x40 and PROCHOT → 0x08 (both counted); PPT → 0x04 (recorded only, as on
+    the laptop).
+  - Servers run in Docker, pinned by digest and bound to 127.0.0.1.
+  - Validity:
+    - condition 7 becomes VRAM used < total − 1 GiB while measuring;
+    - out-of-memory and preemption log lines are reported, not decided on.
+  - The watchdog only logs by default: a powered-off VM may still bill.
+- **CPU test** (`test/run-cpu-test.sh`): a fake `amd-smi`, a fake `docker` and a stand-in server; the laptop's CPU only,
+  no GPU.
+  - Result: **66 ok, 0 FAIL**, 20:43–20:50 IST.
+  - Output in `~/mi300x-cputest/20261207T151329Z` (3 MB). Every number there is a test value.
+  - Covered:
+    - both `amd-smi` layouts, and a broken one refused;
+    - the throttle mapping and `pins.py`;
+    - `bootstrap.sh`, with CPU bandwidth and the KV probe;
+    - a 4-line order on both stacks: closed loop, open loop and the E5 knob. One run was made to fail; it was re-run
+      once and passed, and the resume started nothing;
+    - `points.py`, which matches the client's summary on every point;
+    - thermal and PPT bits, where `throttle_share` is 1.0 and the run stays VALID;
+    - the refusals: TBD pins (exit 2), wrong ROCm, a foreign process and a running container (exit 3), the gate timing
+      out (exit 4);
+    - VRAM headroom: INVALID on condition 7 only;
+    - `collect.py` on the test data;
+    - the watchdog in log mode.
+  - Afterwards the repo was still clean and `~/models` untouched.
+- **Not tested:**
+  - the sync and pull scripts (they need a VM);
+  - real image pulls, model downloads and the client venv;
+  - the real `amd-smi` JSON. `bootstrap.sh` checks it first and stops if a field is missing.
+- **Analysis changes needed before part 2 (listed in the README, not done):**
+  - `common.py`: the M3 constants and the raw path;
+  - `collect.py`: `kv_limited` from each run's own `kv_tokens`;
+  - `e1.py`: the bandwidth ceiling from step 0.
+- `mi300x/PLAN.md` now points at the harness. Item 4 (v1.5 and the order) waits on the user's decisions.
+
+### 2026-12-07 20:55–21:27: MI300X decisions recorded; M3 hybrid KV rule drafted and wired; CPU test 87/87
+- **Decisions (user, "Yes, decide now"):**
+  - M3 = **Qwen/Qwen3.8-27B, BF16** ("Qwen3.8-27B (Recommended)").
+  - Concurrency = **c = 1…64 as part 1, plus a c = 128, 256 run per E2 cell with `--num-requests 1024`** ("1–64 + a
+    high-c run (Recommended)").
+    - Order lines say it as `128,256/n1024`.
+    - The resume key's pattern is `c-n1024`, so the two runs of a cell resume separately.
+    - `client.py` is unchanged.
+  - Recorded in `mi300x/PLAN.md`, `harness/pins.json`, `harness/run_order.py` and the CPU test.
+  - The CPU test re-run after these changes: 67 ok, 0 FAIL.
+- **Hybrid KV rule (user: "draft the hybrid KV rule next"),** in `mi300x/hybrid-kv-rule.md`:
+  - **Why a new rule.** Read from the laptop's vLLM 0.34.0 and SGLang 1.0.0 source:
+    - vLLM keeps M3's tokens and per-sequence states in one shared page pool, sized by `--kv-cache-memory-bytes`.
+    - SGLang keeps two fixed pools: tokens and state slots. Its unified pool is opt-in (`--enable-unified-memory`).
+      By default the state pool gets 0.9 / 1.9 of the memory, and with the radix cache on a running request holds 3
+      state slots, so at most S // 3 requests run at once.
+    - So "the same N tokens" can't be set on vLLM.
+  - **The rule:** equal pool bytes.
+    - B = 90 % of the smaller default pool, from the step-0 probe. vLLM gets `--kv-cache-memory-bytes B`.
+    - SGLang gets `--max-total-tokens N --max-mamba-cache-size S`, in its own default split.
+    - The runtime difference between the two designs is measured, not equalized. Cells where c is above a stack's
+      logged running cap are flagged slot-limited.
+  - **Correction:** M3's state per sequence is **153,944,064 B (≈ 154 MB)**: 48 layers × (fp32 SSM 3,145,728 B + conv
+    61,440 B). The earlier ≈ 151 MB in PLAN.md counted the SSM state only. Both stacks read `mamba_ssm_dtype` from
+    the config.
+  - **Consequence to note:** SGLang's running cap S // 3 may bind in M3's c = 128 and 256 runs, and M3's E5 changes
+    capacity as well as caching work. The probe gives the real numbers.
+- **Wired into the harness** (workspace only, uncommitted):
+  - new `kv_rule.py`: bytes from config.json, both stacks' log lines, both rules;
+  - `bootstrap.sh`'s probe uses it, and stops if a log line is missing, if SGLang's logged pools differ from the config
+    arithmetic by more than 1 %, or if config.json's bytes differ from the pins;
+  - `servers-mi300x.sh` has a hybrid branch;
+  - `run-linux.sh` writes `kv_logged`, `kv_pool_bytes` and `state_slots` into run.json (vLLM's M3 runs:
+    `kv_tokens` null);
+  - `pins.json`: M3 has `hybrid`, the two byte sizes, and B, N, S as TBD; M2 has `hybrid: false`;
+  - `pins.py get` prints JSON booleans.
+- **CPU test** (`test/run-cpu-test.sh`): **87 ok, 0 FAIL**, 21:17–21:26 IST. Output in
+  `~/mi300x-cputest/20261207T154708Z` (4.1 MB). Every number there is a test value.
+  - New checks:
+    - `kv_rule.py` gives 57,344 B per token from M2's real config (part 1's figure);
+    - a fake M3-shaped config gives 65,536 B and 153,944,064 B;
+    - a layer type neither rule covers is refused, and the SGLang cross-check stops on wrong state bytes;
+    - the M3 probe's B, N, S equal a hand calculation (82,991,126,937 B; 632,064; 269);
+    - 3 M3 runs, all VALID, with the right flags on each stack, `kv_logged` as pinned, and the radix-off run's running
+      cap = S.
+  - Afterwards the repo was still `dea919e` and clean, and `~/models` untouched.
+- **Still to draft for v1.5:** `runs/order-mi300x.txt` and the analysis changes (listed in `harness/README.md`).
+  Requesting the AMD credit stays with the user.
+
+### 2026-12-07 21:30: M3's KV split decided (user: "Keep SGLang's split")
+- SGLang keeps its own default split of the M3 pool between tokens and state slots, even where its running cap
+  (S // 3 with the radix cache on) binds in the c = 128 and 256 runs. Those cells are reported as slot-limited, not
+  tuned away.
+- Recorded in `mi300x/hybrid-kv-rule.md` and `mi300x/PLAN.md`. No harness change: the wiring already did this.
+
+### 2026-12-07 21:32–21:45: MI300X run orders drafted (user: "draft the MI300X order file next")
+- **Generator:** `mi300x/harness/make_order_mi300x.py` writes three files into `mi300x/runs/`, the same output every
+  time. They go into the repo's `runs/` at pre-registration. Workspace only, nothing committed.
+- **Files and sequence:**
+
+  | Order | File | What | Runs |
+  |---|---|---|---|
+  | 1 | `order-mi300x-e1e2.txt` | E1 (W3, c = 1) and E2 (W1, W2, c = 1..64) for M2 and M3 | 36 |
+  | 2 | `order-mi300x-e2hc.txt` | E2's high-c runs: c = 128, 256 with `--num-requests 1024` | 24 |
+  | 3 | E3 | written on the VM from E2 | 24 |
+  | 4 | `order-mi300x-e5.txt` | E5: M3 × W4, prefix caching default and off | 12 |
+
+  - Total 96, as PLAN.md's budget.
+  - The high-c runs come before E3, because E3's ceiling uses both E2 runs of a cell.
+- **Rules,** as in part 1:
+  - 3 repeats, repeat-major;
+  - stacks r1 vllm → sglang, r2 sglang → vllm, r3 vllm → sglang;
+  - sweeps descend in r2, the high-c runs too;
+  - E1 and E2 keep part 1's cell order in every repeat, so the E1 + E2 file has part 1's layout with M2 and M3;
+  - E5's r2 also reverses the cell order (v1.3).
+- **Why separate files:** a budget cut skips whole blocks (first high-c, then E5, then M3's E3 lines), never part of a
+  cell or a repeat. Each file resumes on its own; run them one after another (`&&`).
+- **No time estimate** in the headers: nothing has run on an MI300X, so the pilot measures run length.
+- **Checked:**
+  - `run_order.py --dry-run` on all three: 36 + 24 + 12 lines, none malformed;
+  - the high-c lines pass `--num-requests 1024`, and the E5 lines set EXPERIMENT and KNOB;
+  - all 72 resume keys are unique across the files: 24 cells × 3 repeats.
+- **Also:** `sync-to-vm.sh` takes several order files (shellcheck clean, still untested without a VM). README and
+  PLAN.md updated.
+- **Still to do before pre-registration:**
+  - the analysis changes, including a part 2 `make_order_e3.py` that runs on the VM;
+  - a Docker version of E0, which runs outside the orders.
+
+### 2026-12-07 21:47–22:20: part 2 analysis changes drafted (user: "Analysis changes")
+- **What:** `PLATFORM=mi300x` in the workspace `analysis/`, so the same scripts read part 2's data:
+  - `data/raw-mi300x` → `data/derived-mi300x`;
+  - models M2 and M3; c up to 256;
+  - KV sizes per run (pins, `kv_logged`); the VM's own bandwidth and weight bytes from its step 0.
+  Workspace only, nothing committed; the repo is untouched at `dea919e`.
+- **Files:**
+  - `common.py`: the switch, `limits()` (KV-limited and slot-limited per point), `bandwidth()`;
+  - `collect.py`, `e2.py`: flags per stack, high-c cells, a check that no point is counted twice;
+  - `e1.py`: M3's state, 2 × 153,944,064 B read and written per step;
+  - `weights.py`: vision and MTP groups, left out of the bytes read per step; explicit models for the VM;
+  - `e3.py`: reads `runs/order-mi300x-e3.txt`;
+  - new `run-mi300x.sh`.
+- **Harness:**
+  - `make_order_e3_mi300x.py` (new) writes E3's order on the VM: it runs e2.py, then part 1's rule over both E2 runs
+    of a cell; `--models M2`, `--without-high-c`; it never replaces an existing order;
+  - `bootstrap.sh` writes `step0/model-bytes.json`;
+  - `sync-to-vm.sh` also copies the three committed analysis scripts;
+  - `pull-from-vm.sh` brings the orders back into `runs/` (new files only) and checks them.
+- **Part 1 unchanged:** all part 1 tables were rebuilt in a temp folder with `PLATFORM` unset: 14 outputs
+  byte-identical to the committed `data/derived`. `points.csv` and `runs.csv` differ only by the E4/E5 draft's two
+  empty columns, which predate this change.
+- **Tests:**
+  - `test_analysis_part2.py` (new): 28 ok, 0 FAIL. The E3 rates on synthetic E2 cells were worked out by hand first
+    (3.2, 4.3, 5.7, 7.7, 10, 14; 13, 17, 23, 31, 41, 55 with the high-c runs);
+  - `run-cpu-test.sh`: 100 ok, 0 FAIL (was 87; 13 new checks). New checks: weight bytes, two more stand-in runs (W3, and SGLang at c = 128 above its
+    logged cap 89), the part 2 collect/E1/E2 on them.
+  - These are test values, not measurements.
+- **Still to do for part 2's analysis:**
+  - E5's evidence lines for the VM, after the pilot shows ROCm's log lines;
+  - part 2's plots.
+- **A choice for v1.5:** E3's 200 requests per rate may last only seconds at MI300X's top rates. Keep 200, or set more
+  requests or a fixed duration for part 2.
+
+### 2026-12-08 00:50–01:25: E0 for the MI300X drafted (user: "Docker E0")
+- **What:** E0 on the VM, the Docker port of `e0/run-e0.sh`. Workspace only, nothing committed; the repo is untouched
+  at `dea919e`.
+- **Same as part 1:**
+  - the 20 prompts and `e0/chat_client.py`, unchanged (copied to the VM from the repo by `sync-to-vm.sh`);
+  - the order: M2 vLLM, M2 SGLang, M3 SGLang, M3 vLLM;
+  - the skip rule for a resumed E0, and `--test` (the first model, both stacks, 2 prompts);
+  - no cooldown gate and no telemetry.
+- **New files:**
+  - `mi300x/harness/run-e0-mi300x.sh`: preflight as `run-linux.sh` (repeated while the GPU settles, as `run-e0.sh`),
+    the servers in Docker with the frozen commands, `run.json` with image, pins, `kv_logged` and hashes;
+  - `mi300x/harness/e0_template.py`: the template lengths, computed on the VM in a CPU-only container of the vLLM image,
+    because M3 isn't on the laptop. On M2 it gives part 1's committed lengths, all 20.
+- **A risk found and handled:** `watchdog.sh` acts once an order's state file has said "ended" for 30 min, so it could
+  have stopped the VM in the middle of E0. E0 now writes the same state file, and refuses to start while an order runs.
+- **Changed:**
+  - `analysis/e0.py`: `PLATFORM=mi300x` reads `data/e0-mi300x`, takes the template lengths from each run's
+    `template.json`, applies the `<think>` check to M3 as well as M1, and reports a model with no run (exit 1). Part 1's
+    `e0.csv` and `e0.md` come out byte-identical;
+  - `analysis/run-mi300x.sh` runs `e0.py` once `data/e0-mi300x` exists;
+  - `sync-to-vm.sh` and `pull-from-vm.sh` carry E0's files and data;
+  - the CPU test's stand-in server has a chat endpoint.
+- **Tests:** `run-cpu-test.sh`: 118 ok, 0 FAIL (100 before + 18 for E0). The 18 new checks cover:
+  - `--test`, the full E0 and a resume;
+  - a near tie and an "investigate" case scripted into the stand-in;
+  - refusals while an order runs and with another container up;
+  - `e0.py` catching an untemplated prompt count, `<think>` in an M3 reply, and stacks that disagree on a template
+    length;
+  - M2 alone.
+  These are test values, not measurements.
+- **Not tested until the VM:** the real images' `python3` entry point and transformers, M3's real chat template (it is
+  a vision-language model), and both stacks' chat endpoints on ROCm.
+
+### 2026-12-08 01:25–01:57: E3's requests per rate on the MI300X decided (user: "120 s minimum")
+- **What:** v1.5's choice of how many requests each E3 rate gets on the VM. Workspace only, nothing committed; the repo
+  is untouched at `dea919e`.
+- **The problem:** part 1 gives every rate 200 requests. Goodput counts from first send to last finish, and the last
+  requests drain for about one request lifetime after the final arrival. At MI300X's rates (tens of req/s if E2 says
+  so), 200 requests would be seconds of arrivals, the tail a large share of the point, and the goodput capped by the
+  point's length: at 20 req/s, 10 s of arrivals and a ~5 s tail cap it near 13 req/s.
+- **Part 1's evidence** (read-only, from `data/derived/points.csv` and `data/raw/*/requests.jsonl`; nothing written):
+  - 144 VALID rate points; the best-goodput points lasted 60–694 s, 9.8–161 request lifetimes;
+  - the drain tail was 0.4–6.8 % of each best-goodput point (median 2.5 %, max 33.3 % over all points);
+  - 20 of 48 (model, workload, stack, rate) cells differ by ≥ 0.10 in SLO share between a point's first and last
+    quarter: 14 with the first quarter better, 6 with the last (corrected 02:10: first written as "far more
+    often" in the first quarter). So a point's length changes what it measures.
+- **Decision (user):** N = max(200, ⌈120 s × the top rate⌉) per model × workload, the same for
+  every rate, stack and repeat (the client takes one `--num-requests` per run). Part 1's 200 stays where it already
+  lasts 120 s at the top rate.
+- **Cost:** where N is above 200, an E3 run measures for about 20–31 min (part 1's rate spans, 2.4–4.9×); all 24 E3
+  runs about 8–12 h of measurement, against the ~6 h `mi300x/PLAN.md` first assumed. With a guessed 5 min of load
+  per run, the total estimate moves from about 22–24 h to about 26–32 h of the 38 h; the pilot decides, and the
+  pre-registered cuts apply.
+- **Changed:**
+  - `mi300x/harness/make_order_e3_mi300x.py`: `n_requests()`, N in the header and the summary, `rate:<list>/n<N>`
+    where N is above 200, the estimate at N;
+  - `mi300x/harness/run_order.py`: docstrings only (it already passed `/n<N>` as `--num-requests`);
+  - `analysis/e3.py`: each cell's N from the order, a stop if a run's count differs, the counts named in the text,
+    `E3_ORDER` for the test. Part 1's 4 E3 outputs come out byte-identical;
+  - `mi300x/PLAN.md`, `mi300x/harness/README.md`: the decision, its reason and its cost.
+- **Tests:** `test_analysis_part2.py` 35 ok, 0 FAIL (N at seven top rates, the header, `/n6600` parsed into
+  `--num-requests 6600`, the cut and `--without-high-c` orders); `run-cpu-test.sh`: 120 ok, 0 FAIL (an E3 line with `/n30`
+  in the test order; `e3.py` on a matching and a mismatching order). These are test values, not measurements.
+- **Still for v1.5's text:** this change and its reason, recorded as a protocol change from part 1.
+
+### 2026-12-08 01:58–02:15: PROTOCOL v1.5 text drafted (user: "PROTOCOL v1.5 text")
+- **What:** `mi300x/PROTOCOL-v1.5-draft.md`, the text that goes into the repo's `PROTOCOL.md` when part 2 is
+  pre-registered. It holds a new status line, a new section 10 with part 2's whole design (platform, stacks, models,
+  KV rules, load, telemetry, experiments, order, gate, validity, data layout, analysis, budget, step 0,
+  pre-registration), and a section 13 entry that lists each change from part 1 with its reason. Workspace only,
+  nothing committed; the repo is untouched at `dea919e`.
+- **Six decisions for the user are listed at its top:**
+  1. the version number;
+  2. what is fixed before activation and what at step 0;
+  3. how the budget cuts are decided;
+  4. the native-client cross-check on the VM;
+  5. vLLM's memory fraction;
+  6. the uptime limit and cells left short.
+- **Gaps found while writing it:**
+  - PLAN's "if the pilot projects past 32 h" never said what the pilot runs or how the projection is made. The draft
+    proposes 6 `--test` runs plus E0's `--test`, and two scripted checkpoints: after E1 + E2, and after E3's order is
+    written. The script isn't written.
+  - The harness pins vLLM's `--gpu-memory-utilization` at 0.9 in the KV probe and every run, with nothing measured
+    behind it. vLLM 0.34.0's own default is 1.0 with its extensible KV cache and 0.92 otherwise (`vllm/config/cache.py`).
+  - Section 4's cross-check "for each stack version" was not ported.
+  - NUMA balancing is set only if asked, pending AMD's guide.
+- **Two figures corrected,** in the E3 entry above, PLAN.md and the draft, after re-running the read-only scripts on
+  part 1's data:
+  - the first-vs-last-quarter SLO drift is 14 cells one way and 6 the other, not "far more often" in the first
+    quarter;
+  - with part 1's measured tails (2.5–5.4 s at its best points), a 120 s point's tail is about 2–4 %, not "3–5 %".
+- **Also:** `make_order_mi300x.py`'s docstring no longer says E3's order is "not done". The three orders regenerate
+  byte-identical.
+
+### 2026-12-08 02:15–03:13: v1.5's six decisions built and CPU-tested (user: "Take all six")
+- **What:** all six of the PROTOCOL v1.5 draft's recommendations, built in the workspace. Nothing committed; the repo
+  is untouched at `dea919e`.
+  1. The version number goes by commit order; the "v1.5" labels stay until the commit.
+  2. Two-stage pins: image digests and model revisions go into the commit. `pins.py fill <step0>` fills the measured
+     pins at step 0 by rule and refuses, writing nothing, on another digest, revision or sensor, or a pin already set
+     to another value. `sync-to-vm.sh` copies only clean, committed files.
+  3. `harness/budget_check.py` (stages `pilot`, `after-e2`, `before-e3`; decisions kept in `budget.json`, never
+     recomputed), `harness/chain-mi300x.sh` and the pilot order `runs/order-mi300x-pilot.txt` (6 runs). Cut order:
+     high-c, then E5, then M3's E3. The line is credit − 6 h.
+  4. The native-client cross-check, ported: `run-linux.sh` `CROSSCHECK=1` and `harness/crosscheck-mi300x.sh`. Part 1's
+     `bench/crosscheck.py` is unchanged. It checks our client and doesn't gate the data: a FAIL, or a native client
+     that can't run, is reported (exit 1 or 3) and the pilot goes on.
+  5. vLLM's `--gpu-memory-utilization` is left unset in the servers and the KV probe.
+  6. Uptime limit H = credit hours − 2 h − hours used before a reboot (`CREDIT_H`, `HOURS_BEFORE_BOOT`).
+     `common.short()` marks cells with fewer than 3 VALID repeats in E1, E2 and E3 as short, and section 8's rule
+     isn't applied to them.
+- **Found while building it:**
+  - E3 is about as long with the high-c runs as without them: N = max(200, ⌈120 s × top rate⌉) scales with the top
+    rate, so the unit test now checks "differs, about as long".
+  - The stand-in server sent its usage chunk (`choices: []`) on every stream, and SGLang's native client crashed on
+    it with an IndexError. It now sends usage only when the request asks for it (`stream_options.include_usage`), as
+    the real servers do.
+  - At a 2 ms fake token delay our after-run read 20 % slow, which is noise on a CPU stand-in. The cross-check
+    section of the CPU test runs at 20 ms.
+  - A first full CPU-test run stopped at section 3 because the test script was edited while it ran (bash reads a
+    script as it goes). Rerun without touching it.
+- **Tests:** `test_analysis_part2.py` 56 ok, 0 FAIL (budget checks at every stage, short cells); `run-cpu-test.sh`
+  142 ok, 0 FAIL (adds the pins fill, the cross-check on both stacks with the laptop's own native clients, a
+  native client made to fail, short cells in E1 and E2, and dry runs of the chain for each budget outcome). Part 1's
+  E1, E2 and E3 outputs and plots come out byte-identical. These are test values, not measurements.
+- **Still before the v1.5 commit:** NUMA balancing; moving the harness into the repo; the digests and revisions, with
+  the native clients' flags checked against each image's version; renaming the version labels.
+
+### 2026-12-08 03:23: E4/E5 order launched (user: "go ahead and run" the 14-16 h runs before sleeping)
+- **What runs:** the pre-registered `runs/order-e4e5.txt` (49 runs, sha256 `edbcd165…`, 12.6–16.2 h estimated;
+  PROTOCOL v1.3, commit `dea919e`). E3 was already done (24/24 VALID, 2026-12-06), so this is the 14–16 h set the user
+  meant.
+- **Launcher:** new `diag/start-e4e5.ps1`, a copy of `start-e3.ps1` with the order changed. It keeps the same checks
+  before each session (chroma backfill idle, no campaign process, AC, Steam closed) and relaunches `run-order.ps1`
+  after a cooldown-gate refusal, up to 10 times (E3's launcher had 6). Added, as v1.3 says: once the main order ends,
+  it writes `runs/order-e4e5-contingent.txt` with `make_order_e4e5.py --contingent` and runs it if any one-repeat pair
+  has a VALID r1 (up to 8 runs, about 2.1 h; none expected, since all four spilled in their tests). The frozen gate,
+  `run-order.ps1` and every bench file are unchanged.
+  - Dry run first: 49 runs, 0 VALID before, "session end". The contingent command, run to a scratch file, listed no
+    runs.
+  - Launched at 03:23:00 through `Win32_Process.Create` (pid 18904), so it survives a Claude app restart; log
+    `runs-win/start-e4e5-20261208T032300.log`.
+- **Checks before launch:**
+  - repo `dea919e`, clean;
+  - workspace `bench/` and the six synced Windows scripts identical to the repo's;
+  - order sha256 identical in the workspace and the repo; no knob runs in data/raw;
+  - driver 621.47; GPU idle, no processes, 47 °C in P0; AC; Steam closed;
+  - Windows build 26300.9974, the same as the last E4/E5 test run's;
+  - `.wslconfig` 6 GB + 8 GB swap + dropcache, as in v1.3;
+  - sleep and hibernate on AC: never.
+- **Reboots since the tests:** 19:02, 19:15 and 21:42 on Dec 7, all started from the Start menu (event 1074). No
+  bugcheck and no new minidump.
+- **First run:** 1 vllm M2 W1 E4:default rested 65 s to 46 °C, passed the gate in 17 s (49.0 °C), server ready in 61.8 s; VALID at 03:38:09 (). Run 2 (SGLang, same knob) follows.
+- Nothing else uses the GPU until the launcher logs `done`. Not committed: the launcher, this entry, and the
+  uncommitted drafts listed above.
+
+### 2026-12-08 13:17: E4/E5 order status (user: "how are the runs going")
+- **Progress:** 31 of 49 lines done, 32nd running (r2 vLLM W4 `E5:prefix-off`, started 13:15). One session, no gate
+  refusal, no reboot (last boot still 21:42 Dec 7), and the launcher (pid 18904) is alive.
+- **data/raw (E4/E5 folders):** 26 VALID, 10 INVALID, plus one stopped attempt without a `run.json` and the run in
+  progress.
+- **Lines that ended INVALID twice (5), all on condition 7 (spill):**
+  - the four one-repeat pairs, as their plumbing tests did: SGLang `chunk-4096`, SGLang `graphs-64`, vLLM
+    `attn-flashinfer`, vLLM `fp8-kv`. So no pair has a VALID r1, and the contingent order will list no runs;
+  - **new:** r1 vLLM `chunk-4096`, a 3-repeat cell whose plumbing test passed. Both attempts spilled; its r2 run was
+    VALID at 10:51. Under section 7 the r1 cell stays open for a later session.
+- **Stopped attempt:** r1 SGLang W4 `E5:default`, attempt 1 (`20261208T034529Z-…`), 09:15:30–09:16:36. The server log
+  and telemetry are empty and `run.sh` printed nothing after the server line, not even "server NOT ready", so it was
+  killed. Windows' Hyper-V switch events show the WSL VM's network port deleted at 09:16:33, mid-run, and a new VM
+  starting at 09:16:37 (`validate.py`'s call). A VBScript deprecation alert was logged at 09:16:26. The cause is not
+  known. `run-order.ps1` counted it as INVALID and re-ran it; attempt 2 was VALID at 09:23. The folder stays in
+  data/raw, unedited, as STOPPED.
+- **Between runs** the WSL VM idles out and restarts (WSL booted at 13:15:18 for the current run), as before; only the
+  09:16 stop came during a run.
+
+### 2026-12-08 14:20–15:00: drive C: full; WSL down; order stopped at 34 of 49; space freed (user-approved); r3 resumed
+- **Stop:** at 14:19:48 the r3 `E4:default` vLLM run's `run.ps1` couldn't start WSL ("The distribution failed to
+  start. Error code: 6, failure step: 2", `Wsl/Service/CreateInstance/E_FAIL`), so `sync.sh` failed (exit 5) and the
+  launcher stopped at 14:20:48 with "done". Nothing was measured and no run folder was made. Lines 1–34 (r1 and r2) were
+  all tried: 29 VALID runs, 10 INVALID (the five lines that ended INVALID twice), one stopped attempt.
+- **Cause: drive C: had 0 bytes free** (863 GB volume). WSL's own disk file (`ext4.vhdx`) was 168 GiB and growing,
+  written by another Claude session's `vcdata` job inside WSL (DuckDB work files under `~/vcdata/tmp`; ~/vcdata is
+  79 GB). Its own disk guard stopped it at 14:52 ("C: has 2 GB free"). At 14:16 three processes from that work
+  crashed in WSL (`uv`, `/usr/bin/time`, a uv Python 3.14), with empty dumps in `Temp\wsl-crashes`.
+- **The 09:16 stop explained:** `Temp\wsl-crashes\kernel-panic-…{9072b8cb…}.txt` shows WSL's swap disk (`sdc`, the
+  8 GB swap.vhdx in Temp on C:) going offline after I/O errors, then "Kernel panic - not syncing: Attempted to kill
+  init!" at 09:16:33, the minute the SGLang W4 `E5:default` attempt was killed. A swap file that can't grow on a full
+  drive fits; free space at 09:16 wasn't measured.
+- **Data checked** with WSL back up: 29 VALID and 10 INVALID E4/E5 runs plus the stopped attempt, as before; repo
+  `dea919e`, clean apart from the new data/raw folders; no ext4 errors in `dmesg`. A safety copy, outside the vhdx:
+  `backups/e4e5-raw-20261208T1500.tar.gz` (35 MB, all 40 folders, 39 `run.json`).
+- **Space freed, each with the user's OK from their phone:**
+  - uv's download cache (user: "uv cache, 20.8 GB"). `uv cache clean` waits for a running browser-use MCP server that
+    runs from the cache, and `--force` would delete its files, so every `archive-v0` entry except that one was removed
+    by hand: 645 of 647 (2 in use), 20.68 GB → 0.11 GB. The vcdata job used most of it up before its guard stopped it.
+  - five Downloads items (user: "Downloads images, ~8.4 GB"): the ubuntu-24.04.5 server ISO, the archlinux ISO, the
+    Raspberry Pi image, the memtest86-usb folder and the NVIDIA 621.47 installer. Free: 1.69 → 10.13 GB.
+- **Resume (user: "Resume; I'll keep vcdata paused"):** `runs/order-e4e5-resume.txt`, the 15 r3 lines of
+  `order-e4e5.txt` verbatim and in order, then r1 vLLM `chunk-4096` (section 7's re-run in a later session; its r2 is
+  VALID, so v1.3's failure rule doesn't stop it). Running the full order again would also re-run the four one-repeat
+  pairs, which v1.3 settles at r1. `diag/start-e4e5.ps1` gained `-OrderFile`. Dry run: 16 runs, 29 VALID before.
+  Launched at 14:59:36 (pid 30788, `Win32_Process.Create`), log `runs-win/start-e4e5-20261208T145937.log`.
+  A watcher alerts below 3 GB free.
+
+### 2026-12-08 15:01–15:05: pagefile grew at the first vLLM start; second cleanup (user-approved)
+- **What happened:** the r3 vLLM `E4:default` server start at 15:00 grew the system-managed pagefile from 15.7 to
+  21.7 GB (commit charge 35.6 of 38.3 GB; ~446 MB of RAM available, with `vmmemWSL` at ~13.5 GB), and C: fell to
+  2.45 GB free. The run itself went on and was VALID at 15:12.
+- **Freed (user: "Delete caches + old temp"):** the NVIDIA DXCache and D3DSCache shader caches, the npm cache (one
+  file in use, skipped), four stale WSL swap folders in `Temp` from earlier VMs, and 175 Claude scratchpad folders
+  with no file changed today (30 kept: this session's, those touched today, or locked). Nothing was forced. Free:
+  2.45 → 6.28 GB (6.43 GB at 15:05), less than the ~8.6 GB estimate because the old scratchpads had already shrunk.
+  The pagefile keeps its new size until a reboot.
+- **Watcher:** now alerts below 1.5 GB free. C: had 10.57 GB free at 17:15; the rise wasn't traced.
+
+### 2026-12-08 17:15: r3 lines 1–8 VALID; r3 vLLM `chunk-4096` INVALID (condition 7)
+- r3 `E4` `default`, `kv-4224`, `maxseqs-15` and `chunk-1024` on both stacks: all VALID on the first attempt
+  (15:12–17:00).
+- r3 vLLM `chunk-4096` (`20261208T113244Z-…-r3`): INVALID on condition 7 only. Dedicated Usage peaked at 7,931 MiB
+  in the measured window (limit 7,800); Shared Usage was 84 MiB at the end of warm-up and stayed there. Every client
+  point completed with exact tokens and no errors. `run-order.ps1` re-runs it once, as for every INVALID line.
+
+### 2026-12-08 17:30–19:25: E4/E5 order finished; 43 VALID, 14 INVALID, 1 stopped
+- **Rest of the resume order:** r3 vLLM `chunk-4096` attempt 2 INVALID at 17:30 (condition 7 only; Dedicated Usage
+  7,931 MiB). r3 vLLM `graphs-8`, SGLang `fp8-kv` and the four E5 lines: all VALID on the first attempt
+  (17:45–18:56). The r1 vLLM `chunk-4096` re-run (section 7): INVALID twice (19:11, 19:25), condition 7 only,
+  Dedicated Usage 7,931 and 7,913 MiB.
+- **Launcher:** "session end; runs started: 16" at 19:25:38; contingent order written with 0 runs (sha256
+  `b30c74b9…`); E4/E5 cells with a VALID run 29 → 43; `done`. GPU idle afterwards (38 °C, 0 MiB, no process).
+- **Totals (58 folders):** 43 VALID, 14 INVALID (all on condition 7 alone), 1 stopped (09:16). E4: 10 cells with 3
+  VALID repeats; the four one-repeat pairs INVALID twice at r1, so v1.3 runs no r2/r3 for them; vLLM `chunk-4096`
+  has r2 VALID (Dedicated Usage peak 7,653 MiB) and six INVALID attempts (r1 ×4, r3 ×2; 7,913–7,931 MiB against the
+  7,800 limit). E5: 12 of 12 VALID.
+- **vLLM `chunk-4096` is open:** section 7 re-runs an INVALID run, and v1.3's failure rule (all 3 repeats INVALID for
+  the same reason) doesn't apply because r2 is VALID. `analysis/knobs.py` reports it as incomplete (1 used repeat),
+  so it isn't compared. Whether to try r1 and r3 again is the user's call.
+- **Low disk at 17:51:** C: fell from 10.57 to 1.49 GB free. `pagefile.sys` was resized at 17:51:49 (19.73 GB;
+  commit 34.4 of 35.4 GB: `vmmemWSL` 13.3 GB, Claude processes 4.0, SearchIndexer 2.5, Dia 2.3). The user was asked
+  whether to pause after the run in progress and chose "Pause after this run", but the answer came at ~21:05, after
+  the order had ended, so nothing was paused or stopped. C: had 4.76 GB free at 21:06.
+
+### 2026-12-08 21:06–21:30: E4/E5 analysis preview, two plot fixes, commit script tested
+- **Preview** (workspace `analysis/` on the repo's data/raw, outputs to a scratch folder; repo and data/raw checked
+  unchanged): every step exit 0. E4: 45 attempts, 31 used; 10 cells complete, 4 failed (the one-repeat pairs: "doesn't
+  fit / doesn't work on this GPU", with each attempt's memory peaks), 1 incomplete (vLLM `chunk-4096`), 0 awaiting.
+  E5: 12 attempts, 12 used, 4 cells complete. The E0–E3 tables and charts are byte-identical to the committed ones.
+- **Plot fixes after the first preview** (`plot_e4.py`, `plot_e5.py`; display only, no number or rule changed):
+  - y tick labels near 1× overlapped when the axis spanned more than ~2× (E4 TTFT, E5), and E5's TTFT axis had no
+    labels above 4×. Ticks are now picked by the span: fine steps up to 2×, coarser up to 5×, powers of 2 beyond.
+    The E4 throughput and TPOT charts keep their ticks;
+  - "no comparison possible yet" and "can't be compared yet" read wrongly with every planned run done. Empty panels
+    now say how many used repeats each stack's cell has (e.g. "vLLM: 1 used repeat, SGLang: no used run"), and a
+    panel missing one stack says so at its foot.
+  The preview was run again with the final code; `diag/e4e5-preview.sha256` holds its 14 E4/E5 output hashes.
+- **`diag/commit-e4e5.sh`** (new): commit 1, the 58 data/raw folders, after checking each one's name, run.json and
+  verdict (43 VALID, 14 INVALID, 1 stopped with exactly its 4 files), and that the harness that ran is the committed
+  one; commit 2, the tooling (`diag/start-e4e5.ps1`, the resume and contingent orders, the script), plus with
+  `--with-analysis` the analysis code and the preview hashes; commit 3 (`--with-analysis` only), `analysis/run.sh` on
+  the clean tree, its E4/E5 outputs checked against the preview hashes, the E0–E3 outputs against HEAD, then the
+  outputs and this log. Without `--with-analysis`, this log goes into commit 2.
+- **Tested** on a throwaway copy (`/tmp/c45-home`, dummy identity, run data hard-linked and only read, removed after):
+  both modes made their commits and left a clean tree. Two bugs fixed on the way: the guard against unfilled
+  placeholders matched its own message, and the after-staging check counted staged files. In the test, the E0–E3
+  check flagged only `model-bytes.json`'s two `dir` lines, which name the test HOME; the last steps were then run by
+  hand and committed cleanly. The real repo was unchanged throughout (`dea919e`, 58 new folders). The test copy grew
+  WSL's disk file; C: had 3.98 GB free after.
+- **Not run on the real repo: waiting for the user's go-ahead**, and their choice of with or without the analysis
+  code (which also carries the inert MI300X part 2 draft).
+
+### 2026-12-08 21:45: E4/E5 commit approved (user: "Yes, with analysis")
+- `diag/commit-e4e5.sh --with-analysis` runs on the real repo with the global git identity: the 58 data/raw folders,
+  then the tooling and the analysis code (with the inert MI300X part 2 draft), then `analysis/run.sh` on the clean tree
+  and its outputs with this log. Local commits only, no push, no tag.
+- Before it: WSL failed to start once at 21:40 ("Failed to attach disk … ext4.vhdx … being used by another process",
+  `ERROR_SHARING_VIOLATION`), then started on a retry; no ext4 or I/O errors in `dmesg`. Repo `dea919e` with the 58
+  new folders; C: 4.04 GB free.
