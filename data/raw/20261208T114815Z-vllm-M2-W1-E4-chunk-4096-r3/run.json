@@ -1,0 +1,94 @@
+{
+ "run_id": "20261208T114815Z-vllm-M2-W1-E4-chunk-4096-r3",
+ "stack": "vllm",
+ "stack_version": "0.34.0",
+ "model": "M2",
+ "model_revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+ "workload": "W1",
+ "sweep_args": [
+  "--concurrency",
+  "1,2,4,8,16,32,64",
+  "--warmup",
+  "20"
+ ],
+ "kv_tokens": 7936,
+ "server_cmd": [
+  "/home/akksh/serving-worklog/.venv-vllm/bin/vllm",
+  "serve",
+  "/home/akksh/models/Qwen2.5-7B-Instruct-AWQ",
+  "--served-model-name",
+  "m",
+  "--port",
+  "8000",
+  "--max-model-len",
+  "4096",
+  "--seed",
+  "0",
+  "--kv-cache-memory-bytes",
+  "455081984",
+  "--gpu-memory-utilization",
+  "0.85",
+  "--max-num-batched-tokens",
+  "4096"
+ ],
+ "server_extra": "",
+ "experiment": "E4",
+ "knob": "chunk-4096",
+ "server_started_utc": "2026-12-08T11:48:37.412Z",
+ "server_stopped_utc": "2026-12-08T12:00:39.818Z",
+ "server_ready_s": 50.5,
+ "client_exit": 0,
+ "preflight": {
+  "free_mib": 8017,
+  "display_active": "Disabled",
+  "pstate": "P0",
+  "compute_apps": "",
+  "gate_mean_c": 48.6,
+  "gate_wait_s": 17,
+  "driver_version": "621.47",
+  "host_mem_total_mib": 5922,
+  "swap_total_mib": 8192,
+  "swap_used_mib": 0
+ },
+ "post": {
+  "free_mib": 8017,
+  "swap_used_mib": 1
+ },
+ "harness_sha256": {
+  "client.py": "a5656582fdba391ea40bf0b0c1195136fd5b3e633983648d2a0a04e64a75be86",
+  "crosscheck.py": "6bdfe661dc6918e53dad5187f25b0236ce7af85803263543b6e8c11299e0fbc8",
+  "env_snapshot.py": "da916e166e923822018cfdfa9ac1c0497ceb8559f908a31d7ea4c5b3ddd1df21",
+  "make_order.py": "ab59e16b1c2b41bfde11b1cca8fb62f5e16a706a4e619e2df320afdbd6b21eb4",
+  "make_order_e3.py": "bd5c416de109642170db67e622e8f91bb7ca54c1161026f2dfa079c54705b295",
+  "make_order_e4e5.py": "031249946efb22678fc802a5798484e56f7d86880cc70741282889fdedb70c0c",
+  "points.py": "ca74f00c0e305d7f5c94cfa8ee5a121bc766c9c64667d8b72e95c2238d49d917",
+  "run.sh": "45d9be1b0aafe7fe860c0ed5e94c0777fcb762cf9118fee1624075cd6413cb2a",
+  "servers.sh": "7774ab03157617d623ea4b25cde62e1578694fe860fa130309ff522a325e642f",
+  "sync.sh": "72a80d1559e2baec73723ec4d41a08208e974a1719689c425ea7f90e53aa2841",
+  "valid_cells.py": "4c84607392b2a6d5f4ccd965e8f58c1734504be25eb7a6e736071442fe007e17",
+  "validate.py": "8df2bcf4aeb4a769541ce45072a0296b4fab8f4ea1a61366bc2ad88c9abe7179"
+ },
+ "validity": {
+  "valid": false,
+  "conditions": {
+   "1_ac_power": true,
+   "2_gpu_exclusive": true,
+   "3_cooldown_gate": true,
+   "4_exact_tokens": true,
+   "5_no_errors": true,
+   "6_standard_mode_free_vram": true,
+   "7_no_spill": false
+  },
+  "spill": {
+   "checked": true,
+   "adapter": "0x00010c3f",
+   "samples_measured": 656,
+   "dedicated_max_measured_mib": 7931,
+   "shared_at_warmup_end_mib": 84,
+   "shared_max_measured_mib": 84,
+   "startup_dedicated_max_mib": 8015,
+   "startup_shared_max_mib": 1804
+  },
+  "checked_utc": "2026-12-08T12:00:44+00:00"
+ }
+}

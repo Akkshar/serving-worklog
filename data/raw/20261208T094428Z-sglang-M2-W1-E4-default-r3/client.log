@@ -1,0 +1,15 @@
+warm-up: 20 requests, out 64, c=8
+point c=1: 32 requests
+{"point": "c=1", "n": 32, "n_ok": 32, "n_exact_tokens": 32, "n_errors": 0, "duration_s": 125.842, "output_tok_per_s": 65.1, "req_per_s": 0.254, "goodput_req_per_s": 0.254, "ttft_ms_p50": 165.004, "ttft_ms_p99": 178.42, "tpot_ms_p50": 14.792, "tpot_ms_p99": 15.715, "itl_ms_p50": 14.779, "itl_ms_p99": 18.115, "chunks_per_request_mean": 256.0}
+point c=2: 32 requests
+{"point": "c=2", "n": 32, "n_ok": 32, "n_exact_tokens": 32, "n_errors": 0, "duration_s": 67.962, "output_tok_per_s": 120.54, "req_per_s": 0.471, "goodput_req_per_s": 0.471, "ttft_ms_p50": 311.429, "ttft_ms_p99": 430.215, "tpot_ms_p50": 15.347, "tpot_ms_p99": 16.986, "itl_ms_p50": 15.195, "itl_ms_p99": 19.14, "chunks_per_request_mean": 256.0}
+point c=4: 32 requests
+{"point": "c=4", "n": 32, "n_ok": 32, "n_exact_tokens": 32, "n_errors": 0, "duration_s": 37.924, "output_tok_per_s": 216.01, "req_per_s": 0.844, "goodput_req_per_s": 0.844, "ttft_ms_p50": 638.992, "ttft_ms_p99": 665.35, "tpot_ms_p50": 16.114, "tpot_ms_p99": 18.092, "itl_ms_p50": 16.051, "itl_ms_p99": 19.687, "chunks_per_request_mean": 256.0}
+point c=8: 64 requests
+{"point": "c=8", "n": 64, "n_ok": 64, "n_exact_tokens": 64, "n_errors": 0, "duration_s": 44.646, "output_tok_per_s": 366.98, "req_per_s": 1.434, "goodput_req_per_s": 0.336, "ttft_ms_p50": 1273.169, "ttft_ms_p99": 1346.751, "tpot_ms_p50": 16.937, "tpot_ms_p99": 21.547, "itl_ms_p50": 16.819, "itl_ms_p99": 20.978, "chunks_per_request_mean": 256.0}
+point c=16: 128 requests
+{"point": "c=16", "n": 128, "n_ok": 128, "n_exact_tokens": 128, "n_errors": 0, "duration_s": 77.506, "output_tok_per_s": 422.78, "req_per_s": 1.651, "goodput_req_per_s": 0.052, "ttft_ms_p50": 1729.805, "ttft_ms_p99": 9556.921, "tpot_ms_p50": 27.187, "tpot_ms_p99": 36.239, "itl_ms_p50": 24.531, "itl_ms_p99": 34.438, "chunks_per_request_mean": 256.0}
+point c=32: 256 requests
+{"point": "c=32", "n": 256, "n_ok": 256, "n_exact_tokens": 256, "n_errors": 0, "duration_s": 149.706, "output_tok_per_s": 437.77, "req_per_s": 1.71, "goodput_req_per_s": 0.007, "ttft_ms_p50": 10862.109, "ttft_ms_p99": 19519.441, "tpot_ms_p50": 26.574, "tpot_ms_p99": 31.132, "itl_ms_p50": 22.515, "itl_ms_p99": 31.36, "chunks_per_request_mean": 256.0}
+point c=64: 256 requests
+{"point": "c=64", "n": 256, "n_ok": 256, "n_exact_tokens": 256, "n_errors": 0, "duration_s": 152.672, "output_tok_per_s": 429.26, "req_per_s": 1.677, "goodput_req_per_s": 0.007, "ttft_ms_p50": 28399.155, "ttft_ms_p99": 37705.46, "tpot_ms_p50": 26.516, "tpot_ms_p99": 32.343, "itl_ms_p50": 23.474, "itl_ms_p99": 31.305, "chunks_per_request_mean": 256.0}

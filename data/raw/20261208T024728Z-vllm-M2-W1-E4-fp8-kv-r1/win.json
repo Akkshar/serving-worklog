@@ -1,0 +1,16 @@
+{
+  "run_id": "20261208T024728Z-vllm-M2-W1-E4-fp8-kv-r1",
+  "kind": "raw",
+  "note": "order order-e4e5.txt; rest 127s to 46C (target <=47C, poll 30s)",
+  "ac_start": true,
+  "campaign_free_start": true,
+  "win_gpu_apps_start": [],
+  "windows_start": "2026-12-08T08:17:29.5644563+05:30",
+  "windows_build": "26300.9974",
+  "wslconfig": "[wsl2]\r\n# 2026-12-07 lag fix: was 9GB (see .wslconfig.bak-2026-12-07); 9 of 16 GB starved Windows and caused paging storms\r\nmemory=6GB\r\nswap=8GB\r\n\r\n[experimental]\r\n# 2026-12-07 lag fix: hand WSL's file cache back to Windows ~5 min after WSL goes idle. Undo: restore .wslconfig.bak-2026-12-07\r\nautoMemoryReclaim=dropcache\r\n",
+  "ac_end": true,
+  "campaign_free_end": true,
+  "win_gpu_apps_end": [],
+  "windows_end": "2026-12-08T08:29:38.1560794+05:30",
+  "run_sh_exit": 0
+}
