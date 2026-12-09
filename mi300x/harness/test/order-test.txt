@@ -1,0 +1,9 @@
+# CPU test order (stand-in servers on the laptop; nothing here is a measurement)
+# closed loop on both stacks, one open-loop line (with "/n<N>", as E3's lines on the VM where 120 s at the top rate
+# needs more than 200 requests; here 30, to keep the test short), one E5 knob line, one high-c line (v1.4 "/n<N>": the
+# same cell as line 1 but a separate resume key, so it must still run after line 1 is VALID)
+1 vllm M2 W1 1,2
+1 sglang M2 W1 1,2
+1 vllm M2 W1 rate:10/n30
+1 sglang M2 W4 1,2 E5:prefix-off
+1 vllm M2 W1 4,8/n16

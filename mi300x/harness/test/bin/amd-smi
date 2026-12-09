@@ -1,0 +1,3 @@
+#!/bin/sh
+# CPU test only: the fake amd-smi (../fake_amdsmi.py)
+exec python3 -I "$(dirname "$(readlink -f "$0")")/../fake_amdsmi.py" "$@"

@@ -1,0 +1,22 @@
+{
+ "_status": "CPU TEST ONLY. Matches the fake amd-smi, fake docker and fake M3 config in this folder; none of these values is a measurement. M3's KV sizes are what kv_rule.py's hybrid rule gives for the KV probe's test values (run-cpu-test.sh section 2 checks that).",
+ "rocm_version": "6.0.0-fake",
+ "amdgpu_driver_version": "0.0.0-fake-drv",
+ "numa_balancing": 0,
+ "images": {"vllm": "fake/vllm@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "sglang": "fake/sglang@sha256:2222222222222222222222222222222222222222222222222222222222222222"},
+ "gate_sensor": "hotspot",
+ "idle_c": 38.0,
+ "gate_margin_c": 5,
+ "free_vram_step0_mib": 196302,
+ "free_margin_mib": 1024,
+ "vram_headroom_mib": 1024,
+ "context_length": 4096,
+ "ready_timeout_s": 120,
+ "models": {
+  "M2": {"repo": "Qwen/Qwen2.5-7B-Instruct-AWQ", "revision": "test", "fallback": {"repo": "Qwen/Qwen2.5-7B-Instruct", "revision": "test-bf16"},
+         "dir": "Qwen2.5-7B-Instruct-AWQ", "hybrid": false, "kv_tokens": 7936, "kv_bytes_per_token": 57344, "sglang_mem_fraction_static": null},
+  "M3": {"repo": "Qwen/Qwen3.8-27B-fake", "revision": "test", "dir": "Qwen3.8-27B-fake", "hybrid": true, "kv_tokens": 632064, "kv_bytes_per_token": 65536,
+         "kv_pool_bytes": 82991126937, "state_slots": 269, "state_bytes_per_seq": 153944064, "sglang_mem_fraction_static": null}
+ }
+}

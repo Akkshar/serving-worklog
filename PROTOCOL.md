@@ -1,6 +1,6 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1.3, 2026-12-06** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's knobs, order and analysis rules before any of their data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
+**Status: v1.4, 2026-12-09** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's design before any of their data. v1.4 fixes part 2, the same study on one MI300X (section 10), before any of its data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
 - Step 0 is complete except nsys in WSL2 (E6, the one item still marked *(verify)*). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
@@ -260,11 +260,364 @@ win/                     run.ps1, gpu-shared-mem.ps1, check-with-spill.ps1, ramp
 
 This is a rough guess, to be replaced by step-0 timings. One run takes 10–20 min, and E1–E5 come to about 40–50 runs, so roughly **10–15 h of GPU time** plus about 10 h of scripting and writing. Runs can go unattended overnight if no game or chain is running.
 
-## 10. Part 2: MI300X (free AMD credit)
+## 10. Part 2: one MI300X (v1.4)
 
-Use the same client, workloads, SLOs and analysis code. Use a ROCm build of each stack (the images AMD's cloud provides; record digests). Choose a larger model that startups actually serve. It fits easily in 192 GB.
+**Scope.** Part 2 is the same study on one AMD Instinct MI300X, paid for with AMD Developer Cloud credit. Sections 1–9
+describe the laptop and stay as they are. This section gives only what part 2 changes; anything it doesn't mention
+follows part 1's rule. Section 13 (v1.4) lists each change with its reason.
 
-Measure the bandwidth ceiling on the VM with a simple copy kernel. Don't take it from the spec sheet. Run E0–E3 and E5 on a single-GPU VM. Write `runs/order-mi300x.txt` before activating the credit, so no credit hours go to setup.
+**Question.** Part 1's question, on a datacenter GPU: which stack gives more useful throughput at the stated SLOs, and
+why?
+
+### 10.1 Platform
+
+| Item | Value | How it's recorded |
+|---|---|---|
+| GPU | 1 × MI300X (192 GB) on a single-GPU VM of AMD Developer Cloud, which runs on DigitalOcean with ROCm installed | `bootstrap.sh`: `env.txt`, `amd-smi static` → `data/mi300x-step0/` |
+| ROCm, amdgpu driver | The VM's, read at step 0 and pinned. `run-linux.sh` refuses any other (exit 3). Both images support amdgpu 30.30.0–31.50.0 (10.2) | `step0.json`, `pins.json`, every run.json |
+| NUMA balancing | `kernel.numa_balancing` = 0, pinned in this version, as AMD's MI300X system-optimization guide recommends for most applications. Step 0 sets it and keeps it across a reboot; a run on any other value is refused (exit 3) | `numa.txt`, every run.json |
+| Bandwidth ceiling (E1) | Measured at step 0 by `harness/bandwidth.py` in the vLLM image. Method: device copies of 2 and 8 GiB, 11 each; the first is dropped and the median of the other 10 is taken; GB/s = 2 × bytes ÷ time. E1 uses the 8 GiB figure. This is gpu-qsim's method, which gave the laptop's 358 GB/s. The spec sheet's figure isn't used | `bandwidth.json` |
+| Servers | Docker, each image pinned by digest. AMD's ROCm container flags: `--ipc host --group-add video --cap-add SYS_PTRACE --security-opt seccomp=unconfined --device /dev/kfd --device /dev/dri`. `--network host`, with the server bound to 127.0.0.1, so no port mapping sits in the measured path and the port isn't public | run.json `image` |
+| Client | `bench/client.py` v1.1, unchanged, in a venv on the VM: aiohttp, numpy and tokenizers, at the laptop's versions | `client-venv-freeze.txt` |
+
+### 10.2 Stacks
+
+- **Images,** pinned by digest in this version (looked up 2026-12-08). Step 0 reads each image's stack, torch and
+  HIP versions (`images.json`).
+  - vLLM: `rocm/vllm@sha256:380efeed0d5fa65fc044253adc1ce53a04907d1202b30fb36e175370ee39a003`
+    (tag `rocm10.2.0_ubuntu24.04_py3.14-pytorch_2.14.0_vllm-0.32.0`): vLLM 0.32.0, ROCm 10.2.0, torch 2.14.0.
+  - SGLang: `lmsysorg/sglang-rocm@sha256:ef2b3c755c3cb398d161a5f75663daca56fc54f41f46881b879d33c283f2205d`
+    (tag `v1.0.0-rocm10-mi30x-20261208`): SGLang from `main` at `994642f`, ROCm SDK 10.0.0, torch 2.11.0.
+    SGLang's MI300 images are nightly builds; this is the ROCm 10 build of 2026-12-08, so both stacks run on ROCm 10.
+- **Driver.** Both images' ROCm releases support amdgpu drivers 30.30.0–31.50.0 (AMD's compatibility matrices:
+  ROCm 10.0.0 lists 30.10.0–31.50.0, and ROCm 10.2.0 lists 30.30.0–31.70.0). If the VM's driver is outside that
+  range, or an image can't serve either model in step 0's KV probe, part 2 stops before the pilot: another image
+  is a new version.
+- **Versions:** they aren't part 1's (vLLM 0.34.0, SGLang 1.0.0). So part 2 compares the two stacks with each other
+  on MI300X. One flag is spelled differently because of it: E5's vLLM switch (10.4).
+- **Laptop against MI300X:** a comparison across platforms is descriptive. It names the versions and the hardware,
+  and section 8's rule isn't applied to it.
+
+### 10.3 Models
+
+| ID | Pick | Why |
+|---|---|---|
+| M2 | Qwen2.5-7B-Instruct, the laptop's M2. It runs as the AWQ checkpoint (part 1's revision `b25037543e9394b818fdfca67ab2a00ecc7dd641`) if both stacks start on it in step 0's KV probe, and otherwise as the BF16 checkpoint `Qwen/Qwen2.5-7B-Instruct` on both (revision `a09a35458c702b33eeacc393d103063234e8bc28`). The write-up says which. KV 57,344 B per token either way | Continuity: each stack's MI300X numbers sit beside its laptop numbers |
+| M3 | Qwen/Qwen3.8-27B, BF16. 27.8B parameters, 55.6 GB; Apache 2.0; released 2026-08-05. Revision `37561816e66b5b9153b1b64c10968c18c1e6f4a0`, `main`'s head on 2026-12-07 and 2026-12-08 | A model that startups serve and that fits one MI300X. On 2026-12-07 it led Hugging Face downloads among such models (4.3M in 30 days, plus 5.8M for its FP8 repo) and had 7 live inference providers there. OpenRouter's most-used open models (the 30 days to 2026-12-06) need 4 or more GPUs |
+
+- **M1 isn't run.** The models decided on 2026-12-07 are M2 and M3.
+- **M3 is a hybrid-attention model.** It has 64 layers: 16 full-attention (every 4th) and 48 linear-attention (Gated
+  DeltaNet).
+  - Full-attention KV: **65,536 B per token** (16 layers × K and V × 4 KV heads × 256 × 2 B).
+  - Linear-attention state: **153,944,064 B per sequence**, whatever its length (48 layers × (fp32 SSM 48 × 128 × 128
+    × 4 B + conv window 10,240 × 3 × 2 B)).
+  - `bootstrap.sh` recomputes both from the pinned revision's `config.json` and stops if they differ from the pins.
+- **M3 is also a vision-language model.** Part 2 sends text only.
+- **Thinking.** M3 thinks by default, as M1 does. E0 sends `enable_thinking: false` (section 6). The orders send
+  token-ID prompts to `/v1/completions`, with no chat template.
+- **Same checkpoint:** both stacks load the same one (section 2).
+
+### 10.4 Server configuration
+
+- **Section 3's command:** context 4,096, seed 0, the KV size fixed equal on both stacks, and defaults everywhere else
+  (`harness/servers-mi300x.sh`).
+  - vLLM's `--gpu-memory-utilization` is left unset, vLLM's default, so the KV probe reads vLLM's own default pool
+    (the user's decision, 2026-12-08).
+  - SGLang's `--mem-fraction-static` is passed only if the KV probe shows it's needed. The laptop needed it to fit
+    8 GB.
+- **M2's KV size: section 3's rule, measured on the VM at step 0.**
+  - Each stack starts on M2 with no KV flags and logs its capacity.
+  - N = 90 % of the smaller capacity, rounded down to a multiple of 64.
+  - vLLM gets `--kv-cache-memory-bytes N × 57,344`, and SGLang `--max-total-tokens N`.
+- **M3's KV size: the same pool bytes on both stacks** (`mi300x/hybrid-kv-rule.md`). Part 1's rule can't carry over:
+  vLLM keeps tokens and sequence states in one shared pool, with no count for either, so "the same N tokens" can't be
+  set.
+  1. **Probe.** Each stack starts on M3 at its defaults: context 4,096, prefix caching on, no KV flags.
+     - vLLM: P_v = its "Available KV cache memory".
+     - SGLang: P_s = N_s × 65,536 + (S_s + 1) × 153,944,064, where N_s is its token pool and S_s its state slots (the
+       + 1 is SGLang's padding slot). P_s must agree within 1 % with the pool sizes SGLang logs.
+  2. **Budget.** B = ⌊0.9 × min(P_v, P_s)⌋.
+  3. **SGLang keeps its own default split** (the user's decision, 2026-12-07: "Keep SGLang's split").
+     - S = ⌊B × state_s ÷ P_s ÷ 153,944,064⌋ − 1, where state_s = (S_s + 1) × 153,944,064.
+     - N = ⌊(B − (S + 1) × 153,944,064) ÷ 65,536⌋, rounded down to a multiple of 64.
+  4. **Flags.** vLLM gets `--kv-cache-memory-bytes B`, and SGLang `--max-total-tokens N --max-mamba-cache-size S`.
+  - **The bytes are equal; what they hold isn't.** vLLM's pool holds any mix of tokens and states. SGLang's two pools
+    are fixed, and with the radix cache on, at most S // 3 requests run at once. Where that cap binds, the cells are
+    reported as slot-limited, and the split isn't tuned.
+  - **Checks.** `bootstrap.sh` stops if `config.json` lacks a field the arithmetic needs, or if a capacity line is
+    missing from either log. The pilot's run.json `kv_logged` must show SGLang's N and S exactly, and vLLM's pool
+    within 1 % of B.
+  - **Fallback**, chosen before the chain and only if a check fails:
+    - if a flag is missing, use the nearest memory flag, set so the logged pool is within 2 % of B;
+    - otherwise, run both stacks at their defaults and label every M3 comparison "unequal memory".
+- **Running cap:** each stack's default, recorded.
+  - vLLM doesn't log one; its default in 0.32.0's source, as in 0.34.0's, is 1,024 on a GPU with at least 160 GiB.
+  - SGLang logs `max_running_requests`.
+- **E5's knob `prefix-off`:** it switches off what v1.3's flags switch off. SGLang gets v1.3's `--disable-radix-cache`.
+  vLLM gets `--no-enable-prefix-caching`, because vLLM 0.32.0 has no `--disable-prefix-caching` (that spelling
+  arrived in 0.33.0). M3's B, N and S stay as they are.
+- **Warm-up and readiness:** as section 3. The server gets up to 3,600 s to become ready, because M3 loads about
+  56 GB at every start.
+
+### 10.5 Load
+
+- **Unchanged from sections 4 and 5:** the client, prompts, sampling, workloads W1–W4, warm-up and SLOs.
+- **Closed loop:** c = 1, 2, 4, 8, 16, 32, 64 at the client's own request counts, clamp(8c, 32, 256), as in part 1, so
+  every point lines up with part 1's.
+- **High-concurrency run (new):** one more run per E2 cell at c = 128 and 256.
+  - Each point gets 1,024 requests (`--num-requests 1024`), at least 4 waves at c = 256.
+  - It finds where MI300X saturates, and gives E3 a higher ceiling.
+  - Order lines write it as `128,256/n1024`. `run_order.py` keys its resume on the count, so a cell's two runs resume
+    separately.
+- **Limited points**, marked per run from what the server logged (`kv_logged`):
+  - **KV-limited:** the tokens held exceed the logged token capacity. For M3 on vLLM the test is
+    c × (tokens × 65,536 + one state slot) > B, an estimate, since vLLM pages both kinds of state in blocks.
+  - **Slot-limited:** c is above the logged running cap (SGLang only).
+  - With prefix caching on, W4's shared prefix is counted once, as in v1.3.
+- **Open loop (E3): part 1's rule** (`bench/make_order_e3.py`, v1.2 sections 4, 6 and 7).
+  - **The rule.** Per (model, workload), G* is the best E2 goodput (median of 3) and X* the best E2 request
+    throughput, over every c and both stacks. There are 6 rates, geometric from 0.5 G* to 1.1 X* and rounded to
+    2 significant figures, the same for both stacks; seed 0.
+  - **"Every c" includes the high-c runs** when every high-c cell has its 3 runs. With none (the budget cut), it is
+    c = 1..64. Anything in between stops the script, unless `--without-high-c` is given; that uses c = 1..64 for every
+    model and says so in the header.
+  - **Requests per rate (changed):** N = max(200, ⌈120 s × the top rate⌉) per (model, workload). The same N applies to
+    every rate, stack and repeat, because the client takes one request count per run. Lines with N above 200 end in
+    `/n<N>`.
+  - **The order is written on the VM.** `harness/make_order_e3_mi300x.py` runs in the chain between the high-c file
+    and E3, from E2's results there, with no human choice.
+    - It refuses to replace an existing order that differs.
+    - Its header records the anchors, N, `e2.csv`'s sha256 and a time estimate.
+    - The order is committed with the data.
+
+### 10.6 Metrics and telemetry
+
+- **Metrics and SLOs:** section 5's, unchanged.
+- **Telemetry:** `amd-smi metric` at 1 Hz.
+  - Fields: power, GFX and memory clocks, hotspot, edge and memory temperatures, VRAM used and total, GFX activity,
+    and violation status.
+  - Each sample is kept as printed (`telemetry-amd.jsonl`) and also written in nvidia-smi's CSV layout
+    (`telemetry.csv`), so `bench/points.py` runs unchanged.
+  - `bootstrap.sh` checks the field paths against the VM's real `amd-smi` before anything else, and stops if one
+    doesn't resolve.
+- **Throttle share:** AMD's violations are mapped onto the bits `points.py` counts:
+  - any thermal violation → 0x40, counted;
+  - PROCHOT → 0x08, counted;
+  - PPT (power limit) → 0x04, recorded but not counted, like the laptop's power cap.
+- **Roofline (E1):** v1.2's rule (section 5), with the VM's measured bandwidth. The bytes per decode step are:
+  - the weight bytes a step reads, by `analysis/weights.py` on the VM's checkpoints, leaving out M3's vision tower
+    (`visual.`) and multi-token-prediction head (`mtp.`);
+  - plus the KV read at the current context;
+  - plus, for M3, the linear-attention state, read and written once per step: 2 × 153,944,064 B, about 0.31 GB at
+    every context.
+
+### 10.7 Experiments, in priority order
+
+| ID | What | Cells | Runs |
+|---|---|---|---|
+| E0 | Section 6's sanity check, unchanged: the 20 prompts and part 1's `e0/chat_client.py`; greedy, 32 tokens, top-2 logprobs, thinking off; the match rate and near ties (0.5 nats) | M2, M3 × both stacks, in the order M2 vLLM, M2 SGLang, M3 SGLang, M3 vLLM | 4 configurations, no repeats |
+| E1 | Batch-1 decode against the measured ceiling | M2, M3 × W3, c = 1 | 12 |
+| E2 | Throughput against latency | M2, M3 × W1, W2, c = 1…64 | 24 |
+| E2, high-c | c = 128, 256 at 1,024 requests per point | E2's cells | 24 |
+| E3 | Goodput at the SLO | M2, M3 × W1, W2, 6 rates | 24 |
+| E5 | Prefix caching at the default (on) against `prefix-off` | M3 × W4, c = 1…64 | 12 |
+
+- **Total:** 96 runs plus E0. E4, E6 and E7 are laptop questions, so they aren't run here.
+- **E0's template lengths are computed on the VM** by `harness/e0_template.py`. It makes the same `apply_chat_template`
+  call that part 1 made on the laptop, in a CPU-only container of the pinned vLLM image with no network, because M3
+  isn't on the laptop.
+  - The two stacks' runs of a model must agree on the lengths.
+  - On M2 it gives part 1's committed lengths (CPU test).
+- **E5 runs on M3, where switching prefix caching off also changes capacity.** SGLang's running cap goes from S // 3 to
+  S, and vLLM's mamba cache mode from "align" to "none". So M3's E5 result isn't the cost of prefix caching alone, and
+  the write-up says so.
+
+### 10.8 Run order, repeats, gate and validity
+
+- **Section 7's structure:**
+  - one run = server start → warm-up → one sweep → stop;
+  - 3 repeats, repeat-major;
+  - stack order r1 vLLM → SGLang, r2 SGLang → vLLM, r3 vLLM → SGLang;
+  - sweeps ascending in r1 and r3, descending in r2, the high-c runs included;
+  - E5's r2 also reverses the cell order, as in v1.3;
+  - M2 then M3 in every repeat.
+- **Orders**, written by `harness/make_order_mi300x.py` and pre-registered in `runs/`:
+  - `order-mi300x-pilot.txt` (6 runs, with `--test`; 10.11);
+  - `order-mi300x-e1e2.txt` (36 runs);
+  - `order-mi300x-e2hc.txt` (24);
+  - E3's order (24), written on the VM;
+  - `order-mi300x-e5.txt` (12).
+
+  One chain, `harness/chain-mi300x.sh`, runs E0 and then the orders in that sequence, never two at once, with the
+  budget checks between them (10.11).
+- **`run_order.py` follows section 7's rules.**
+  - On resume, it skips lines that already have a VALID run.
+  - An INVALID run is kept and re-run once, straight away. A second INVALID is logged, and the order moves on.
+  - It stops if `run-linux.sh` refuses to start.
+- **Cooldown gate:** section 7's rule, on the GPU's hotspot (junction) temperature.
+  - A run starts when the mean of the last 10 one-second samples is ≤ idle + 5 °C.
+  - Idle is the mean of the last 60 s of a 120 s window at step 0 with nothing on the GPU.
+  - If the gate isn't met within 1,800 s, the session stops.
+  - The laptop's rest step, a workaround for its P0 latch, isn't ported.
+- **A run is VALID only if all of these hold** (`harness/validate_linux.py`):
+  1. n/a on a datacenter VM; recorded as such;
+  2. no other process on the GPU (`amd-smi process`) and no other container, before the server starts and after it
+     stops. A process list that can't be read counts as not clean;
+  3. the cooldown gate was met;
+  4. as section 7;
+  5. as section 7;
+  6. free VRAM at the start ≥ the step-0 value − 1,024. The unit is amd-smi's, labelled MB; only readings of the same
+     unit are compared;
+  7. VRAM used stays below total − 1,024 in every sample of the measured window, which runs from the end of warm-up to
+     the end of the client, and at least one sample has a reading. This replaces the laptop's WSL2 spill check: native
+     Linux doesn't spill silently, so the risk is running out of VRAM.
+
+  - Reported, but not used to decide validity:
+    - the stack's out-of-memory and preemption lines;
+    - the samples with a counted throttle bit;
+    - the samples with a PPT bit.
+  - INVALID runs are kept, listed and re-run, as in section 7.
+- **Not ported:**
+  - Windows-side checks, and the campaign check;
+  - knobs other than `prefix-off`.
+
+  The native-client cross-check is ported, with section 4's flags and 5 % rule (`harness/crosscheck-mi300x.sh`), and
+  runs once per stack in the pilot (10.11).
+
+### 10.9 Data layout
+
+```
+data/raw-mi300x/<run_id>/   run.json (config, pins and their sha256, image, kv_logged, preflight, post, harness
+                            sha256s, VM uptime, validity), server.log, requests.jsonl, summary.json, client.log,
+                            telemetry-amd.jsonl, telemetry.csv, preflight-amd.json, post-amd.json
+data/test-mi300x/<run_id>/  the pilot's --test runs and the cross-check runs (with native.json, native.log, after/,
+                            crosscheck.json); never used for results
+data/e0-mi300x/<run_id>/    E0: run.json, server.log, responses.jsonl, client.log, template.json (and template.err)
+data/mi300x-step0/          bootstrap.sh's step 0: env.txt, amd-smi output, images.json, models.json, model-bytes.json,
+                            step0.json, bandwidth.json, kv-probe.json, pins-suggest.json, pins-filled.json
+data/mi300x-logs/           the VM's logs: chain.log, budget.json (the budget checks' numbers and decisions), the
+                            credit meter, run_order.py's logs
+data/derived-mi300x/        produced only by analysis/*.py with PLATFORM=mi300x (analysis/run-mi300x.sh)
+runs/order-mi300x-*.txt     the orders; order-mi300x-e3.txt as written on the VM
+mi300x/harness/             the VM's harness: run-linux.sh, servers-mi300x.sh, validate_linux.py, run_order.py,
+                            amd_telemetry.py, kv_rule.py, pins.json, pins.py, bootstrap.sh, run-e0-mi300x.sh,
+                            chain-mi300x.sh, budget_check.py, crosscheck-mi300x.sh, ...
+```
+
+Run ids follow section 7: `<UTC time>-<stack>-<model>-<workload>[-<experiment>-<knob>]-r<repeat>`; E0's are
+`<UTC time>-<stack>-<model>-E0`.
+
+### 10.10 Analysis
+
+- **Section 8's rule, within part 2.** Every `analysis/*.py` run with `PLATFORM=mi300x` reads `data/raw-mi300x` and
+  writes to `data/derived-mi300x`, with "on MI300X" in each title.
+- **Part 1's outputs don't change:** with `PLATFORM` unset they come out byte-identical (checked 2026-12-07 and
+  2026-12-08).
+- **Per experiment:**
+  - **E2:** c = 128 and 256 come from the high-c runs. E2 counts as complete with its 24 main runs plus either all 24
+    high-c runs or none.
+  - **E3:** each cell's N comes from the order, and a run whose request count isn't its cell's stops the analysis.
+  - **E0:** the template lengths come from each run's `template.json`. The `<think>` check covers M3. A model with no
+    run is named, and the script exits 1.
+  - **E5:** knob evidence as in v1.3: a run counts only if `server.log` shows the setting in effect and the logged KV
+    sizes are the pinned ones. ROCm's log lines are fixed from the pilot, as plumbing, before E5 runs.
+- **Short cells** (the user's decision, 2026-12-08): a cell the uptime limit leaves with fewer than 3 VALID repeats is
+  reported with the median of what it has and its n, marked short, and isn't compared by section 8's rule, which rests
+  on 3 repeats a side. In E1, E2 and E3 the comparison reads "short" and the tallies count such points apart
+  (`common.short()`); E5's analysis already needs 3 a side (v1.3).
+- **Across platforms:** comparisons with the laptop are descriptive (10.2).
+
+### 10.11 Budget
+
+- **The credit:** $100.
+  - At DigitalOcean's list price of $2.59/h for one MI300X, that is 38 h, the figure planned to until the portal shows
+    the rate. At the $1.99/h others report, it is about 50 h.
+  - The clock starts at activation, not approval, and the credit expires 30 days after activation.
+- **Estimate**, replaced by measured times:
+  - setup and step 0, 2–3 h;
+  - the 72 main runs, about 18 h at 15 min each;
+  - the high-c runs, 2–3 h.
+  - With E3's 120 s rule, E3 is about 8–12 h of measurement where N is above 200, so the total is about 26–32 h. That
+    assumes about 5 min of load per run, a guess.
+- **Pilot**, about 1 h, before the chain. It runs with `--test` into `data/test-mi300x/`:
+  - `run-e0-mi300x.sh --test`: M2 on both stacks, 2 prompts each;
+  - `order-mi300x-pilot.txt`: M2 and M3 × both stacks at W1, c = 1…64 (4 runs), plus M3 × W4 at c = 64 with
+    `prefix-off` on both stacks (2 runs);
+  - the native-client cross-check (`crosscheck-mi300x.sh`, the user's decision, 2026-12-08): per stack, M2 × W1 at c = 8
+    on one server, our client, then the stack's native client inside the server's container, then ours again, 64
+    requests each; section 4's pass rule (native output throughput and median TPOT within 5 % of the mean of ours) by
+    part 1's `bench/crosscheck.py`. It checks our client and doesn't gate the data: a FAIL, or a native client that
+    can't run in the pinned image, is reported and the pilot goes on;
+  - `budget_check.py pilot`.
+
+  It checks the flags (M3's `kv_logged`), E5's evidence lines and the chat endpoint. It also measures each stack and
+  model's overhead: a run's wall time (start to stop, plus the gate's wait) minus its measured time. `budget_check.py
+  pilot` projects E1 + E2 as 9 runs per stack and model at the pilot's W1 wall time. If that passes the budget line, the
+  chain doesn't start, and the user decides.
+- **The chain** (`harness/chain-mi300x.sh`, started with the credit's hours as `CREDIT_H`) then runs unattended.
+- **Budget checks** (the user's decision, 2026-12-08), by `budget_check.py` inside the chain, with no human choice. The
+  budget line is the credit's hours − 6 h, which is 32 h at 38 h. Each check compares the hours used (the VM's uptime,
+  plus any hours used before a reboot) plus a projection of the rest with that line. Overheads are per stack and model:
+  the median, over E1 and E2's VALID runs, of wall time minus measured time.
+  1. **After E1 + E2**, from those 36 runs, the remaining work is projected as follows:
+     - each high-c run: its stack and model's overhead + 2 × (1,024 ÷ its E2 request throughput at c = 64 + 2 s);
+     - E3: `make_order_e3_mi300x.py`'s estimate from these E2 results (c = 1…64), plus overheads;
+     - each E5 run: M3's overhead + its W2 sweep's measured time. W4 has 1,152 input tokens, fewer than W2's 2,048,
+       with the same output.
+
+     If the total doesn't fit, the high-c file is cut.
+  2. **Before E3's order is written**, after the high-c file (run or cut): E3's estimate from the plan
+     `make_order_e3_mi300x.py` will write (the same E2 results and high-c rule), plus overheads, and E5 as above. If
+     E3 and E5 don't fit, the E5 file is cut; if E3 alone still doesn't fit, M3's E3 lines are cut
+     (`make_order_e3_mi300x.py --models M2`).
+
+  Never part of a cell or a repeat. E1 and E2 are never cut. Each check writes its numbers and decisions to
+  `budget.json`, and a decision once written stands: a resumed chain follows it.
+- **Uptime limit** (the user's decision, 2026-12-08): every order runs with `--stop-after-uptime-h H`, H = the credit's
+  hours − 2 h − the hours used before the last reboot (`HOURS_BEFORE_BOOT`, given when the chain is restarted, and
+  logged). No run starts once the uptime reaches H; the run in progress finishes. The 2 h leave time to pull the data
+  back.
+- **Credit meter:** the VM's uptime, logged before and after every run, and every 10 min by `watchdog.sh`.
+- **Watchdog:** `watchdog.sh` acts when an order ended 30 min ago, when nothing has run for 30 min, or when a container
+  has been idle for 60 min.
+  - By default it only logs. Powering off is the user's choice, because a powered-off droplet may still bill.
+  - Nothing destroys the VM.
+- **Getting data back:** after each experiment, `pull-from-vm.sh` copies the data back with sha256 checks. A destroyed
+  VM loses its disk.
+
+### 10.12 Step 0 on the VM (`harness/bootstrap.sh`, before the pilot)
+
+1. Environment snapshot, then the `amd-smi` field check, which stops the script if a field doesn't resolve.
+2. NUMA balancing set to the pin (0) and written to `/etc/sysctl.d`, so a reboot keeps it (`numa.txt`: the NUMA
+   nodes, and the value before and after).
+3. Both images pulled by the pinned digests; the stack versions recorded.
+4. The client venv.
+5. The models, by revision, with `SHA256SUMS`, and their weight bytes (`weights.py`).
+6. Idle temperature and free VRAM: 120 s at 1 Hz with nothing on the GPU.
+7. Bandwidth.
+8. The KV probe, applying both rules (10.4), into `kv-probe.json`.
+9. `pins-suggest.json`. Then `pins.py fill` writes the measured pins into `pins.json` by the rules, with a copy in
+   `pins-filled.json`. It refuses, writing nothing, if step 0 used another image digest or model revision, read
+   another gate sensor, or found a pin already set to another value. `run-linux.sh` refuses any run while a pin is
+   TBD.
+
+Before the pilot, the amdgpu driver that step 0 recorded (`env.txt`, `amd-version.json`) is compared with the
+images' range in 10.2. Outside it, part 2 stops there.
+
+### 10.13 Pre-registration (the user's decision, 2026-12-08)
+
+- **Committed and tagged before the credit is activated:**
+  - this version;
+  - `mi300x/harness/`;
+  - `runs/order-mi300x-pilot.txt`, `-e1e2.txt`, `-e2hc.txt` and `-e5.txt`;
+  - the analysis changes (in the repo since `49469fa`, doing nothing while `PLATFORM` is unset), and `e3.py`'s
+    goodput-check fix;
+  - the pins that need no GPU (image digests, model revisions).
+- **Filled at step 0 by the rules above, with no other choice:** the measured pins (`pins.py fill`). Every run
+  records them and their sha256. The step-0 files, `budget.json` and E3's order come back with the data, and are
+  committed with it.
+- `sync-to-vm.sh` copies only committed, clean files from the repo, and every run.json records the sha256 of each
+  harness file it ran.
 
 ## 11. Step 0: environment check (first session with no chain running)
 
@@ -447,3 +800,106 @@ Each change is a new version, with its reason. `run.json` records every harness 
   - `run-order.ps1` and `bench/valid_cells.py`: the optional sixth field is part of the resume key, so E2's VALID runs don't mark E4 cells as done.
   - `analysis/e1.py`, `e2.py`, `e3.py`: skip knob runs. Their outputs on the current data are byte-identical (checked).
   - New files: `bench/make_order_e4e5.py` (with `--contingent`), `runs/order-e4e5.txt`, `diag/test-e4e5.ps1` and `diag/check-e4e5-test.py`. `runs/order-e4e5-contingent.txt` is written only after the main order. The E4 and E5 analysis scripts are written once the data exists, and they apply the rules above. `analysis/collect.py` then gains `experiment` and `knob` columns.
+
+### v1.4 (2026-12-09): part 2 on one MI300X, fixed before any of its data
+
+- **Change.** Section 10 now holds part 2's whole design. v1's section 10 was a paragraph. Part 1's sections 1–9, its
+  data and its outputs don't change. The analysis scripts give part 1's tables byte-identical with `PLATFORM` unset
+  (checked 2026-12-07 and 2026-12-08).
+- **What changes from part 1, and why:**
+  - **Platform.** The VM runs native Linux with ROCm, and the stacks run in Docker images pinned by digest, not in local
+    venvs. That follows from the hardware: AMD's cloud provides ROCm builds as images. v1's section 10 asked for this.
+  - **Models.** M2 stays, so each stack can be read across both machines. It runs as BF16 if either ROCm image can't
+    serve the AWQ checkpoint, and the write-up says so. M3 (Qwen3.8-27B) is the "larger model that startups actually
+    serve" that v1 asked for (10.3). M1 isn't run.
+  - **KV size for a hybrid model.** M3 gets equal pool bytes on both stacks, with SGLang keeping its own split (10.4).
+    Part 1's equal-tokens rule can't be set on vLLM for this model: one pool holds tokens and sequence states, with no
+    count for either. Equal tokens and equal slots would mean choosing SGLang's split for it. The user chose to keep
+    SGLang's split (2026-12-07). Cells where SGLang's running cap binds are reported as slot-limited.
+  - **High-concurrency runs.** One more run per E2 cell, at c = 128 and 256 (the user's decision, 2026-12-07).
+    - Why: to find where MI300X saturates, and to give E3 a higher ceiling to work from (`mi300x/PLAN.md`).
+    - The main sweep stays at part 1's c = 1…64 and request counts, so every point lines up with part 1.
+    - `bench/client.py` stays v1.1, because the laptop's pre-registered E4/E5 order uses the same file. So the high-c
+      counts come from `--num-requests 1024`, not from a client change.
+  - **E3's ceiling counts the high-c runs.** That follows from the line above, and is what they are for.
+  - **E3's requests per rate: N = max(200, ⌈120 s × the top rate⌉)** (the user's decision, 2026-12-08).
+    - **The problem.** Goodput counts from first send to last finish, and after the last arrival the final requests
+      drain for about one request lifetime.
+      - In part 1 that tail was 0.4–6.8 % of each best-goodput point, computed from part 1's raw E3 data (read-only).
+      - At MI300X's rates, 200 requests would be seconds of arrivals, and the tail a large share of the point. At
+        20 req/s, arrivals span 10 s and the tail adds about 5 s, so goodput can't exceed about 13 req/s even if every
+        request meets the SLO.
+      - In part 1's data, 20 of 48 (model, workload, stack, rate) cells differ by at least 0.10 in SLO share between
+        a point's first and last quarter: 14 with the first quarter better, 6 with the last. So a point's length
+        changes what it measures.
+    - **What 120 s does.** It keeps the tail near part 1's: about 2–4 % with part 1's measured tails (2.5–5.4 s at
+      its best points), and under 11 % even for the longest request that meets W1's SLOs (1 s + 255 × 50 ms =
+      13.75 s).
+    - **The count is one per run.** The client takes one request count per run, so N is set from the top rate, and the
+      lower rates last longer.
+    - **Where it changes nothing.** Where 200 requests already last 120 s at the top rate, part 1's 200 stays.
+    - **The cost.** About 20–31 min of measurement per E3 run where N is above 200: 8–12 h for E3, against the ~6 h
+      first assumed (10.11).
+  - **Validity conditions 1, 2, 6 and 7, and the gate's sensor** (10.8). The laptop's conditions test the laptop's
+    risks: battery, Windows apps on the dGPU, the WSL2 budget, and silent spill to shared memory. A VM's risks are
+    another process or container on the GPU and running out of VRAM. The thresholds keep part 1's form: step 0's value
+    minus a margin, and the idle temperature plus 5 °C. The hotspot sensor is used because MI300X may not report an
+    edge temperature.
+  - **NUMA balancing is pinned at 0** and checked before every run (10.1), as AMD's MI300X system-optimization guide
+    recommends for most applications. Pinning it means a reboot or the VM's image can't change it between runs.
+  - **E5's vLLM flag is spelled `--no-enable-prefix-caching`** (10.4). The pinned vLLM 0.32.0 has no
+    `--disable-prefix-caching`; both spellings switch off the same feature.
+  - **E3's goodput check allows exactly `points.py`'s rounding** (`analysis/e3.py`, which part 1 uses too).
+    - `points.py` rounds a point's duration and goodput to 3 decimals. The check that the SLO count reproduces
+      the goodput allowed a fixed 6e-4 req/s.
+    - A correct 4 s CPU-test run exceeded it (7.0e-4 against the 1.4e-3 the rounding allows), and at part 2's E3
+      rates it could stop real points.
+    - The bound is now the rounding's own. A count off by one is still caught on any point shorter than about
+      30 min, as before.
+    - Part 1's tables don't change (checked when committed).
+  - **Telemetry** comes from `amd-smi`, with AMD's violations mapped onto the bits `points.py` counts, so that file
+    runs unchanged on both platforms (10.6).
+  - **E1's ceiling is measured on the VM**, with gpu-qsim's method, as v1 asked. M3's bytes per step add its
+    linear-attention state and leave out its vision tower and MTP head, which a text decode step doesn't read (10.6).
+  - **E0's template lengths are computed on the VM**, in the vLLM image, because M3 isn't on the laptop. On M2 the
+    method reproduces part 1's committed lengths.
+  - **E5 runs on M3 only**, as `mi300x/PLAN.md` set it: last in priority, on the larger model only, and the second
+    block to be cut. On M3, `prefix-off` changes capacity as well as caching work, and the write-up says so.
+  - **Not ported:**
+    - the laptop's rest step, which was a workaround for the 3070 Ti's P0 latch;
+    - the Windows-side and campaign checks;
+    - E4, E6 and E7, which are laptop questions.
+  - **The native-client cross-check** runs once per stack in the pilot, because the stack versions differ (the user's
+    decision, 2026-12-08). Section 4's flags, point and 5 % rule are kept; the native client runs inside the server's
+    own container. It checks our client and doesn't gate the data.
+  - **vLLM's memory fraction is left at its default**, as section 3 asks (the user's decision, 2026-12-08). Part 1 set
+    0.85 only because of WSL2's budget, and the 0.9 the harness first had was never measured.
+  - **Budget rules (new, for paid hours):** the pilot, two scripted budget checks, the cut order (high-c, then E5, then
+    M3's E3), the uptime limit, the credit meter and the watchdog (10.11; the user's decisions, 2026-12-08). No cell or
+    repeat is cut partway, and E1 and E2 are never cut. The cuts are decided by a script at fixed points, so no cut is
+    chosen after seeing data.
+  - **Short cells** (the user's decision, 2026-12-08): a cell the uptime limit leaves short of 3 VALID repeats is
+    reported and marked short, and section 8's rule isn't applied to it, because the rule rests on 3 repeats a side
+    (10.10).
+  - **Comparisons across platforms are descriptive** (10.2). The hardware and the stack versions both differ, so
+    section 8's rule, which is built on one machine's run-to-run drift, doesn't apply across them.
+- **Tested without a GPU.** `mi300x/harness/test/run-cpu-test.sh` runs the harness end to end on the laptop's CPU,
+  against a fake amd-smi, a fake docker and a stand-in server, and then the part 2 analysis: 145 ok, 0 FAIL on
+  2026-12-09, run from a throwaway clone with this commit made in it. That includes the pins fill, the native-client
+  cross-check on both stacks and dry runs of the chain. `test_analysis_part2.py` gives 56 ok, with the budget checks
+  and short cells. These are test values, not measurements.
+- **Not tested until the VM:**
+  - the real `amd-smi` layout, Docker images and ROCm;
+  - both stacks' log lines on ROCm (`kv_rule.py`'s patterns match log lines in the pinned versions' source, vLLM
+    0.32.0 and SGLang `994642f`, checked 2026-12-08);
+  - the VM's amdgpu driver against the images' supported range (10.2);
+  - M3's real `config.json` and chat template;
+  - the chat endpoints;
+  - `sync-to-vm.sh` and `pull-from-vm.sh`;
+  - the native clients in the pinned images.
+- **Files.** The harness is new, in `mi300x/harness/`, so the laptop's `bench/` files and their recorded sha256s are
+  untouched.
+  - `analysis/`, already committed in `49469fa`: `common.py`, `collect.py`, `e0.py`, `e1.py`, `e2.py`, `e3.py` and
+    `weights.py` gain part 2 (with `PLATFORM=mi300x`), and `run-mi300x.sh` is new. This version changes
+    `e3.py`'s goodput check (above) and the part-2 labels.
+  - `runs/`: the four pre-registered orders (pilot, E1 + E2, high-c, E5).

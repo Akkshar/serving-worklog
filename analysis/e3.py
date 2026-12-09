@@ -17,10 +17,10 @@ slo_share = the fraction of a point's requests that meet both.
 Writes data/derived/e3.csv (per model, workload, stack, rate), e3-compare.csv (per model, workload, rate, metric),
 e3-max.csv (per model, workload, stack) and e3.md. Exits 1 until all 24 runs of the order are in.
 
-Part 2 (PLATFORM=mi300x, PROTOCOL v1.5 DRAFT): the order is runs/order-mi300x-e3.txt, written on the VM from E2 by
+Part 2 (PLATFORM=mi300x, PROTOCOL v1.4): the order is runs/order-mi300x-e3.txt, written on the VM from E2 by
 mi300x/harness/make_order_e3_mi300x.py (part 1's rule) and pulled back by pull-from-vm.sh; the runs are in
 data/raw-mi300x. Only the models in that order are analysed: if the budget cut M3's E3 lines, M2 alone.
-Requests per rate (v1.5): the order's N per (model, workload), "/n<N>" on its lines: 200, or 120 s x the top rate where
+Requests per rate (v1.4): the order's N per (model, workload), "/n<N>" on its lines: 200, or 120 s x the top rate where
 that is more. Every run must have its cell's N (a run with another count isn't part of the order: the script stops).
 """
 import os
@@ -46,7 +46,7 @@ BETTER = {None: "none", "a": "vllm", "b": "sglang"}
 
 def order_rates():
     """{(model, workload): nominal rates in ascending order}, the number of runs and {(model, workload): requests per
-    rate}, from the pre-registered order. A list may end in "/n<N>" (part 2's E3, v1.5); without it, the client's 200."""
+    rate}, from the pre-registered order. A list may end in "/n<N>" (part 2's E3, v1.4); without it, the client's 200."""
     rates, n, nreq = {}, 0, {}
     for line in ORDER.read_text().splitlines():
         if line.strip() and not line.startswith("#"):
@@ -111,7 +111,13 @@ def main():
             ex = open_loop_extras(d)
             for p in points.rows_for(d):
                 e = ex[p["point"]]
-                if abs(e["n_good"] / p["duration_s"] - p["goodput_req_per_s"]) > 6e-4:
+                # points.py rounds duration_s and goodput to 3 decimals; allow exactly that rounding, no more. (The
+                # fixed 6e-4 used before stopped a correct 4 s test run; at part 2's E3 rates it could stop real data.
+                # A count off by one moves n_good / duration by 1 / duration: outside this bound for any point shorter
+                # than about 30 min, as the fixed 6e-4 was.)
+                dur = p["duration_s"]
+                tol = 5e-4 + e["n_good"] * 5e-4 / (dur * (dur - 5e-4)) + 1e-9
+                if abs(e["n_good"] / dur - p["goodput_req_per_s"]) > tol:
                     sys.exit(f"{d.name} {p['point']}: SLO count {e['n_good']} doesn't reproduce points.py's goodput")
                 p.update(repeat=repeat_of(d.name), rate_nominal=rate_of(p["point"]), slo_share=round(e["n_good"] / p["n"], 4),
                          **e)
@@ -180,7 +186,7 @@ def main():
     off = [p["realised_rate"] / p["rate_nominal"] - 1 for p in pts]
     only200 = set(nreq.values()) <= {200}
     req_txt = ("200 requests" if only200 else
-               "N requests (200, or 120 s × the top rate where that is more, PROTOCOL v1.5: "
+               "N requests (200, or 120 s × the top rate where that is more, PROTOCOL v1.4: "
                + ", ".join(f"{m} {w} {n:,}" for (m, w), n in sorted(nreq.items()) if m in models) + ")")
     L = ["# E3 on MI300X: goodput at the SLO, open-loop Poisson sweep" if PART2 else
          "# E3: goodput at the SLO, open-loop Poisson sweep", ""]
@@ -202,7 +208,7 @@ def main():
           "min–max range in brackets. The Δ column names the better stack and the ratio of medians when the PROTOCOL "
           "section 8 rule holds (more than 10 % apart and ranges don't overlap); ≈ means no clear difference."
           + (" short = a cell the uptime limit left with fewer than 3 VALID runs: its value is the median of those it "
-             "has, with n, and section 8's rule isn't applied (PROTOCOL v1.5, 10.10)." if PART2 else ""), ""]
+             "has, with n, and section 8's rule isn't applied (PROTOCOL v1.4, 10.10)." if PART2 else ""), ""]
     L += ["## Max goodput per stack", "",
           "Each run's highest goodput over its 6 rates; median of 3 [min–max], and the nominal rate where each run "
           "peaked (r1 / r2 / r3).", "",

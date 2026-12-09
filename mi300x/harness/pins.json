@@ -1,0 +1,30 @@
+{
+ "_status": "PROTOCOL v1.4. Two stages (the user's decision, 2026-12-08): the image digests and the model revisions are filled in the pre-registration commit, looked up from Docker Hub and Hugging Face; every other TBD is filled at step 0 on the VM by `pins.py fill ~/mi300x/step0`, by rule, from bootstrap.sh's step0.json, images.json, models.json and kv-probe.json. run-linux.sh refuses any run while one is TBD.",
+ "rocm_version": "TBD",
+ "amdgpu_driver_version": "TBD",
+ "_numa": "kernel.numa_balancing, pinned at pre-registration: AMD's MI300X system-optimization guide (instinct.docs.amd.com, amdgpu docs 30.30.1, \"Disable NUMA auto-balancing\") says applications in general benefit from 0. bootstrap.sh step 3 sets it, and makes it survive a reboot (/etc/sysctl.d); run-linux.sh refuses a run if it differs (exit 3). A VM whose kernel has no such setting records n/a",
+ "numa_balancing": 0,
+ "_images": "looked up 2026-12-08 on Docker Hub (the digests the tags resolved to; SGLang's is an OCI index whose amd64 image is sha256:8bf92504...; bootstrap.sh pulls by digest and checks it): vLLM = rocm/vllm:rocm10.2.0_ubuntu24.04_py3.14-pytorch_2.14.0_vllm-0.32.0 (= latest; vLLM 0.32.0, ROCm 10.2.0, torch 2.14.0); SGLang = lmsysorg/sglang-rocm:v1.0.0-rocm10-mi30x-20261208 (main at 994642f, ROCm SDK 10.0.0, torch 2.11.0). Both differ from part 1 (vLLM 0.34.0, SGLang 1.0.0): PROTOCOL v1.4 section 10. Both ROCm releases list amdgpu drivers 30.30.0 to 31.50.0 in common (ROCm 10.0.0: 30.10.0-31.50.0; 10.2.0: 30.30.0-31.70.0); the VM's driver is checked against it at step 0 (10.12)",
+ "images": {"vllm": "rocm/vllm@sha256:380efeed0d5fa65fc044253adc1ce53a04907d1202b30fb36e175370ee39a003",
+            "sglang": "lmsysorg/sglang-rocm@sha256:ef2b3c755c3cb398d161a5f75663daca56fc54f41f46881b879d33c283f2205d"},
+ "gate_sensor": "hotspot",
+ "idle_c": "TBD",
+ "gate_margin_c": 5,
+ "free_vram_step0_mib": "TBD",
+ "free_margin_mib": 1024,
+ "vram_headroom_mib": 1024,
+ "context_length": 4096,
+ "ready_timeout_s": 3600,
+ "models": {
+  "M2": {"_rule": "the AWQ checkpoint (part 1's revision) if both stacks start on it in step 0's KV probe; otherwise the BF16 fallback on both (bootstrap.sh with M2_FALLBACK=1), and the write-up says so",
+         "repo": "Qwen/Qwen2.5-7B-Instruct-AWQ", "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+         "fallback": {"repo": "Qwen/Qwen2.5-7B-Instruct", "revision": "a09a35458c702b33eeacc393d103063234e8bc28"},
+         "dir": "TBD", "hybrid": false, "kv_tokens": "TBD", "kv_bytes_per_token": 57344, "sglang_mem_fraction_static": null},
+  "M3": {"_model": "Qwen/Qwen3.8-27B, BF16 (decided 2026-12-07); revision = main's head on Hugging Face on 2026-12-08 (last changed 2026-11-07); its config.json is byte-identical to the one read 2026-12-07",
+         "_rule": "hybrid KV rule (mi300x/hybrid-kv-rule.md): both stacks get the same pool bytes; vLLM --kv-cache-memory-bytes kv_pool_bytes, SGLang --max-total-tokens kv_tokens --max-mamba-cache-size state_slots",
+         "_bytes": "from config.json read 2026-12-07: 16 full-attention layers x K,V x 4 KV heads x 256 x 2 B = 65,536 B per token; 48 linear-attention layers x (fp32 SSM 3,145,728 B + conv window 61,440 B) = 153,944,064 B per sequence. bootstrap.sh recomputes both from the pinned revision",
+         "repo": "Qwen/Qwen3.8-27B", "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+         "dir": "Qwen3.8-27B", "hybrid": true, "kv_tokens": "TBD", "kv_bytes_per_token": 65536,
+         "kv_pool_bytes": "TBD", "state_slots": "TBD", "state_bytes_per_seq": 153944064, "sglang_mem_fraction_static": null}
+ }
+}

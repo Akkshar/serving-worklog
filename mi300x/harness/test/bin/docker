@@ -1,0 +1,3 @@
+#!/bin/sh
+# CPU test only: the fake docker (../fake_docker.py)
+exec python3 -I "$(dirname "$(readlink -f "$0")")/../fake_docker.py" "$@"

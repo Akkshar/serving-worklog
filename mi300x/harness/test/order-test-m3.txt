@@ -1,0 +1,5 @@
+# CPU test order for the hybrid KV rule (stand-in servers, a fake M3 config; nothing here is a measurement)
+# M3 on both stacks with the rule's flags, and SGLang with its radix cache off (its running cap goes from S // 3 to S)
+1 vllm M3 W1 1,2
+1 sglang M3 W1 1,2
+1 sglang M3 W1 1 E5:prefix-off

@@ -10,7 +10,7 @@ script; run.sh never sets it), or to the path given as the first argument, with,
 - groups: bytes by tensor group (input embedding, LM head, transformer layers, other);
 - tie_word_embeddings from config.json, and whether the checkpoint also stores a separate lm_head tensor.
 
-Part 2 (PROTOCOL v1.5 DRAFT): bootstrap.sh runs this on the VM, where the models are, as
+Part 2 (PROTOCOL v1.4): bootstrap.sh runs this on the VM, where the models are, as
   weights.py <out> M2=<model dir> M3=<model dir>
 (explicit models replace the laptop's two), and pull-from-vm.sh brings <out> back as data/mi300x-step0/model-bytes.json
 for e1.py. M3 (Qwen3.8-27B) is a vision-language checkpoint with a multi-token-prediction head: two more groups,

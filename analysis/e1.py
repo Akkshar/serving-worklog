@@ -22,7 +22,7 @@ Input: VALID W3 runs in data/raw (128 input tokens, 512 output, c=1, 32 requests
 Per cell (model x stack): median of the 3 repeats with the min-max range. Stacks are compared with the section 8 rule.
 Writes data/derived/e1.csv (per cell), e1-runs.csv (per run), e1-requests.csv (per request, in send order) and e1.md.
 
-Part 2 (PLATFORM=mi300x, PROTOCOL v1.5 DRAFT; data/raw-mi300x -> data/derived-mi300x), models M2 and M3:
+Part 2 (PLATFORM=mi300x, PROTOCOL v1.4; data/raw-mi300x -> data/derived-mi300x), models M2 and M3:
 - the bandwidth is the VM's own, measured at step 0 (common.bandwidth(): data/mi300x-step0/bandwidth.json);
 - the weight bytes come from the VM's step 0 too (data/mi300x-step0/model-bytes.json, weights.py run by bootstrap.sh),
   so M3's vision tower and MTP head are not counted (weights.py);
@@ -160,7 +160,7 @@ def main():
          "512 output, c=1, 32 requests per run. Each value is the median of 3 runs, with the min–max range in "
          "brackets. Decode tok/s = 1000 / TPOT p50."
          + (" A cell the uptime limit left with fewer than 3 VALID runs is marked short, with n, and section 8's rule "
-            "isn't applied to it (PROTOCOL v1.5, 10.10)." if PART2 else ""), "",
+            "isn't applied to it (PROTOCOL v1.4, 10.10)." if PART2 else ""), "",
          f"## Ceilings ({BW / 1e9:,.0f} GB/s ÷ bytes per decode step)", ""]
     if PART2:
         L += [f"Bandwidth: {BW / 1e9:,.1f} GB/s, {BW_SOURCE}.", ""]
@@ -179,7 +179,7 @@ def main():
     L += ["", "PROTOCOL v1.2 (section 13): a decode step reads every weight tensor except the input-embedding table "
           "(one row of it), with the LM head once. v1 counted every tensor on disk, which put M1 above 100 %."]
     if PART2:
-        L += ["", "Part 2 (PROTOCOL v1.5 draft): M3's vision tower and multi-token-prediction head aren't read by a text "
+        L += ["", "Part 2 (PROTOCOL v1.4): M3's vision tower and multi-token-prediction head aren't read by a text "
               "decode step, so they are left out of the bytes read (they are in the on-disk figure). M3's "
               "linear-attention layers read and write their recurrent state once per step: 2 × the state bytes per "
               "sequence, the same at every context. The weight bytes are from the VM's step 0 "

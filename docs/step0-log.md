@@ -1942,3 +1942,98 @@ The user answered "Start E1+E2 runs" to "Start the 36 E1+E2 runs once Steam is c
 - Before it: WSL failed to start once at 21:40 ("Failed to attach disk … ext4.vhdx … being used by another process",
   `ERROR_SHARING_VIOLATION`), then started on a retry; no ext4 or I/O errors in `dmesg`. Repo `dea919e` with the 58
   new folders; C: 4.04 GB free.
+
+### 2026-12-08 21:47: E4/E5 committed (user: "Yes, with analysis")
+- `diag/commit-e4e5.sh --with-analysis` ran on the real repo with the global git identity, exit 0, every check
+  passing: `5820ea2` raw data (58 folders: 43 VALID, 14 INVALID, 1 stopped), `49469fa` analysis code and tooling
+  (21 files), `7d1be11` outputs (16 files; `analysis/run.sh` on the clean tree, MANIFEST head `49469fa`, not dirty).
+- Checked after: tree clean, no remote, no tag; no attribution lines; the E4/E5 outputs match
+  `diag/e4e5-preview.sha256`; the E0–E3 outputs unchanged since `dea919e`; the committed `docs/step0-log.md` equals
+  the workspace log as of 21:46 (this entry and later ones aren't in it).
+- C: showed 59.77 GB free right after, up from 4.04 GB at 21:40; nothing in this session freed it.
+- Still open: vLLM `chunk-4096` (r2 VALID only; trying r1 and r3 again is the user's call).
+
+### 2026-12-08 21:48: vLLM `chunk-4096` r1 and r3 re-run launched (user: "Yes, re-run them")
+- **Why:** the cell has r2 VALID only. Section 7 re-runs an INVALID run, and v1.3's failure rule doesn't settle it
+  (r2 is VALID). I had recommended reporting it as incomplete; the user chose the re-run.
+- **Order:** new `runs/order-e4e5-rerun.txt`, the r1 and r3 lines of `order-e4e5.txt` verbatim (lines 21 and 55,
+  checked with `diff`), with a header giving the reason. `run-order.ps1` re-runs each INVALID line once, so at most 4
+  runs (~1 h). Caveat for the analysis: these runs are in a later session than the `E4:default` runs they're compared
+  with, as the r1 re-run at 18:58 already was.
+- **Checks before launch:** repo `7d1be11`, clean; workspace `bench/` identical to the repo's; driver 621.47; GPU idle
+  (46 °C, P0, 0 MiB, display off, no compute process); AC; Steam closed; no campaign or other launcher; C: 59.75 GB
+  free; WSL 6 GB + 8 GB swap, nothing else running in it. Dry run: 2 runs, 43 E4/E5 cells VALID before.
+- **Launched** at 21:48:52 through `Win32_Process.Create` (pid 33880): `diag/start-e4e5.ps1 -OrderFile
+  runs\order-e4e5-rerun.txt`, log `runs-win/start-e4e5-20261208T214852.log`. Nothing else uses the GPU until it logs
+  `done`.
+
+### 2026-12-08 22:07: #7 write-up drafts gain E4 and E5 (workspace only; nothing committed or published)
+
+- The user, while the chunk-4096 re-run goes: "Yes, draft it". Text only; the only commands were light reads of the committed tables and CSVs.
+- `writeup/README-draft.md`: status line (121 runs, 103 VALID, 2026-12-03 to 12-08), a paragraph under the headline, new sections "E4: which server knobs matter on 8 GB" and "E5: prefix caching on vs off" (charts e4-tpot and e5-prefix), the INVALID section (E4's 14, and the 9 folders with no run.json, 8 of them in git), limitations (driver, WSL 6 GB, drive C:), "Still to come" down to E6 and E7.
+- `writeup/post-draft.md`: title and intro counts, two short-version bullets, "Result 4" (knobs) and "Result 5" (prefix caching), invalid-run count, "What's next".
+- `writeup/notes.md`: E4/E5 rows in "Where each number comes from", checklist updated (E4/E5 item done; new items for the re-run, the post's "no run chosen after a result" sentence, the headline, the two readings marked as hypotheses).
+- Checks: `writeup/checks/numcheck.py` now also reads e4.md and e5.md; the new `writeup/checks/e4e5.py` recomputes the numbers not printed verbatim (E4 tallies 56 / 7 / 13 / 8, E5 31 / 4 / 7 of 42, verdict counts, memory peaks, 647 MiB, 88.9 %). Every flagged token is accounted for in notes.md.
+- Every place that changes after the vLLM chunk-4096 re-run is marked `RERUN` in both drafts.
+
+### 2026-12-08 22:20: drive C: nearly full again; Windows Search's indexer was filling it; stopped at 22:17 (the user approved the admin prompt)
+
+- The re-run watcher fired at 22:14:59 with C: at 4,272 MiB free. Sampled after that: 3.45 GB (22:15:30), 2.92, 2.38, 1.76 (22:16:06), 1.23, 1.00, 0.47, 0.36 (22:16:56), **0.076 GB (22:17:06)**. WSL's ext4.vhdx stayed at 145.312 GB, and the pagefile was 15.70 GB with 1.1 GB in use.
+- Over 5 s, `SearchIndexer.exe` (Windows Search) wrote 36.7 MB/s; no other process wrote more than 0.5 MB/s.
+- `Stop-Service WSearch` without admin rights failed, so an elevated `Stop-Service WSearch -Force` was started with a UAC prompt; the user clicked Yes. The service was StopPending at 22:16:56 and Stopped by 22:17:26. C: free: 23.1 GB at 22:17:16, 38.3 GB at 22:17:26, so the indexer's growing files were released when it stopped.
+- The re-run was not hurt: r1 (`20261208T162458Z-vllm-M2-W1-E4-chunk-4096-r1`) was still in the cooldown gate (Dedicated Usage 0–4 MiB, no server loaded), and WSL's kernel log shows no I/O error or panic.
+- Likely the same cause as the earlier drive-C: fills on 12-07 and 12-08 (free space swung 10.57 -> 1.49 -> 4.76 -> 59.77 GB with no matching change in our files). That is a guess: the indexer wasn't checked then.
+- WSearch stays stopped until the next boot (its start type is unchanged). Disabling it for good, or excluding folders from the index, is the user's call. A new watcher (`watch4.sh`, scratchpad) checks C: every 20 s and also fires if WSearch runs again.
+
+- 22:19: the user chose "Disable it". An elevated `Set-Service WSearch -StartupType Disabled` (UAC prompt, approved) changed WSearch from Automatic to **Disabled**; it is Stopped. Windows search now runs without the index. Undo, from an admin PowerShell: `Set-Service WSearch -StartupType AutomaticDelayedStart; Start-Service WSearch` (Windows' default is Automatic, delayed start).
+
+### 2026-12-08 22:28: chunk-4096 re-run paused (the user will say when the laptop is idle)
+
+- Session 1's r1 attempt (`20261208T162458Z-vllm-M2-W1-E4-chunk-4096-r1`) was refused at the cooldown gate at 22:25:19: mean 55.2 C after 30 min, GPU in P0 with nothing loaded (exit 4, nothing measured). The indexer's writes (about 55 GB from 21:47 to 22:15) and the CPU load that came with them likely kept the shared heat pipes warm.
+- The launcher started session 2 at 22:25:23. The user then asked to hold the runs until the laptop is idle. At 22:27:48, with session 2 still resting (run-order.ps1 had no child process: no run, no server), the launcher (pid 33880) and run-order (pid 16648) were stopped. No session-2 log or run folder was written. GPU idle at 51.8 C, 0 MiB.
+- To resume, relaunch detached: `diag/start-e4e5.ps1 -OrderFile runs\order-e4e5-rerun.txt` (r1 and r3 both still have no VALID run, so both run).
+
+### 2026-12-08 22:30-23:55: MI300X prep for part 2's pre-registration (the user chose "MI300X prep")
+
+Registry and source lookups only, nothing downloaded; nothing committed. The chunk-4096 re-run stays paused.
+
+- **Images pinned** in `mi300x/harness/pins.json` (the digests the tags resolved to on Docker Hub):
+  - vLLM `rocm/vllm@sha256:380efeed0d5fa65fc044253adc1ce53a04907d1202b30fb36e175370ee39a003`, tag `rocm10.2.0_ubuntu24.04_py3.14-pytorch_2.14.0_vllm-0.32.0` (= `latest`, pushed 2026-11-20): vLLM 0.32.0, ROCm 10.2.0, torch 2.14.0.
+  - SGLang `lmsysorg/sglang-rocm@sha256:ef2b3c755c3cb398d161a5f75663daca56fc54f41f46881b879d33c283f2205d`, tag `v1.0.0-rocm10-mi30x-20261208` (the ROCm 10 nightly of 12-08): `SGL_BRANCH` 994642fbc8dbae7c9e8ebdb1dbcc9d258f4a0b34, ROCm SDK 10.0.0, torch 2.11.0.
+- **Revisions pinned:** M2's BF16 fallback `a09a35458c702b33eeacc393d103063234e8bc28`; M3 `37561816e66b5b9153b1b64c10968c18c1e6f4a0` (main's head, last changed 2026-11-07; its config.json is byte-identical to the 12-07 reading). M2 AWQ keeps part 1's revision, still main.
+- **Flags against the pinned source (vLLM v0.32.0, SGLang 994642f): one bug found and fixed.** vLLM 0.32.0 has no `--disable-prefix-caching` (the `--disable-` aliases arrived in 0.33.0), so E5's prefix-off, which the pilot also runs, would have stopped vLLM on the VM. `servers-mi300x.sh` now passes `--no-enable-prefix-caching`; the fake docker refuses the old spelling; a new CPU-test check covers both stacks' flags. Everything else checked out: the native clients' flags, SGLang's server fields, `kv_rule.py`'s log patterns, E5's vLLM evidence line, M3's architecture in both registries, vLLM 0.32.0's defaults (memory fraction 0.92, running cap 1,024 on >= 160 GiB).
+- **Driver range:** ROCm 10.0.0 lists amdgpu 30.10.0-31.50.0 and ROCm 10.2.0 lists 30.30.0-31.70.0, so both images are supported on 30.30.0-31.50.0. The VM's driver is unknown until step 0; it is compared before the pilot.
+- **NUMA (built as a recommendation, needs the user's OK):** AMD's MI300X system-optimization guide says applications in general benefit from `kernel.numa_balancing=0` and suggests testing both. Built: pin `numa_balancing: 0`; `bootstrap.sh` step 3 sets it and writes `/etc/sysctl.d/90-mi300x-numa.conf`; `run-linux.sh` and `run-e0-mi300x.sh` refuse another value (exit 3); run.json records it; CPU-test checks for the set, the refusal and the record. The old opt-in `NUMA_BALANCING_OFF` is gone.
+- Draft updated: `mi300x/PROTOCOL-v1.5-draft.md` (a "Checked 2026-12-08" section; 10.1, 10.2, 10.3, 10.4, 10.12, 10.13 and the section 13 entry), `mi300x/PLAN.md` (no links to the uncommitted draft), `harness/README.md`.
+- **CPU test** (workspace harness, 22:52-23:15): 142 ok, 3 FAIL, all three the native-client cross-check's 5 % gate. Our own client disagreed with itself between its before and after passes on the CPU stand-in (vLLM 318 -> 388 tok/s), so that's timing noise, not the harness; every length was exact. The same checks passed in the next run.
+- **Commit staged, not run:** `diag/commit-mi300x-prereg.sh`. It is v1.4 by commit order: it needs HEAD 7d1be11, so E6 isn't committed first. It relabels "v1.5 DRAFT" to v1.4 (36 files, including 15 comment and part-2 label lines in analysis/). It checks:
+  - only the step-0 pins are TBD;
+  - make_order_mi300x.py reproduces the 4 orders (78 run lines);
+  - HEAD's analysis and the relabelled one write byte-identical part 1 tables (24 files).
+
+  It then builds PROTOCOL.md (status, section 10, v1.4 entry) and the README status, and commits with the tag protocol-v1.4. Dry run on a throwaway clone (~/mi300x-prereg-dry/20261208T175611Z, dummy identity, no tag): exit 0, 48 files, 6,068 insertions.
+- CPU test from the clone's relabelled harness (23:27-23:48): 139 ok, 6 FAIL, all timing on the CPU stand-in. The cross-check passed this time. One M3 run's 1 Hz telemetry had 2.1-3.7 s gaps (the earlier run's worst was 1.7 s), so e1.py refused it (5 checks), and an E3 test run's SLO count didn't reproduce points.py's goodput (1 check). Re-run at 23:5x with the laptop at 7 % CPU: see the next line.
+- Re-run from the same clone (23:48 to about 00:10): 144 ok, 1 FAIL. The telemetry checks passed this time, so the gaps were timing on the stand-in. The one failure was E3's again: e3.py stopped because the SLO count, 30, "doesn't reproduce points.py's goodput".
+- **e3.py's goodput check was too tight; fixed in the workspace.**
+  - `points.py` rounds a point's `duration_s` and `goodput_req_per_s` to 3 decimals. e3.py allowed a fixed 6e-4 req/s between n_good / duration and that rounded goodput.
+  - The two failing test points were correct. One was 4.01 s, with a difference of 7.03e-4; the other was 3.893 s, with 1.14e-3. The rounding alone allows up to 1.43e-3 and 1.49e-3 on them.
+  - At part 2's E3 rates (above about 24 req/s on a 120 s point), the fixed 6e-4 could have stopped real data.
+  - The check now allows exactly the rounding: 5e-4 + n_good x 5e-4 / (d (d - 5e-4)). A count off by one is still caught on any point shorter than about 30 min, as before.
+  - On the 3.893 s run's data, the fixed e3.py gives the test's expected result.
+  - The change is 7 lines in, 1 out. It rides in the pre-registration commit and is described in the draft's section 13 entry.
+- **Commit script updated** for the fix:
+  - it checks that every other workspace analysis file equals the repo's;
+  - it copies e3.py and requires exactly that 7-in, 1-out diff;
+  - its part 1 table check now covers the e3.py change as well as the relabel.
+  - Two lines in that block were broken by how they were written (a raw CR inside a quote; a literal "\n" where a line continuation was meant); fixed before any run.
+- Harness comments brought up to date: `crosscheck-mi300x.sh`, `kv_rule.py`, `harness/README.md` and `hybrid-kv-rule.md` said the flags and log patterns were checked only against the laptop's vLLM 0.34.0 and SGLang 1.0.0. They now also name today's check against the pinned versions' source.
+- **Fresh dry run (2026-12-09 00:06-00:24; ~/mi300x-prereg-dry/20261208T183636Z, dummy identity, no tag):**
+  - the commit script exited 0: e3.py check passed, 36 files relabelled, 4 orders reproduced, part 1's tables byte-identical (24 files), 48 files committed (6,125 insertions);
+  - nothing labelled v1.5 or DRAFT was left;
+  - **the CPU test from that clone: 145 ok, 0 FAIL.**
+- Waiting on the user, nothing committed:
+  - OK NUMA balancing pinned at 0;
+  - OK the two images;
+  - part 2 as v1.4 (before E6);
+  - the go-ahead to run `diag/commit-mi300x-prereg.sh` on the real repo.
+- **19:51 Dec 9: user: "Yes, commit"** (the go-ahead covers NUMA balancing pinned at 0, the two images and v1.4). Committed with `diag/commit-mi300x-prereg.sh`, DATE=2026-12-09, on the real repo; the hash is in the next entry.

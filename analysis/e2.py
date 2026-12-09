@@ -9,7 +9,7 @@ Goodput uses the fixed per-request SLOs: W1 TTFT <= 1000 ms and TPOT <= 50 ms; W
 Writes data/derived/e2.csv (one row per model, workload, stack, c), data/derived/e2-compare.csv (one row per model,
 workload, c, metric) and data/derived/e2.md.
 
-Part 2 (PLATFORM=mi300x, PROTOCOL v1.5 DRAFT; data/raw-mi300x -> data/derived-mi300x): models M2 and M3, and c = 128
+Part 2 (PLATFORM=mi300x, PROTOCOL v1.4; data/raw-mi300x -> data/derived-mi300x): models M2 and M3, and c = 128
 and 256 from each cell's high-c run (--num-requests 1024). A cell's main run (c = 1..64) and its high-c run share no
 c, so every (model, workload, stack, c) still has one point per repeat; e2.py stops if any has two. The flags are per
 stack, from each run's own run.json (common.limits): kv_limited, and slot_limited (c above the running cap the server
@@ -128,7 +128,7 @@ def main():
         L += [f"c = 1–64 come from each cell's main run, at the client's own request counts (clamp(8c, 32, 256)); "
               f"c = {', '.join(map(str, HIGH_C))} from its high-c run, 1,024 requests per point. – = no data (a run "
               "not done, or the high-c file cut). short = a cell the uptime limit left with fewer than 3 VALID runs: its "
-              "value is the median of those it has, with n, and section 8's rule isn't applied (PROTOCOL v1.5, 10.10).",
+              "value is the median of those it has, with n, and section 8's rule isn't applied (PROTOCOL v1.4, 10.10).",
               ""]
     tally, n_compared = {}, set()
     for m in MODELS:

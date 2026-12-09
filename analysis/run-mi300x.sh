@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# #7 part 2 (MI300X), PROTOCOL v1.5 DRAFT: rebuild data/derived-mi300x from data/raw-mi300x, data/e0-mi300x and the
+# #7 part 2 (MI300X), PROTOCOL v1.4: rebuild data/derived-mi300x from data/raw-mi300x, data/e0-mi300x and the
 # VM's step 0 (data/mi300x-step0), as run.sh does for part 1. CPU only; never writes under data/raw-mi300x,
 # data/e0-mi300x or data/mi300x-step0. The E1-E3 steps run once data/raw-mi300x exists, e0.py once data/e0-mi300x does
 # (E0 runs first on the VM, so it can arrive alone).

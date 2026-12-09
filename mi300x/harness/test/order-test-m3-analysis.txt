@@ -1,0 +1,6 @@
+# CPU test order for the part 2 analysis (stand-in servers, a fake M3; nothing here is a measurement)
+# W3 on both stacks for e1.py (8 requests each, "/n8"), and SGLang at c = 128, above its logged running cap S // 3 = 89,
+# so collect.py and e2.py have a slot-limited point to flag
+1 vllm M3 W3 1/n8
+1 sglang M3 W3 1/n8
+1 sglang M3 W1 128/n8

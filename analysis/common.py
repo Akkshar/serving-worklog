@@ -13,7 +13,7 @@ import sys
 
 REPO = pathlib.Path.home() / "serving-worklog"
 # PLATFORM picks the dataset: "laptop" (part 1, the default: data/raw -> data/derived) or "mi300x" (#7 part 2, PROTOCOL
-# v1.5 DRAFT: data/raw-mi300x -> data/derived-mi300x, models M2 and M3, KV sizes per run). Unset, nothing in part 1
+# v1.4: data/raw-mi300x -> data/derived-mi300x, models M2 and M3, KV sizes per run). Unset, nothing in part 1
 # changes; run.sh never sets it (run-mi300x.sh does).
 PLATFORM = os.environ.get("PLATFORM", "laptop")
 if PLATFORM not in ("laptop", "mi300x"):
@@ -127,7 +127,7 @@ def kv_limited(model, workload, c, n_kv=None, prefix_cached=False):
 
 
 def limits(run, c, prefix_cached=False):
-    """Part 2 (PROTOCOL v1.5 DRAFT; mi300x/hybrid-kv-rule.md): {"kv_limited", "slot_limited"} for one closed-loop point
+    """Part 2 (PROTOCOL v1.4; mi300x/hybrid-kv-rule.md): {"kv_limited", "slot_limited"} for one closed-loop point
     at concurrency c, from the run's own run.json: the pinned sizes (run["pins"], kv_tokens, kv_pool_bytes) and the
     capacity lines the server printed (kv_logged). Tokens held: c x (input + output), or with prefix caching on in W4,
     the shared prefix once plus c x the rest (v1.3).
@@ -178,7 +178,7 @@ MIN_REPEATS = 3  # section 8 compares cells of 3 repeats
 
 
 def short(n_a, n_b=MIN_REPEATS):
-    """Part 2 (PROTOCOL v1.5, 10.10): a cell, or a pair of cells, left by the uptime limit with some VALID repeats but
+    """Part 2 (PROTOCOL v1.4, 10.10): a cell, or a pair of cells, left by the uptime limit with some VALID repeats but
     fewer than 3 on a side. It is reported with the repeats it has and marked short, and section 8's rule isn't applied
     to it. Part 1's cells all have their 3 repeats, so its outputs don't change."""
     return PART2 and min(n_a, n_b) > 0 and min(n_a, n_b) < MIN_REPEATS

@@ -1,8 +1,9 @@
 # Serving on 8 GB: vLLM vs SGLang on an RTX 3070 Ti Laptop
 
-**Status: measurement protocol v1.3** (v1 frozen 2026-12-03; v1.1 changes only the client's connection pool, v1.2
+**Status: measurement protocol v1.4** (v1 frozen 2026-12-03; v1.1 changes only the client's connection pool, v1.2
 only how E1's roofline counts weight bytes, v1.3 fixes E4's and E5's knobs, order and analysis rules before their
-data and records the environment changes found on 2026-12-07; see `PROTOCOL.md` section 13). E1 and E2 were measured with the v1
+data and records the environment changes found on 2026-12-07, v1.4 fixes part 2 (the same study on one MI300X)
+before any of its data; see `PROTOCOL.md` section 13). E1 and E2 were measured with the v1
 client. Analysis v0: tables in `data/derived/` and charts in `docs/img/`, rebuilt from `data/raw` by
 `analysis/run.sh`.
 
