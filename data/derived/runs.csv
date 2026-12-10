@@ -134,3 +134,12 @@ run_id,stack,model,workload,experiment,knob,repeat,pattern,verdict,failed
 20261209T212911Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,M2,W1,E4,chunk-4096,1,c,INVALID,7_no_spill
 20261209T214321Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,M2,W1,E4,chunk-4096,3,c,INVALID,7_no_spill
 20261209T215734Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,M2,W1,E4,chunk-4096,3,c,INVALID,7_no_spill
+20261210T165728Z-vllm-M2-W1-E6-node-r1,vllm,M2,W1,E6,node,1,c,VALID,
+20261210T170444Z-sglang-M2-W1-E6-node-r1,sglang,M2,W1,E6,node,1,c,VALID,
+20261210T171215Z-sglang-M2-W1-E6-node-r1,sglang,M2,W1,E6,node,1,c,VALID,
+20261210T171801Z-vllm-M2-W1-E6-node-r1,vllm,M2,W1,E6,node,1,c,VALID,
+20261210T172527Z-vllm-M2-W1-E6-graph-r1,vllm,M2,W1,E6,graph,1,c,VALID,
+20261210T173241Z-sglang-M2-W1-E6-graph-r1,sglang,M2,W1,E6,graph,1,,STOPPED,"no run.json: stopped at the cooldown gate, nothing measured"
+20261210T180357Z-sglang-M2-W1-E6-graph-r1,sglang,M2,W1,E6,graph,1,c,VALID,
+20261210T184514Z-sglang-M2-W1-E6-graph-r1,sglang,M2,W1,E6,graph,1,c,VALID,
+20261210T190548Z-vllm-M2-W1-E6-graph-r1,vllm,M2,W1,E6,graph,1,c,VALID,

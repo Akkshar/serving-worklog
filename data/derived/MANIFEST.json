@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-10T14:25:16+00:00",
- "repo_head": "37fbc08883753090307cb18254d28bc429769fbc",
+ "generated_utc": "2026-12-10T19:25:36+00:00",
+ "repo_head": "1398b0ad938dc7e0ff596026fec0624e70e8bcaa",
  "repo_dirty_outside_derived": [],
  "numpy": "2.3.5",
  "matplotlib": "3.11.2",
@@ -64,8 +64,12 @@
   "e5-runs.csv": "88bb8e937425f8fa1afa37da6ba41e2490824ad55394aa037c1965ee5052355c",
   "e5.csv": "bb6b467af129b1d341dd5db598f9e2c61136cecf07879f2ee6a343638dbd47a9",
   "e5.md": "fceeea7aee1e50d08fc7fc02d23c42e7f01149179b8885d5b0bce9f1f6dbef85",
+  "e6-kernels.csv": "c60307232d2c62fbe5086b68d034a3f146fe94e391ec0405d03bc63750ac6fde",
+  "e6-shares.csv": "459fdf402272ba240eb34eb12d1dd3bd2f71e9157ab75983dd64a10b6b37084b",
+  "e6-steps.csv": "19ea3672f630dd7c375743f5cc1a6e2053e529a1bd004d87668e4b60586ccb69",
+  "e6.md": "46eec2ae89331870e46369904752335d5b9afe6f0864af6c5b696e7e1c0704b6",
   "model-bytes.json": "9e7ebb3c7fad21d257fb89d51898a2b8476b96430d1469f8926c915ef3507ce2",
-  "points.csv": "11a67535e3dafbdcce34aee488bb0972c45fe6ef508e5e8b1dc4d32bce9198b3",
-  "runs.csv": "813dae3a8c73d702b9b567720fe6e1525c8c750f66d7685a4e34c856ad2d72b2"
+  "points.csv": "9bd0c30e2a3cb7be63446ac465c2f0f38d1a46d09078221a590c0736d3bf3dfd",
+  "runs.csv": "d54bf07097bc066dc448a03309ed9f731bdcd1cd0fa14466c71c0a1691da4494"
  }
 }
