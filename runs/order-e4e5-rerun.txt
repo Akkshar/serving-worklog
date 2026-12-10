@@ -1,0 +1,10 @@
+# #7 E4 re-run order (written 2026-12-08 ~21:48, not a new plan; the user: "Yes, re-run them"): the r1 and r3 lines
+# of vllm chunk-4096 from the pre-registered runs/order-e4e5.txt (sha256 edbcd165...), verbatim and in order.
+# Why: after the E4/E5 order (committed 5820ea2) this cell has r2 VALID only. r1 ended INVALID 4 times (twice in each
+# of two sessions) and r3 twice, all on condition 7 alone (Dedicated Usage 7,913-7,931 MiB against the 7,800 limit;
+# r2 peaked at 7,653 MiB). PROTOCOL section 7 re-runs an INVALID run, and v1.3's failure rule (all 3 repeats INVALID
+# for the same reason) doesn't settle it because r2 is VALID. run-order.ps1 re-runs each INVALID line once more.
+# Caveat for the analysis: these runs are in a later session than the E4:default runs they are compared with.
+# repeat stack model workload concurrency-list experiment:knob
+1 vllm M2 W1 1,2,4,8,16,32,64 E4:chunk-4096
+3 vllm M2 W1 1,2,4,8,16,32,64 E4:chunk-4096
