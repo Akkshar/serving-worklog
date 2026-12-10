@@ -1,0 +1,15 @@
+# E6 run order (PROTOCOL v1.5, section 13): M2 x W1, default settings, c = 1 and 16, both stacks, traced at
+# Nsight Systems' node level (kernel shares) and graph level (step timing); one trace per cell, 8 runs.
+# Format: <repeat> <stack> <model> <workload> <concurrency> E6:<level>; run-order.ps1 skips lines with a
+# VALID run in data/raw.
+# Time: whole-run time (win.json) per stack and c from the plumbing test's -Test runs, medians:
+#   sglang c=1: 4.1 min (2 run(s)); sglang c=16: 3.1 min (2 run(s)); vllm c=1: 3.9 min (2 run(s)); vllm c=16: 2.4 min (2 run(s))
+#   8 runs ~ 0.4 h, plus the rest step before each run (run-order.ps1; the median gap is not known for E6).
+1 vllm M2 W1 1 E6:node
+1 sglang M2 W1 1 E6:node
+1 sglang M2 W1 16 E6:node
+1 vllm M2 W1 16 E6:node
+1 vllm M2 W1 1 E6:graph
+1 sglang M2 W1 1 E6:graph
+1 sglang M2 W1 16 E6:graph
+1 vllm M2 W1 16 E6:graph

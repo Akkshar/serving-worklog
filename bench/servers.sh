@@ -28,6 +28,15 @@ CONTEXT=4096
 #   prefix-off       E5: prefix caching off (vLLM's and SGLang's defaults have it on)
 E4E5_KNOBS="default kv-4224 maxseqs-15 chunk-1024 chunk-4096 graphs-8 graphs-64 attn-flashinfer fp8-kv prefix-off"
 
+# E6 (PROTOCOL v1.5, section 13): with E6_PROFILE set (node, graph or torch; run.sh sets it from an E6 run's knob, and
+# the server settings are then `default`), vLLM gets its profiler flag, so /start_profile exists. This is the only
+# change to a server command for tracing; without E6_PROFILE, every command is exactly as before.
+#   node, graph  --profiler-config {"profiler": "cuda"}: /start_profile calls cudaProfilerStart, which opens nsys's
+#                capture range, and the engine stops it itself after the request's max_iterations steps
+#   torch        the fallback: the torch profiler, writing its trace under $TRACE_DIR/torch (outside git)
+# SGLang's command doesn't change: run.sh sets SGLANG_ADMIN_API_KEY in its environment instead.
+E6_LEVELS="node graph torch"
+
 # server_cmd <stack> <model-id> <port> [knob]: fills the CMD array and sets SERVER_KV_TOKENS (the KV size the command
 # asks for). Free-form extra flags still come from $SERVER_EXTRA (manual and test runs only).
 server_cmd() {
@@ -55,6 +64,12 @@ server_cmd() {
     *) echo "knob '$K' is not defined for $S" >&2; return 1 ;;
   esac
   SERVER_KV_TOKENS=$N
+  case "${E6_PROFILE:-}" in
+    "") ;;
+    node|graph) [ "$S" = vllm ] && KX+=(--profiler-config '{"profiler": "cuda"}') ;;
+    torch)      [ "$S" = vllm ] && KX+=(--profiler-config "{\"profiler\": \"torch\", \"torch_profiler_dir\": \"$TRACE_DIR/torch\", \"torch_profiler_with_stack\": false, \"ignore_frontend\": true}") ;;
+    *) echo "E6_PROFILE '$E6_PROFILE' is not one of: $E6_LEVELS" >&2; return 1 ;;
+  esac
   case "$S" in
     vllm)   CMD=("$R/.venv-vllm/bin/vllm" serve "$MODEL" --served-model-name m --port "$P" --max-model-len $CONTEXT --seed 0
                  --kv-cache-memory-bytes $(( N * BPT )) --gpu-memory-utilization $VLLM_UTIL "${KX[@]}" "${EXTRA[@]}") ;;

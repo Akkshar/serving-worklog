@@ -1,7 +1,7 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1.4, 2026-12-09** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's design before any of their data. v1.4 fixes part 2, the same study on one MI300X (section 10), before any of its data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
-- Step 0 is complete except nsys in WSL2 (E6, the one item still marked *(verify)*). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
+**Status: v1.5, 2026-12-10** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's design before any of their data. v1.4 fixes part 2, the same study on one MI300X (section 10), before any of its data; v1.5 fixes E6's design (capture, window, steps, categories and measures) before any of its data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
+- Step 0 is complete. Its last *(verify)* item, nsys in WSL2, was settled by E6's plumbing test on 2026-12-10 (v1.5, section 13). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
 - **v1 is frozen by committing this file, `bench/`, `win/`, `env/` and the step-0 logs to `~/serving-worklog` and creating `FROZEN-v1`.** From then on, runs without `-Test` go to `data/raw/` and count.
@@ -190,7 +190,7 @@ That's why they aren't used for results.
 | E3 | Goodput at the SLO | M1, M2 × W1, W2, Poisson sweep | Max goodput per stack |
 | E4 | Knobs, one at a time from the default, on M2 × W1 (v1.3, section 13): KV cache 4,224 tokens (about N/2), at most 15 running sequences, chunked-prefill budget 1,024 / 4,096, CUDA-graph max batch (vLLM down to 8, SGLang up to 64), vLLM on FlashInfer (the same-attention-backend control), and an FP8 KV cache. Memory fraction is replaced by the KV-size knob. The four pairs that spilled in their plumbing test (vLLM FlashInfer and FP8, SGLang chunk 4,096 and graphs to 64) get one formal repeat | M2 × W1, concurrency sweep | Change vs an in-session default |
 | E5 | Prefix caching on (both defaults) vs off (v1.3, section 13) | M2 × W4, concurrency sweep | TTFT and throughput change |
-| E6 | Where time goes: one trace per stack at c=1 and c=16, M2 × W1. Primary tool is `nsys profile --trace=cuda,nvtx,osrt --cuda-graph-trace=node` *(verify it works in WSL2)*. Fallback is each server's `/start_profile` torch profiler | — | Time share for attention, GEMM, sampling and other kernels, plus CPU gaps between decode steps |
+| E6 | Where time goes (v1.5, section 13): M2 × W1 at `default`, c = 1 and c = 16, both stacks. Each is traced twice with Nsight Systems: at CUDA-graph node level (kernel time shares) and at graph level (step timing). A capture is 1,024 forward steps, cut into steps at a per-step marker. The fallback is each server's torch profiler | M2 × W1, c = 1 and 16 | Kernel time share for attention, GEMM, sampling and other; step time; GPU busy and idle; the gap between decode steps; tracing's cost |
 | E7 | Does an 8B model fit? Qwen3-8B-AWQ under WSL2: the smallest changes from default that make each stack start **with no spill**, the KV tokens left over, and a single W3 (c=1) and W1 (c=4) point. Step-0 failures are included as data (section 2) | Qwen3-8B-AWQ × W3, W1 | Fit table plus two points per stack |
 
 ## 7. Run order, repeats and validity
@@ -627,7 +627,7 @@ Progress is logged in `step0-log.md`.
 2. ✅ 2026-12-02 (Ultimate mode): driver 592.00, 6030 MiB free, idle 57.0 °C. Redone in Standard mode on 2026-12-03 (item 6), which set T_start and the free-VRAM floor.
 3. ✅ 2026-12-02: stacks plus M1 installed on the hotspot (`setup-step0.sh`; vLLM venv 53 min, SGLang 6 min, M1 27 min).
 4. ✅ 2026-12-02: both servers answered on M1 (`smoke-step0.sh`). vLLM passed first time. SGLang needed two toolchain fixes: nvcc 13.0.88 and the CUDA_HOME shim. See section 1 and `step0-log.md`.
-5. ✅ 2026-12-02: *(verify)* items settled, except nsys in WSL2. Settling that needs the Nsight Systems Linux CLI installed in WSL, a download that needs an OK before E6.
+5. ✅ 2026-12-02: *(verify)* items settled, except nsys in WSL2. ✅ 2026-12-10: nsys 2026.6.1 (downloaded 2026-12-09 with the user's OK) traced both stacks in WSL2 in E6's plumbing test (v1.5, section 13).
 6. ✅ 2026-12-03 (Standard mode):
    - Idle reference temperature 45.0 °C, so T_start is 50 °C; free-VRAM floor 7914 MiB.
    - WSL2 spill ceiling measured at 7,867 MiB (section 1).
@@ -903,3 +903,220 @@ Each change is a new version, with its reason. `run.json` records every harness 
     `weights.py` gain part 2 (with `PLATFORM=mi300x`), and `run-mi300x.sh` is new. This version changes
     `e3.py`'s goodput check (above) and the part-2 labels.
   - `runs/`: the four pre-registered orders (pilot, E1 + E2, high-c, E5).
+
+### v1.5 (2026-12-10): E6 fixed before its data: capture, window, steps, categories and measures
+
+- **Change.** Section 6's E6 row becomes a design fixed before any E6 data. E0–E5, their data and their outputs
+  don't change.
+- **Cells.** M2 × W1 at `default`, closed loop at c = 1 and c = 16, both stacks, each traced twice:
+  - `node`: `--cuda-graph-trace=node` records every kernel inside the CUDA graphs. It gives the kernel time shares.
+  - `graph`: `--cuda-graph-trace=graph` (nsys's default) records a graph replay as one activity. It gives the step
+    timing and the gaps, because node tracing "may cause significant runtime overhead" (Nsight user guide), and
+    overhead lands on the host side, where the gaps are.
+  - 8 runs, one per cell (the user's decision, 2026-12-09). The order is `runs/order-e6.txt`:
+    - node c = 1, vLLM then SGLang;
+    - node c = 16, SGLang then vLLM;
+    - graph c = 1, vLLM then SGLang;
+    - graph c = 16, SGLang then vLLM.
+
+    Order lines carry `E6:node` or `E6:graph`, and run ids end `-E6-node-r1` or `-E6-graph-r1`.
+  - **Why c = 1 and 16.** c = 1 is E1's and E2's batch-1 decode. At c = 16, vLLM still replays a CUDA graph (it
+    captures up to 512), but SGLang's default decode graphs stop at batch 8 (section 3), so SGLang runs c = 16
+    without one. c = 16 is also KV-limited at N (16 × 512 > 7,936), as in E2 and E4.
+  - **Why `default`.** E6 explains E2's and E4's default numbers. No knob is traced.
+- **Tool.** Nsight Systems CLI 2026.6.1.251, extracted into the WSL home from NVIDIA's `.deb` (sha256 checked), with
+  its version recorded
+  per run:
+
+  ```
+  nsys profile --trace=cuda,nvtx --cuda-graph-trace=<node|graph> --sample=none --cpuctxsw=none \
+    --capture-range=cudaProfilerApi --capture-range-end=stop --trace-fork-before-exec=true \
+    --output ~/serving-worklog-traces/<run_id>/trace <section 3 server command>
+  ```
+
+  - **`osrt` (in v1's row) is dropped.** OS-runtime tracing intercepts the host-side calls whose gaps E6 measures,
+    and the gaps come from GPU timestamps without it.
+  - **`--trace=cuda` lets nsys pick hardware or software CUDA trace.** The report says which, and all of E6's traces
+    must use the same one.
+  - **CPU sampling and context-switch tracing are off:** not needed, and they add overhead.
+  - **The report is written when the server stops after the point**, so writing it doesn't load the CPU during the
+    window. The runner stops nsys with SIGINT and waits up to 10 minutes for the report before the usual stop.
+- **Server changes for tracing, and only these.**
+  - **vLLM:** `--profiler-config '{"profiler": "cuda"}'`. It adds `/start_profile` and `/stop_profile`. Until a
+    profile starts, each step only updates a counter. During the capture, each step gets an NVTX label with its
+    prefill and decode request counts.
+  - **SGLang:** nothing on the command line. `SGLANG_ADMIN_API_KEY` is set in the server's environment to a random
+    per-run value, because SGLang refuses `/start_profile` without an admin key.
+- **Window.** The client runs the harness's single point: clamp(8c, 32, 256) requests, so 32 at c = 1 and 128 at
+  c = 16, after the usual warm-up.
+  - **Start.** Once 25 % of the point's requests have completed (8 or 32, counted in `requests.jsonl`), the runner
+    starts the capture:
+    - vLLM: `POST /start_profile {"max_iterations": 1024}`;
+    - SGLang: `POST /start_profile {"activities": ["CUDA_PROFILER"], "num_steps": 1024}`.
+  - **Stop.** Each stack stops the capture itself after 1,024 forward steps: 4 W1 requests at c = 1, and about four
+    rounds of 16 at c = 16.
+  - The capture must end before the point's last request completes; the plumbing test checks the margin.
+- **Steps.** Step boundaries are the ends of a **marker** activity that occurs exactly once per forward step on both
+  stacks. Step i runs from the end of marker i − 1 to the end of marker i.
+  - **The marker** (fixed by the plumbing test, 2026-12-10): the device-to-host copies of the sampled token ids
+    (≤ 4 KiB) on a stream that runs no kernels or graphs. Copies less than 1 ms apart form one cluster, and the
+    step boundary is the end of the cluster's last copy.
+    - vLLM makes two such copies per step, 1.1–29 µs apart (8 and 4 bytes per running request), and SGLang one.
+      Different steps' copies were at least 4.9 ms apart in all 10 plumbing traces.
+    - The draft's "every device-to-host copy ≤ 4 KiB" cut 2,035–3,107 steps where the capture asked for 1,024.
+      SGLang also copies small tensors on its compute stream.
+    - The LM-head GEMM also runs once per step, but SGLang runs it inside its decode CUDA graph at c = 1, so a graph
+      trace doesn't show it.
+  - **Checks** (if one fails, that run's step measures aren't used):
+    - the marker cuts 1,024 − z steps, within 2. The capture asked for 1,024; the first step is partial, and vLLM may
+      let one more through. z is the number of vLLM's zero-token iterations in the window (label
+      `execute_context_0(0)_generation_0(0)`), which its limit counts but which launch no GPU work (the user's
+      decision, 2026-12-10); z = 0 on SGLang;
+    - at c = 1, each request is 1 prefill step and 255 decode steps. Prefill steps here are those with busy time
+      above 4 × the median, and consecutive ones must be exactly 256 steps apart (the user's decision, 2026-12-10).
+      `e6.md` reports how many steps fall between 1.5 × and 4 ×;
+    - on vLLM, the step count and the decode-only count match its NVTX labels (`execute_context_0(0)` = no prefill),
+      each within 2, with zero-token labels left out of both counts.
+- **Decode-only steps.** A step whose GPU busy time is ≤ 1.5 × the median step's busy time in the window. A step that
+  also prefills a 256-token W1 prompt runs the linear layers on hundreds of tokens instead of 1–16, so its busy time
+  stands out. The rule needs no kernel names; vLLM's labels check it.
+- **Kernel categories** (node traces). Each kernel is classified by its name, first match in this order:
+  1. sampling: logits processing, argmax, top-k/top-p, the sampler;
+  2. norm, activation and rotary;
+  3. attention, including writing the new tokens' K and V into the cache;
+  4. GEMM, quantized linear layers (the AWQ kernels);
+  5. GEMM, FP16. For this AWQ model, that is the LM head, the only FP16 weight matrix used per step. The plumbing test
+     checks for one such kernel per step;
+  6. other kernels (the embedding lookup, elementwise, …).
+
+  v1's four groups are attention, GEMM (4 + 5), sampling, and other (2 + 6). Copies and memsets aren't kernels, so
+  their share is reported as a share of GPU busy time. A kernel's time counts in the step where it starts.
+
+  The name patterns are `analysis/e6.py`'s `CATEGORIES`, completed from the plumbing test's traces (2026-12-10).
+  vLLM's torch.compile rotary kernels (`triton_poi_fused_add_cat_index_select_mul_split_…_sub_…`) counted as
+  "other" and now count as norm/activation/rotary: 0.7–1.1 % of vLLM's kernel time in its 3 node and torch traces
+  ("other" went from 1.4–1.6 % to 0.3–0.9 %).
+  A kernel name in a real trace that no pattern matches counts as "other", and `e6.md` lists it by name.
+- **Measures, per stack and c.**
+  - **Node trace:** each category's share of kernel time, over decode-only steps and over all steps in the window,
+    plus the top kernels by time with their calls per step.
+  - **Graph trace, over decode-only steps:**
+    - step time (median, p10, p90);
+    - GPU busy time per step;
+    - the gap before a step: from the previous marker's end to the step's first GPU activity, which is the time the
+      GPU waited on the host.
+
+    Over the whole window: the GPU's idle share, and copies' share of busy time.
+  - **Tracing's cost, per trace** (the user's decision, 2026-12-09): the median decode-only step ÷ the ITL p50 of
+    the same run's point requests that completed before the capture was triggered.
+    - Those requests are untraced, in the same session and the same server process. `run.json` records the
+      trigger's time on the client's clock, and a request counts if `send_wall + e2e` is at or before it.
+    - Each running request gets one token per decode step. With one token per streamed chunk (at least 255.5
+      chunks per request on average), ITL p50 is the median time between a request's tokens. Otherwise the run has
+      no per-token reference and shows "–".
+    - The measure uses ITL, not TPOT, because at c = 16 TPOT also absorbs other requests' prefill steps.
+    - A graph-level ratio above 1.10 marks that run's gaps as inflated by tracing.
+    - Shown as context, not as the reference: `E4:default`'s ITL p50 (the median of its repeats, with their range),
+      the step ÷ that median, and the pre-capture ITL ÷ E4's slowest repeat. E4's repeats differ by up to 13.5 %,
+      so the in-run reference is the one that measures tracing rather than drift.
+- **Analysis rules.** E6 is descriptive. With one trace per cell there are no ranges, so section 8's rule can't
+  apply, and no difference between stacks is called clear. The write-up gives the numbers, with the spread over
+  ~1,000 steps (p10–p90). *(With 3 repeats: section 8's rule on step time and on each headline share.)* `e6.py` reads
+  only VALID runs that pass the step checks; the others are listed with the reason.
+- **Validity.** Section 7's conditions apply unchanged, condition 7 included. nsys's CUDA trace needs some GPU memory
+  (Nsight release notes), and the headroom is the ~449 MiB (vLLM) and ~383 MiB (SGLang) above, from `E4:default`'s
+  VALID runs.
+  - A trace run that spills is INVALID and re-run once, as usual.
+  - **Failure rule.** If both attempts of a cell fail the same way, that stack's E6 falls back to the torch profiler,
+    with the same window, steps, categories and measures:
+    - vLLM: `--profiler-config '{"profiler": "torch", "torch_profiler_dir": "<traces>/torch",
+      "torch_profiler_with_stack": false, "ignore_frontend": true}'`, started with `{"max_iterations": 1024}`;
+    - SGLang: `{"activities": ["GPU"], "num_steps": 1024, "output_dir": "<traces>/torch", "with_stack": false}`.
+
+    `<traces>` is the run's folder outside git, `~/serving-worklog-traces/<run_id>/`, as for nsys (decision 3).
+    The torch profiler has no graph-level mode, so that stack's step timing comes from the same trace, labelled as
+    such: `e6.md` marks those values ‡, and the cost ratio is flagged as on a graph trace. If the fallback also fails,
+    the stack is reported as "can't be traced at default on this GPU", with the evidence. Fallback runs are order
+    lines `E6:torch`.
+- **Data.**
+  - Run folders go in `data/raw` as usual. `run.json` gains `profile`: tool and version, level, the launched command,
+    steps asked for, the trigger request count (`trigger_after`, and how many had completed when it fired), the
+    trigger's time on the client's clock (`trigger_wall`), `/start_profile`'s body and reply, when the "capture ended"
+    line appeared and when the point's last request completed, nsys's stop wait, the export's and extractor's exit
+    codes, and the report's path, size and sha256. The run folder also gets `trigger.json`, `trigger.log` and
+    `extract.log`.
+  - `bench/e6_extract.py` (draft: `e6/extract.py`) adds, per run, from the report's SQLite export:
+    - `gpu.csv.gz`: one row per GPU activity: kind, start, end, stream, name, bytes, and whether it ran in a graph;
+    - `nvtx.csv.gz`: vLLM's step labels;
+    - `trace.json`: counts, the time span and the source file's sha256.
+  - The `.nsys-rep` and its SQLite export stay outside git, in `~/serving-worklog-traces/<run_id>/` (the user's
+    decision, 2026-12-09).
+- **Plumbing test before this version is committed.** 6 `-Test` runs in `data/test/` (all 6 VALID, 2026-12-10;
+  4 graph-level runs were added the same day, also VALID, to check the marker on graph traces):
+  - each stack at `node` level, c = 1 and c = 16. These name the marker, complete the kernel patterns, and run the
+    255-step check and vLLM's NVTX check. They also report the pre-capture ITL against `E4:default`'s slowest
+    repeat;
+  - each stack's torch-profiler fallback at c = 16. This shows the fallback works, and whether Kineto shows the
+    kernels inside graphs.
+
+  The test can fix plumbing only: the marker, the kernel name patterns, the trigger's request count, the stop
+  timeout, and the extractor's table and column names. It can't change a cell, c, the 1,024-step window, a category,
+  a measure or a rule. A stack that can't be traced in its test is reported to the user before the commit.
+
+  Outcome (2026-12-10): both stacks traced at node and graph level, and both fallbacks worked. The test fixed the
+  marker and the kernel patterns. Two checks still failed on 3 traces, and the user changed both (the checks above):
+  vLLM's zero-token iterations, and SGLang's late copy at c = 1. With both, all 10 traces pass every check. These
+  are plumbing runs, not E6 data.
+- **Harness changes** (drafted 2026-12-09 in `e6/harness/`, mirroring the live paths; installed 2026-12-10 at 03:42
+  with `-Force`, after the re-run).
+  - **The path.** An E6 run is an order line `E6:<level>` (node, graph or torch), as E4's `E4:<knob>`. `run-order.ps1`
+    passes it to `run.ps1` as `-Experiment E6 -Knob <level>`, which refuses any other level or more than one
+    `-Concurrency` value. Run ids end `-E6-<level>-r<n>`, and `valid_cells.py`'s resume key needs no change.
+  - **`bench/run.sh`:** `EXPERIMENT=E6` sets `E6_PROFILE` from the knob and runs the server's `default` settings.
+    It refuses (exit 2, before the GPU preflight) another level, more than one point, an open-loop point, extra
+    server flags, an existing trace folder, or an nsys that doesn't run. Then:
+    - node and graph: it runs the server under nsys, with the command above. It goes through
+      `env --default-signal=INT`, because bash starts a background command with SIGINT ignored and an ignored signal
+      stays ignored across `exec`;
+    - it starts `bench/e6_trigger.py` once the server is ready. That follows `requests.jsonl` (the client writes each
+      line as its request completes), sends `/start_profile` once 25 % of the point's requests are in, and watches
+      `server.log` for the "capture ended" line;
+    - after the point: SIGINT to nsys alone (it ends the server and writes the report), a wait of up to 600 s, then
+      the usual stop. Then `nsys export --type sqlite` and `bench/e6_extract.py` (or, on the fallback, the extractor on
+      the largest torch trace file), and `profile` in `run.json`.
+
+    Without `EXPERIMENT=E6`, `E6_PROFILE` is empty and nothing changes. Checked with stubs, below.
+  - **`bench/servers.sh`:** vLLM's `--profiler-config` (cuda, or the fallback's torch) only when `E6_PROFILE` is set;
+    a level it doesn't know is refused. SGLang's command never changes: `run.sh` sets `SGLANG_ADMIN_API_KEY`, a random
+    value per run, not recorded. Setting only the admin key leaves SGLang's normal endpoints open: `/v1/models` and
+    `/v1/completions` are "normal" in `auth_levels.json`, and `decide_request_auth` allows those without a key unless
+    `--api-key` is set.
+  - **`run.ps1` and `run-order.ps1`:** `E6` added to the experiments they accept, with the checks above.
+  - **`analysis/run.sh`:** runs `e6.py` once an E6 run is in `data/raw`, after `e4.py` (it reads `e4.csv`).
+    `collect.py` lists E6 runs in `runs.csv` and `points.csv` as it does E4's, tagged `E6`; E1–E3's scripts leave out
+    every run with a knob, and E4's and E5's read only their own experiment.
+  - **New files:** `bench/e6_trigger.py`, `bench/e6_extract.py` (= `e6/extract.py`), `bench/make_order_e6.py`
+    (writes `runs/order-e6.txt`, with a time estimate from the plumbing test's runs), `diag/test-e6.ps1` (the 6
+    plumbing runs, with the C: and Windows Search checks), `diag/check-e6-test.py` (prints what the plumbing test
+    decides: marker candidates, step checks, kernel names by category, the capture's margin, memory against condition
+    7, the cost check), and `analysis/e6.py` (= `e6/e6.py`).
+  - **Install:** `e6/install-harness.ps1`, once the re-run is over. It refuses while a launcher, order, run, test or
+    the idle watcher runs; lists the re-run's cells and refuses unless all are VALID (or `-Force`); refuses if a live
+    file changed since the drafts were made from it (`e6/harness/BASE.sha256`); backs up each file it replaces; and
+    prints the installed files' sha256. `-DryRun` shows the plan.
+  - **Checked without a GPU, 2026-12-09:**
+    - all 40 stack × model × knob combinations (2 × 2 × 10) give byte for byte the same command, or the same
+      refusal for a knob a stack doesn't have, from the drafted `servers.sh` as from the live one, with `E6_PROFILE`
+      unset and empty;
+    - vLLM 0.34.0's `ProfilerConfig` accepts both profiler configs, and its `StartProfileRequest` the start body;
+    - the drafted `run.sh` end to end against stubs (a fake SGLang-like server, a stub nsys and a stub nvidia-smi;
+      the real client, trigger and extractor, synthetic traces): a plain run, an nsys node-level run and a torch run
+      all finish; the trigger fires after 8 of 32 requests and sees the capture end; the stub nsys starts with SIGINT
+      not ignored, gets it, and writes its report; `profile` is complete. A plain run's log lines and `run.json` keys
+      and values match the live `run.sh`'s. Five bad invocations exit 2 before the GPU preflight;
+    - `check-e6-test.py` and `make_order_e6.py` on those stub runs, and `install-harness.ps1 -DryRun` (refused while
+      the watcher runs; with that check removed in a scratch copy: the re-run cells not VALID yet, the live files
+      matching `BASE.sha256`, the copy plan).
+- **Time.** Each run is a single point (server start, warm-up, one point, the report written), so it is shorter than
+  an E2 sweep run. The plumbing test's 8 nsys runs give the estimate in `runs/order-e6.txt`'s header, as in v1.3:
+  2.4–4.1 min per run (medians per stack and c), about 0.4 h for the 8 runs, plus the rest step before each.

@@ -2037,3 +2037,341 @@ Registry and source lookups only, nothing downloaded; nothing committed. The chu
   - part 2 as v1.4 (before E6);
   - the go-ahead to run `diag/commit-mi300x-prereg.sh` on the real repo.
 - **19:51 Dec 9: user: "Yes, commit"** (the go-ahead covers NUMA balancing pinned at 0, the two images and v1.4). Committed with `diag/commit-mi300x-prereg.sh`, DATE=2026-12-09, on the real repo; the hash is in the next entry.
+- **Committed 19:53 Dec 9: `a4a189d` "PROTOCOL v1.4: pre-register #7 part 2 on one MI300X", tag `protocol-v1.4`** (local repo, not pushed). 48 files, 6,149 insertions, 22 deletions. The script's checks all passed on the real repo: e3.py's change, 36 files relabelled, the 4 orders reproduced, and part 1's tables byte-identical (24 files). Its section 10 is 358 lines. The workspace's `analysis/` and `mi300x/` now match the commit byte for byte; `mi300x/PROTOCOL-v1.5-draft.md` stays as the drafting record. E6's draft becomes v1.5 by commit order. The only untracked item is still the stopped chunk-4096 r1 folder; the re-run stays paused until the user says the laptop is idle.
+
+### 2026-12-09 23:00: idle watcher for the chunk-4096 re-run (the user: "set up a watcher.. if the laptop doesn't reach the idle conditions, let's work on something else and I'll tell you when you can do the runs")
+
+- `diag/wait-idle-e4e5.ps1` (new) decides only when to call the unchanged launcher, `diag/start-e4e5.ps1 -OrderFile runs\order-e4e5-rerun.txt -MaxRelaunch 3`. The launcher, the frozen gate, run-order.ps1 and bench/ do every check they did before.
+- **Idle** means all of these at once, held for 15 min in a row and polled every 60 s:
+  - no keyboard or mouse input for 10 min;
+  - CPU < 15 % (mean of 6 samples a poll);
+  - dGPU <= 50 C (the gate's value), <= 5 % utilization and <= 64 MiB used (one nvidia-smi call a poll);
+  - AC power, Steam closed, C: >= 10 GB free, Windows Search not running, no launcher already running.
+- It gives up after 96 h without starting anything. To stop it early, create `runs-win\wait-idle.stop`. `runs-win\wait-idle-status.txt` shows the latest poll.
+- Before the launch: C: 265 GB free, WSearch stopped and Disabled, AC, Steam closed, driver 621.47, sleep and display-off Never on AC. A detached process runs in session 1 and reads the input-idle time (tested).
+- Two dry runs: with loose thresholds it would have started the launcher (command logged, nothing started); with the real ones it found "not idle: input, cpu, gpu-temp" and exited.
+- Started 23:00:24 detached (pid 29292, log `runs-win\wait-idle-20261209T230024.log`). First poll 23:01: input idle 0 min, CPU 51 %, GPU 58.6 C, so not idle. The user can still say "run now".
+
+### 2026-12-09 23:02-23:07: E6 prep (the user chose "E6 prep" while the idle watcher waits)
+
+No GPU work, no download, nothing committed. The draft keeps its file name, `e6/PROTOCOL-v1.4-draft.md`.
+- **Now v1.5** by commit order (part 2 went in first as v1.4, `a4a189d`). Relabelled in the draft, `e6/e6.py` (4 lines) and `e6/extract.py` (2 lines). Decision 4 is settled.
+- **Refreshed against the committed E4/E5 data (read-only):**
+  - `E4:default` M2 × W1 ITL p50 (median of 3 VALID repeats, ms): vLLM 14.73 at c = 1 and 22.00 at c = 16; SGLang 14.78 and 24.53. Chunks per request are 256.0 in every cell.
+  - Their repeats differ by up to 13.5 % (vLLM c = 1: 14.35-16.30; max ÷ min 1.09-1.14 across the four cells).
+  - Memory peaks in the 6 VALID `E4:default` runs: vLLM 7,351 MiB, SGLang 7,417 MiB. That puts SGLang's headroom to 7,800 at about 383 MiB, not the draft's 333 (from v1.3's test, 7,467).
+  - `data/raw` is 361 MB now.
+- **New decision 5 (the cost measure's reference).** The draft flags a graph-level trace as "inflated by tracing" when its decode step is more than 1.10 × `E4:default`'s ITL p50. E4's own repeat spread is that large, so drift alone could raise the flag. Proposed instead: an in-run reference, the trace run's own requests that complete before the capture starts. They are untraced, in the same session and server process, with per-token times in `requests.jsonl`. `E4:default` is kept as context and as a plumbing-test check. Alternatives: E4's slowest repeat, or as drafted.
+- **nsys package:** 2026.6.1.251 is still the newest in NVIDIA's Ubuntu 24.04 devtools repo (`Packages.gz`, 23 KB, read 2026-12-09). It is 232,894,230 bytes, sha256 3455b6832266542fcf3b5a4c60a3abcdd1340444c7307c9ad20731efbeb0686a.
+- Proposed status-line text added for the commit. PROTOCOL.md's E6 row is still v1's.
+- `e6/test_e6.py`: 90 ok, 0 failures. `e6.e4_itl()` read the committed `e4.csv` and returned the four values above.
+- Open for the user: the nsys download, 8 or 24 runs, traces outside git, the cost reference.
+- **23:08-23:13: the user's E6 decisions, all four as recommended:**
+  - "Download now", "8 runs", "Outside git" and "In-run reference".
+  - **nsys:** downloaded 23:08 in 34 s to `~/downloads/nsys-2026.6.1.251/`. 232,894,230 bytes; sha256 3455b683... matches NVIDIA's index. Extracted with `dpkg-deb -x` (no sudo) into `~/nsys-2026.6.1.251/` (627 MB); `bin/nsys --version` gives 2026.6.1.251-266139333969v0. No GPU use.
+  - **Cost reference built:** `e6/e6.py` gained `precap_itl()`, the ITL p50 of the run's point requests that completed before `run.json`'s `profile.trigger_wall`. `cost_vs_precap` sets the 1.10 flag (graph level only). E4:default's median, range, step ÷ median and pre-capture ÷ slowest repeat are context columns.
+  - `e6/test_e6.py` now 112 ok, 0 failures (was 90). Synthetic pre-capture requests stream 1.05x (vLLM) and 1.25x (SGLang) faster than the traced steps, so the checks see 1.0500 (no flag) and 1.2500 (flagged on graph traces only). A run without a trigger time has no reference.
+  - The draft's "Decisions" section now records all five; the cost, data, plumbing and harness text follow decision 5. No "[you]" item is left.
+- **Found:** `run.ps1` calls `bench/sync.sh` before every run, copying the workspace's `bench/*.py`, `bench/*.sh`, `run.ps1` and `run-order.ps1` into the repo. So nothing E6 goes into those until the chunk-4096 re-run is done, or it would land in the re-run's recorded harness. E6's harness changes are drafted in `e6/` until then.
+- The client writes each `requests.jsonl` line as the request completes (line-buffered), so the trigger can count completions.
+### 2026-12-09 23:15-23:36: E6 harness drafted (the user: "Yes, draft them")
+- **All in `e6/harness/`, at the live paths; nothing installed.** `bench/`, `run.ps1`, `run-order.ps1`, `analysis/` and the repo are untouched, so the chunk-4096 re-run's harness is what it was.
+  - `e6/harness/BASE.sha256` holds the live files' hashes the drafts start from.
+  - `e6/install-harness.ps1` puts the drafts in place after the re-run. It refuses:
+    - while any launcher, order, run, test or the idle watcher runs;
+    - unless the re-run's cells are VALID, or `-Force`;
+    - if a live file changed since the drafts were made.
+  - It backs up whatever it replaces.
+- **How an E6 run goes:**
+  - It is an order line `E6:<level>` (node, graph or torch), sent as `-Experiment E6 -Knob <level>`.
+  - `run.sh` sets `E6_PROFILE` and runs the server at `default`. node and graph run under nsys, launched via `env --default-signal=INT`.
+  - `bench/e6_trigger.py` sends `/start_profile` after 25 % of the point's requests and watches `server.log` for the capture end.
+  - After the point: SIGINT to nsys, a wait of up to 600 s for the report, then `nsys export` and the extractor.
+  - `run.json` gains `profile`.
+  - SGLang gets a random `SGLANG_ADMIN_API_KEY` per run. Source check: that leaves `/v1/models` and `/v1/completions` open, because they are "normal" auth level.
+- **Found while drafting.** bash starts background commands with SIGINT ignored when job control is off, and an ignored signal stays ignored across `exec`. So nsys might never have seen the SIGINT that makes it write its report. Fixed with `env --default-signal=INT`. A stub showed SigIgn 0x4 (SIGQUIT only).
+- **Added: `e6.py` reads the torch fallback's runs (knob `torch`).** Same measures; the fallback's values are marked ‡ in `e6.md`. `test_e6.py` now has 123 checks, 0 failures (it had 112).
+- **Checked without a GPU:**
+  - All 40 stack × model × knob commands are byte-identical, drafted vs live `servers.sh`, with `E6_PROFILE` unset or empty.
+  - vLLM 0.34.0's `ProfilerConfig` accepts both configs, and `StartProfileRequest` accepts `{"max_iterations": 1024}`.
+  - The drafted `run.sh` ran end to end against stubs (fake SGLang-like server, stub nsys, stub nvidia-smi; real client, trigger and extractor): plain, node and torch runs all finished.
+    - The trigger fired at 8 of 32 requests.
+    - The capture end was seen 6.8 s before the last request.
+    - The stub nsys got SIGINT and wrote its report.
+  - The plain run's log lines and `run.json` keys and values match the live `run.sh`.
+  - 5 bad invocations exit 2 before any GPU step.
+  - `check-e6-test.py`, `make_order_e6.py` and `install-harness.ps1 -DryRun` work. The dry run is refused while the watcher runs; in a scratch copy without that check, it reports the re-run cells not VALID yet, `BASE.sha256` matching, and the copy plan.
+- The draft's harness section, fallback paths (`~/serving-worklog-traces/<run_id>/torch`), `profile` fields and Files table are updated.
+- **Next for E6, after the re-run:** install, then the plumbing test (6 runs, GPU), then the v1.5 pre-registration commit (the user's approval).
+
+### 2026-12-09 23:40 to 2026-12-10 00:14: E7 drafted as PROTOCOL v1.6 (the user: "Let's draft E7 next")
+
+- **What E7 is.** PROTOCOL v1's "Does an 8B model fit?" row. It asks:
+  - which smallest changes from default let Qwen3-8B-AWQ (M4) start with no spill on each stack, under WSL2;
+  - how many KV tokens are left over;
+  - one W3 c = 1 point and one W1 c = 4 point per stack.
+
+  Step 0's failed starts are data.
+- **Where it is.** Everything is in `e7/`: `PROTOCOL-v1.6-draft.md`, `e7.py`, `test_e7.py`, `install-harness.ps1`, and `harness/` on top of E6's drafts.
+  - Nothing is installed, committed or run.
+  - Nothing was downloaded: the model has been on disk since step 0 (rev 4da05a8e).
+- **Proposed design.** All of it waits on the user's decisions 1-5 in the draft.
+  - **The fit grid.** 7 configurations per stack:
+    - `default`;
+    - `kv` (N = 4,224, E4's kv-4224);
+    - `kv-chunk` (prefill budget 1,024);
+    - `kv-trim` (vLLM capture size 8; SGLang without prefill graphs);
+    - `kv-chunk-trim`;
+    - `kv-nograph`;
+    - `kv-chunk-nograph`.
+
+    Each is a W1 c = 4 probe (14), and all of them run.
+  - **The fit rule.** Each attempt is one of:
+    - fits: ready, exact KV, settings in evidence, conditions 2, 5, 6 and 7 hold;
+    - doesn't fit: a memory error, a spill, or an OOM;
+    - inconclusive.
+  - **The choice.** A pre-registered preference order picks the first configuration that fits.
+  - **KV left over.** An estimate from the measured peak (7,800 MiB − P, in tokens), plus one confirming probe per stack, rounded down to a multiple of 64.
+  - **The timed points.** W3 c = 1 and W1 c = 4 × 3 repeats at each stack's choice: 12 runs.
+  - **Time.** About 4-5 h in two launches, after the chunk-4096 re-run and E6.
+- **Found by the offline test.** SGLang's `--mem-fraction-static` reaches 1.00 above 7,168 tokens (F(7,232) = 1.00), so SGLang's confirming probe is capped at 7,168 (decision 2). `e7.py`, `servers.sh` and the draft now carry the cap.
+- **Checked without a GPU:**
+  - `test_e7.py`: 152 ok, 0 failures.
+    - The fit rule on step 0's 5 committed logs (4 didn't start, each with its own error line; SGLang trim served at 8,013 MiB with 231 MiB Shared, a spill).
+    - A 38-run synthetic E7 dataset built from real M2 folders: every outcome, both choices, the headroom arithmetic (449 MiB → N′ 7,360), both order stages, and the points equal to E1's and E2's committed medians (M4 / M2 = 1.00).
+    - M1/M2 commands identical to E6's draft: 192 results.
+    - Every M4 command equals `e7.flags()`, and bad knobs are refused.
+    - F(N) in bash equals Python's.
+    - 6 `run.sh` refusals fire before preflight.
+  - The real-data smoke run of `e7.py` works with 0 E7 runs.
+  - The PowerShell files parse.
+  - `install-harness.ps1 -DryRun` is refused while the watcher (pid 29292) runs.
+  - The `BASE.sha256` hashes match E6's drafts and the live `analysis/common.py`.
+- **Next for E7:**
+  - the user's decisions 1-5;
+  - after the re-run and E6: install, then the plumbing test (6 `-Test` runs, GPU; the vLLM `cudagraph_mode` evidence pattern is a guess until then), then the v1.6 pre-registration commit (with the user's approval).
+
+### 2026-12-10 00:14: E7's five decisions taken (the user: "Accept all five")
+
+All five were accepted as recommended, and the draft now records them:
+1. the full grid (14 fit probes, all run; the preference order picks);
+2. the KV-left-over estimate plus one confirming probe per stack (SGLang's capped at 7,168 tokens);
+3. 3 repeats for the timed points;
+4. FP8 KV left out;
+5. E6 first, then E7.
+
+Nothing is installed, committed or run.
+
+Next, after the chunk-4096 re-run and E6:
+- `e7/install-harness.ps1`;
+- `diag/test-e7.ps1` (6 GPU `-Test` runs);
+- the v1.6 pre-registration commit, with the user's approval.
+
+### 2026-12-10 00:15-00:27: #7 write-up privacy prep (the user: "I'll tell you when the laptop is idle let's do something else until I give you the say so"; chose "#7 write-up: privacy prep")
+
+- **Changed:** nothing in the repo, its history or the drafts. New files:
+  - `writeup/privacy-decisions.md`;
+  - `writeup/checks/privacy.sh`: the inventory; read-only, and it masks the e-mail address;
+  - `writeup/checks/rewrite-email-dryrun.sh`: runs on a scratch clone in `~/.cache/privtest`.
+
+  `notes.md`'s privacy section now points to `privacy-decisions.md`.
+- **Inventory (`~/serving-worklog`, HEAD a4a189d, no remote):**
+  - **The Gmail address** is on all 18 commits, as author and committer.
+  - **Already clean:**
+    - no e-mail address in any tracked file;
+    - no commit message naming the user;
+    - lightweight tags only;
+    - PNG text chunks: matplotlib only;
+    - the drafts.
+  - **The username** is in 327 of 1,269 tracked files, 1,732 times: data/raw 242 files, logs 23, env 10, step0 10, diag 24, plus a few elsewhere.
+  - **Computer name, UUID, hotspot:**
+    - the computer name (user-chosen, not personal) is in 3 files;
+    - the GPU UUID is in the 2 env snapshots;
+    - the hotspot name is in 3 files.
+  - **Cited commit IDs:** 17 short IDs are cited in tracked files:
+    - docs/step0-log.md (all 17);
+    - PROTOCOL.md (2);
+    - 8 diag/commit-*.sh;
+    - data/derived/MANIFEST.json.
+- **Rewrite dry run** (`git filter-branch --env-filter`, a placeholder no-reply address, on the scratch clone):
+  - all 18 commits kept the same tree, author and committer dates, and message; only the IDs changed;
+  - the 5 tags moved to the new commits;
+  - the old address appears 0 times in the commit and tag objects a branches+tags push would send;
+  - fsck passed.
+- **Recommendations put to the user:**
+  1. rewrite the commit e-mail to the GitHub no-reply address before the first push, with a mirror backup and a commit-ID table (old, new, tree);
+  2. leave the username;
+  3. leave the computer name;
+  4. leave the GPU UUID;
+  5. leave the hotspot name (or rename the phone's hotspot).
+
+  The name "Akkshar" stays unless the user wants their full name.
+
+### 2026-12-10 00:27-00:32: privacy decisions taken (the user: "Accept all five"); rewrite script ready, not run
+
+- **The decisions, all as recommended:**
+  1. rewrite the commit e-mail to the GitHub no-reply address before the first push; the commit name stays "Akkshar";
+  2. leave the username;
+  3. leave the computer name;
+  4. leave the GPU UUID;
+  5. leave the hotspot name.
+
+  `privacy-decisions.md` and `notes.md` record this.
+- **New: `writeup/rewrite-email.sh <no-reply address>`.** It:
+  - refuses on a non-no-reply address, a remote, tracked changes, or an active server or run;
+  - makes a mirror backup at `~/serving-worklog-backup-<time>.git` and checks its refs;
+  - runs `filter-branch` on the e-mail only;
+  - checks trees, dates, messages, tags, the old e-mail in pushed objects, and fsck;
+  - writes `docs/commit-ids.md`, uncommitted;
+  - sets the repo's own `user.name` and `user.email`.
+
+  Nothing is deleted: `refs/original` stays local.
+- **Tested on scratch clones** (`~/.cache/rwtest`; the real repo was only read, HEAD still a4a189d):
+  - 3 refusals, with no backup made;
+  - the full path: 18 commits keep the same tree, dates and message; the backup HEAD equals the original; the tree of HEAD is unchanged; tags moved; 0 old e-mail; fsck ok; the table is written; the config is set;
+  - a second run says "nothing to do".
+- **Old commit IDs still in scripts:** only `diag/commit-mi300x-prereg.sh` pins one, and that script is done.
+- **Commit identity after the rewrite:** commit scripts must get the repo's own `user.name` and `user.email` (the no-reply address), not the Windows global git config (still Gmail).
+- **Waiting on:** the user's no-reply address and an OK to run, at a moment with no run active. Then the user's OK to commit `docs/commit-ids.md`.
+
+### 2026-12-10 00:29: the e-mail rewrite runs after E7 (the user: "After E7")
+
+`writeup/rewrite-email.sh` runs once E7 is committed, before the first push, with the user's no-reply address and OK. Until then, commits keep the Windows identity (Gmail). The script rewrites every commit that carries it.
+
+### 2026-12-10 01:05: #7 write-up wording proposed (the user: "Draft the write-up wording next"; workspace only)
+
+- New `writeup/wording.md`: proposed text, an alternative and the facts for each open content item. Nothing is applied to the drafts yet.
+  1. The post's "No run was chosen after seeing a result" becomes three sub-bullets: E1/E2's order was committed with the data; E3's rates came from E2, as v1 said; the chunk-4096 re-run was a choice made after a result.
+  2. The README headline gets a fourth number, E5's 3.98-4.79x (alternative: keep three).
+  3. The post title drops "121 runs", so the re-run doesn't change it.
+  4. The crash-history bullet adds the 14 bugchecks of 11 kinds from 2026-08-12 to 12-01, the clean memory test and the indexer.
+  5. The post's closing, "open an issue" (no e-mail), with REPO_URL placeholders.
+  6. What each RERUN marker becomes, as formulas in the re-run's attempts (a) and VALID runs (v), plus a bullet for the incomplete case.
+- Checked while drafting (read-only): git commit times; the step-0 log's crash tables; the Windows event log since 12-03 (bugchecks 0x116, 0x139, 0x50, plus one Kernel-Power 41 with no bugcheck at 12-07 01:19, after the driver-install restart); `e4-compare.csv` (largest knob-vs-default throughput change 1.46x over 56 points).
+- Found: the 2026-12-08 gate-refused folder `20261208T162458Z-vllm-M2-W1-E4-chunk-4096-r1` (no run.json, untracked) adds one to the README's "folders with no run.json" count after the re-run.
+- Still needed from the user: the GitHub path (repo, chart URLs) and the gpu-qsim link.
+
+### 2026-12-10 01:20: #7 write-up wording applied to both drafts (the user: "Apply all"; workspace only)
+
+- `writeup/post-draft.md`: title without "121 runs"; "How I kept myself honest" now says when each order was committed, that E3's rates came from E2, and that the chunk-4096 re-run was a choice after a result (RERUN marker added); new closing section "The data" with `REPO_URL` placeholders (branch master) and "open an issue".
+- `writeup/README-draft.md`: "The headline in four numbers" (E5's 3.98-4.79x added; its sentence removed from the paragraph below); the crash-history limitation now gives the 14 earlier bugchecks of 11 kinds since 2026-08-12, the clean memory test and the indexer.
+- `writeup/notes.md`: three checklist items ticked, the RERUN item lists the new places, and the number-source table has rows for the new claims. `wording.md` item 6 waits for the re-run.
+- Checks: `numcheck.py` on both drafts flags only lines it flagged before (none in the edited text); `derived.py`, `deltas.py`, `rates.py` and `e4e5.py` print what they printed before.
+- Still open: the GitHub path (REPO_URL, chart URLs) and the gpu-qsim link; Reproduce-it paths after E7; the RERUN updates.
+
+### 2026-12-10 01:55: chunk-4096 re-run go-ahead (the user: "Go ahead with the runs the laptop will be idle for a long time now")
+
+- **The old watcher (pid 29292) was gone.** Its last poll was at 01:07:45; its log has no exit line, so it was ended from outside. WSL had been restarted around 01:16 (its oldest process is from then).
+- **Another project is running in WSL.** `~/vcdata/tmp/wxf/run_pp5b.sh` (vulnchrono person-period rebuilds, not this study) started about 01:16. Its `vc pp build --policy n2` step used about 790 % CPU and 2 GB RSS at 01:54, the last of its five policies before an audit. The script waits between steps while `serving-worklog/bench/run.sh` runs, but a step already started keeps going. I didn't touch it.
+- **Checks at 01:54:**
+  - driver 621.47; GPU 58 C, P0, 0 MiB, display off, no compute process; AC; Steam closed;
+  - C: 264.11 GB free; WSearch Stopped and Disabled; build 26300.9974;
+  - `.wslconfig` 6 GB + 8 GB swap + dropcache; WSL swap in use 105.9 MiB (the vc job);
+  - repo `a4a189d`, clean apart from the untracked 2026-12-08 gate-refused folder; no remote; workspace `bench/`, `run.ps1` and `run-order.ps1` identical to the repo's (only `__pycache__` differs);
+  - re-run order sha256 `b85e9fadea3150de...`; no launcher or run-order process.
+- **Watcher restarted** at 01:55:21, detached (pid 12544): `diag/wait-idle-e4e5.ps1 -IdleMin 0 -HoldMin 10 -MaxRelaunch 3 -OrderFile runs\order-e4e5-rerun.txt`. `-IdleMin 0` drops the keyboard and mouse condition, which the user's go-ahead replaces. Everything else stays: CPU < 15 % (so it waits for the vc job), GPU <= 50 C, idle, AC, no Steam, C: >= 10 GB, WSearch stopped, no launcher. All of these must hold for 10 minutes, and then it starts the unchanged launcher.
+- **After the re-run**, as already decided: verify it, run the analysis preview, and ask before committing. Then install E6, run test-e6, install E7, and run test-e7 (`-Test` runs only; the v1.5 and v1.6 commits wait for the user's approval).
+
+### 2026-12-10 02:45-03:40: chunk-4096 re-run done; all 4 attempts INVALID on condition 7; the cell stays incomplete
+
+- **Start:** the watcher held 10.6 min idle (CPU 10.8-11.2 %, GPU 36.6 C; the vulnchrono job had ended after its `audit_n2` step) and started the launcher at 02:45:03 (pid 4020). Session log `runs-win/order-session-20261210T024507.log`.
+- **Runs:** every condition but 7 passed in each. Exact tokens, no errors, and Shared Usage stayed at 84 MiB, as at warm-up end.
+
+  | Run | Dedicated Usage peak while measuring (limit 7,800 MiB) |
+  |---|---|
+  | `20261209T211509Z-...-r1` | 7,913 MiB |
+  | `20261209T212911Z-...-r1` (section 7 re-run) | 7,877 MiB |
+  | `20261209T214321Z-...-r3` | 7,931 MiB |
+  | `20261209T215734Z-...-r3` (section 7 re-run) | 7,931 MiB |
+
+  Startup peaks were 8,014-8,015 MiB dedicated and 1,264-1,804 MiB shared; startup peaks don't decide validity.
+- **Launcher:** "session end; runs started: 2" at 03:39:34. The contingent order is still 0 runs (`b30c74b9...`), and VALID cells stay at 43; `done`. The GPU was idle afterwards: 49.9 C, 0 MiB.
+- **The cell now:** r2 VALID (7,653 MiB); r1 INVALID 6 times and r3 4 times, all on condition 7 alone at 7,877-7,931 MiB. `e4.py` reports it as incomplete (1 used repeat, 11 attempts: 1 / 10), so it isn't compared. In wording.md item 6 terms: a = 4, v = 0.
+- **Preview** (the committed analysis code, identical to the workspace copy, run on the repo's data/raw, outputs to `/tmp/e4e5r-preview`): every step exited 0, and data/raw and data/e0 were unchanged.
+  - Only `e4.md` (that row: 7 -> 11 attempts), `e4-runs.csv`, `points.csv` (+28 rows) and `runs.csv` (+5 rows: the 4 runs and the 2026-12-08 gate refusal) differ from the committed outputs.
+  - Every chart and every E0-E3 and E5 output is byte-identical.
+- Nothing committed. The 5 new folders are untracked in data/raw; committing them, with the outputs, waits for the user's OK.
+
+### 2026-12-10 03:42: E6 harness installed (with -Force) and E6 plumbing tests started
+
+- **Why `-Force`:** the installer refuses while the re-run's cells have no VALID run. Its own comment says the user may report chunk-4096 as incomplete instead. The re-run the user asked for is over: 10 of 10 r1/r3 attempts spilled at 7,877-7,931 MiB. So the plan agreed on 2026-12-09 (install after the re-run, then the plumbing test) goes ahead.
+  - Undo: copy back `e6\harness\backup-20261210T034233\`.
+  - If the user wants yet another chunk-4096 attempt, restore the backup first, so it runs on the committed E4 harness.
+- **Checks:** dry run first; the live files matched `BASE.sha256`; nothing was running (the watcher had exited after its launch, and the launcher was done).
+- **Installed:** 11 files (sha256 in the install output):
+  - replaced, with backups: `bench/run.sh`, `bench/servers.sh`, `analysis/run.sh`, `run.ps1`, `run-order.ps1`;
+  - new: `bench/e6_trigger.py`, `bench/make_order_e6.py`, `bench/e6_extract.py`, `analysis/e6.py`, `diag/test-e6.ps1`, `diag/check-e6-test.py`.
+- **`diag/test-e6.ps1`** was started detached at 03:42:39 (pid 23900): 6 `-Test` cells, M2 W1, into data/test. Log `runs-win/test-e6-20261210T034240.log`. These are not results.
+- The repo's working tree gets the E6 bench files through `bench/sync.sh` at the first run. Uncommitted; the v1.5 commit needs the user's OK.
+
+### 2026-12-10 03:42-05:02: E6 plumbing tests (node and torch), E7 harness installed, E7 plumbing tests
+
+**E6** (`runs-win/test-e6-20261210T034240.log`; 6 `-Test` runs in data/test, not results):
+- All 6 were VALID, and every capture ran end to end on both stacks:
+  - the trigger fired at 25 % of the point's requests;
+  - each stack's "capture ended" line appeared;
+  - nsys stopped in 4 s, and the export and extractor exited 0;
+  - the capture ended 16.7-81.5 s before the point's last request;
+  - Dedicated Usage peaked 343-437 MiB under 7,800.
+- The torch-profiler fallback works on both stacks.
+- **The draft MARKER fails.** "Any DtoH copy <= 4 KiB" cuts 2,035-3,107 steps where the capture asked for 1,024. Per step, vLLM copies two (8 and 4 bytes per running request) and SGLang one to three. Finding the marker is what the test is for. Read-only analysis of the 6 traces:
+  - The LM-head GEMM (category gemm_fp16) runs exactly 1,024 times in 5 runs.
+  - The exception is vLLM at c = 1: 1,018 LM heads and 1,018 copy pairs, against 1,024 NVTX iterations. Six iterations launched no forward pass, about 2 at each of the 3 request boundaries in the window. The step and NVTX checks therefore fail at vLLM c = 1 for any GPU-side marker, while the c = 1 check (255 decode steps between prefills) passes. This needs a decision on the check, not on the marker.
+  - At c = 1, SGLang's LM head runs inside its CUDA graph (graph id 1). The graph-level traces would hide it, so a marker anchored on the LM head can't be used there.
+  - SGLang's sampled-token copy runs on its own stream, which runs no kernels (stream 33). It occurs exactly 1,024 times in all 3 SGLang runs. vLLM's two copies run on a stream with no kernels either (13).
+  - **Candidate E**, the last DtoH <= 4 KiB in each cluster (5 ms gap) on a stream that runs no kernels, passes every check in 5 of 6 runs; vLLM c = 1 fails as above.
+    - Candidate C (the last small DtoH before the next LM head) passes the same runs. On SGLang c = 16 it puts the boundary after SGLang's two bookkeeping copies, so the gap before a step reads about 120 us instead of about 0. But it needs the LM head, so it can't work at graph level for SGLang c = 1.
+  - Scripts: scratchpad `priv/mk1.py`-`mk6.py`.
+- **Not yet tested:** graph level, which wasn't in test-e6.ps1's cells. Started 05:02:37 (pid 28384; scratchpad `priv/test-e6-graph.ps1`, the same rest and checks as test-e6.ps1; log `runs-win/test-e6-graph-*.log`): 4 `-Test` runs, each stack at c = 1 and c = 16.
+
+**E7 harness installed** at 04:16:10 (dry run first; the live files matched BASE.sha256: E6 installed, common.py unchanged).
+- Backups: `e7\harness\backup-20261210T041610`.
+- 10 files: `bench/run.sh`, `bench/servers.sh`, `bench/make_order_e7.py`, `analysis/e7.py`, `analysis/run.sh`, `analysis/common.py`, `run.ps1`, `run-order.ps1`, `diag/test-e7.ps1`, `diag/check-e7-test.py`.
+- **Note for the re-run commit:** the workspace's `analysis/run.sh` and `common.py` are now the E6/E7 versions. The re-run's outputs must be rebuilt with HEAD's analysis code (as the 03:40 preview was), not the workspace's.
+
+**E7 plumbing tests** (`runs-win/test-e7-*.log`; 6 `-Test` runs, not results). Every flag reached the server, confirmed in its args lines:
+- The defaults failed to start with the memory errors the fit rule reads:
+  - vLLM: "No available memory for the cache blocks";
+  - SGLang: "Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.504".
+- kv-trim and kv-nograph logged 4,224 KV tokens on both stacks, with SGLang at F = 0.94.
+- The vLLM `cudagraph_mode` NONE pattern that was a guess is a HIT, and no graph capture ran.
+- SGLang's prefill and decode graph switches are recognised.
+- Fit-rule outcomes in the tests (plumbing only, not findings): SGLang kv-trim and kv-nograph VALID; vLLM kv-trim and kv-nograph INVALID on condition 7 (Shared Usage 340 and 850 MiB at warm-up end).
+- No pattern or flag needed fixing.
+
+### 2026-12-10 05:02-05:45: E6 graph-level plumbing runs, marker and kernel patterns fixed, two check changes proposed
+
+- **Graph-level -Test runs** (`runs-win/test-e6-graph-20261210T050238.log`; scratchpad `priv/test-e6-graph.ps1`): 4 runs, each stack at c = 1 and 16, all VALID. Each one triggered, nsys stopped in 3-4 s, and the export and extractor exited 0. Dedicated Usage peaked at 7,387-7,453 MiB while measuring. Not results.
+- **Marker fixed (plumbing):** the sampled-token DtoH copies (<= 4 KiB) on a stream that runs no kernels or graphs, clustered at 1 ms, with the cluster's last copy's end as the boundary.
+  - vLLM: 2 copies per step, 1.1-29 us apart. SGLang: 1 per step. Different steps' copies were >= 4.9 ms apart.
+  - The 05:02 candidate E (clustered at 5 ms) merged two SGLang steps whose copies were 4.88 ms apart. That is why the cluster gap is now 1 ms.
+  - The LM-head anchor was rejected: SGLang c = 1 runs the LM head inside its decode graph (only 4 visible LM heads in the graph trace).
+- **Kernel patterns completed (plumbing):** vLLM's torch.compile rotary kernels (`triton_poi_fused_add_cat_index_select_mul_split_..._sub_...`) moved from other to norm/act/rotary. vLLM's "other" share went from 1.4-1.6 % to 0.3-0.9 %. Every other name in the 6 node and torch traces was checked against its category.
+- **Files:** `e6/e6.py` = `analysis/e6.py` (sha256 dd0523fa...). `e6/test_e6.py` was updated (marker copies on their own stream, vLLM's pair, a compute-stream copy that mustn't count, the traces' real kernel names, a mid-step doubled marker): 123 ok, 0 failures. `e6/PROTOCOL-v1.4-draft.md` records the marker, patterns and runs. Backups in scratchpad `priv/*.bak`.
+- **The 10 traces through the fixed e6.py:** 7 pass every check. The 3 failures need check changes, which the test may not make, so they're written up for the user in `e6/decisions-2026-12-10.md`:
+  - **A.** vLLM c = 1 (node and graph): 6 iterations labelled `execute_context_0(0)_generation_0(0)` launch no GPU work, giving 1,017 steps against 1,024. Proposed: leave zero-token labels out of the step and NVTX checks. Both traces then pass.
+  - **B.** SGLang c = 1 graph: 1 copy in 1,024 was ~10 ms late (CPU-issued), so one step read 1.76 x the median and the c = 1 check failed (runs [174, 255]). Proposed: the c = 1 check finds prefill steps at > 4 x the median (they were 9.4-10.0 x) and requires them 256 apart. All 4 c = 1 traces then pass.
+- **Waiting on the user:** A and B, then the v1.5 commit, then the E6 dataset (8 runs). The chunk-4096 re-run commit and the v1.6 commit also need the user's OK. E7's plumbing test needed no fixes.
+
+### 2026-12-10 13:05-13:16: E6 check changes A and B built (the user: "Apply both")
+
+- **A (vLLM zero-token iterations):** `nvtx_steps` now returns the labels without zero-token ones (`execute_context_0(0)_generation_0(0)`, tokens 0 + 0) and their count z. The step check expects 1,024 - z steps (within 2); the NVTX check leaves them out of both label counts. New column `n_zero_token` in `e6-steps.csv`.
+- **B (c = 1 check):** prefill steps for this check are those with busy time > `PREFILL_BUSY_X` = 4 x the median, and consecutive ones must be exactly 256 apart (`prefill_spacing`). The decode-only rule for the measures stays at 1.5 x. New column `n_mid_busy` (c = 1 only): steps between 1.5 x and 4 x, also in the check's text in `e6.md`.
+- **Tests:** `e6/test_e6.py` 139 ok, 0 failures. New cases: 6 zero-token labels with 1,018 GPU steps pass, and with 1,024 GPU steps fail (leaving them out mustn't hide extra steps); a 10 ms late SGLang copy passes with 1 step between 1.5 x and 4 x. The synthetic prefill step is now 9.2 x a decode step (it was 3.3 x, below the new bar; the plumbing traces' were 9.4-10.0 x).
+- **The 10 plumbing traces** (scratchpad `priv/mk15.py`, read-only): all 10 pass every check. vLLM c = 1 node and graph: 1,017 steps against 1,018 (z = 6), NVTX 1,016 / 1,017 and 1,013 / 1,014. SGLang c = 1 graph: 4 prefill steps 256 apart, 1 step between 1.5 x and 4 x. The other c = 1 traces: 0 such steps.
+- **Files:** `e6/e6.py` = `analysis/e6.py` (sha256 0d80b50e...). `e6/PROTOCOL-v1.4-draft.md`: a 2026-12-10 decisions section (A and B, with what wasn't chosen), the check rules, the plumbing test's outcome, the test row, and the header's state (the re-run done, the harness installed). Backups in scratchpad `priv/*.pre-AB`.
+- **Next:** the v1.5 commit (needs the user's OK), then the E6 dataset (8 runs). The chunk-4096 re-run commit and the v1.6 commit also need the user's OK.
+
+### 2026-12-10 13:17-13:33: v1.5 and v1.6 commit scripts drafted and dry-run (nothing committed)
+
+- **Why both before the E6 dataset:** the live `bench/run.sh`, `bench/servers.sh`, `run.ps1`, `run-order.ps1` and `analysis/run.sh` are E7's drafts (E6's plus E7's lines, installed at 04:16 for E7's plumbing test), and `run.json` hashes every bench file. Committing v1.5 (E6's drafts) and then v1.6 (E7's) leaves the repo equal to the live files, so every dataset run starts from a clean tree, and each version's commit holds only its own changes. The datasets still run E6 first, then E7 (the user's decision 5).
+- **Prepared for the commits:** E6 files back to LF (an earlier edit had made `e6/e6.py`, `test_e6.py` and the E6 draft CRLF); the DRAFT labels dropped from `e6/e6.py` (= `analysis/e6.py`), `e6/extract.py` (= `bench/e6_extract.py`) and `check-e7-test.py`; `test_e6` still 139/0 and all 10 traces pass. The E6 draft's entry no longer speaks to "you" and its time note uses the plumbing runs (2.4-4.1 min per run, ~0.4 h for 8). The E7 draft's header is current, and its entry now holds the user's five decisions, the harness (installed 04:16) and the plumbing test's outcome.
+- **Orders written:** `runs/order-e6.txt` (8 runs, sha256 2265486...) and `runs/order-e7-fit.txt` (14 probes).
+- **`diag/commit-e6-prereg.sh` (v1.5):** HEAD must be a4a189d. Checks: E6's drafts were made from HEAD's files and are E7's base; 88 M1/M2 server-command cases equal HEAD's; analysis/ changes only by run.sh +3 lines and the new e6.py; the order reproduces; no CRLF or DRAFT label. PROTOCOL.md: status, section 6's E6 row, the v1.5 entry, and step 0's nsys-in-WSL2 item marked settled; README status. 16 files.
+- **`diag/commit-e7-prereg.sh` (v1.6):** HEAD must be v1.5's commit (with its tag on the real repo). Checks: E7's drafts were made from v1.5's files; the live files equal the drafts; 220 M1/M2 server-command cases (with every E6 tracing level) equal v1.5's; all 14 M4 probes build a command; the fit order reproduces; E0-E5's 24 tables byte-identical before and after (49 s). PROTOCOL.md: status, section 2's M4 note, section 6's E7 row, the v1.6 entry; README status. 14 files.
+- **Dry run** (scratchpad `priv/dry16.sh`, a fresh clone, dummy identity, no tags): both commit; afterwards the clone's bench/, win/ and analysis/ files equal the workspace's. The first dry run stopped on a check artefact (unset TRACE_DIR under `set -u` made both versions fail with different line numbers); the check now sets TRACE_DIR as run.sh does.
+- **Waiting on the user:** OK for both commits (then the E6 dataset, 8 runs). The chunk-4096 re-run's data commit is still separate and also waits.
+
+### 2026-12-10 19:39: the user approved both pre-registration commits ("Yes, commit both")
+
+- `diag/commit-e6-prereg.sh` (v1.5, tag protocol-v1.5), then `diag/commit-e7-prereg.sh` (v1.6, tag protocol-v1.6), on the real repo, with the usual git identity (the e-mail rewrite still comes after E7). Then the E6 dataset (`runs/order-e6.txt`, 8 runs) after the pre-dataset checks.
