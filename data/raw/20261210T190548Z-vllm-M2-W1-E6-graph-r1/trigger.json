@@ -1,0 +1,18 @@
+{
+ "after": 32,
+ "requests": 128,
+ "steps": 1024,
+ "trigger_wall": 1796929645.064406,
+ "trigger_count": 32,
+ "start_body": {
+  "max_iterations": 1024
+ },
+ "start_status": 200,
+ "start_reply": "",
+ "start_returned_wall": 1796929645.625807,
+ "capture_end_wall": 1796929671.4915414,
+ "capture_end_line": "(EngineCore pid=104764) INFO 12-10 19:07:51 [wrapper.py:161] Max profiling iterations reached. Stopping profiler...",
+ "last_completion_wall": 1796929685.5764406,
+ "measure_seen": 128,
+ "error": null
+}

@@ -1,0 +1,21 @@
+{
+ "after": 8,
+ "requests": 32,
+ "steps": 1024,
+ "trigger_wall": 1796922430.2571993,
+ "trigger_count": 8,
+ "start_body": {
+  "activities": [
+   "CUDA_PROFILER"
+  ],
+  "num_steps": 1024
+ },
+ "start_status": 200,
+ "start_reply": "Start profiling.",
+ "start_returned_wall": 1796922430.701278,
+ "capture_end_wall": 1796922445.8625503,
+ "capture_end_line": "[2026-12-10 17:07:25 PID268] Stop profiling...",
+ "last_completion_wall": 1796922527.1002364,
+ "measure_seen": 32,
+ "error": null
+}

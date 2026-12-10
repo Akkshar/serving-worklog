@@ -1,0 +1,3 @@
+trigger: 8 point requests done; /start_profile -> 200
+capture end seen: (EngineCore pid=257) INFO 12-10 17:27:49 [wrapper.py:161] Max profiling iterations reached. Stopping profiler...
+done: 32 point requests seen, trigger at 8, capture end seen, last request 86.6 s after it; error None

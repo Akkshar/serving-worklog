@@ -1,0 +1,25 @@
+{
+ "source": "nsys",
+ "file": "trace.sqlite",
+ "bytes": 62578688,
+ "sha256": "a1cfea146ebc0560b5d46c6fda718294c17b8e76771d0bc62eebc6b1a2a1cf1b",
+ "counts": {
+  "K": 372800,
+  "G": 0,
+  "C": 6874,
+  "S": 0
+ },
+ "graph_kernels": 3496,
+ "nvtx_ranges": 1048,
+ "first_ns": 20194635,
+ "last_ns": 34306412457,
+ "meta": {
+  "META_DATA_CAPTURE.BANDWIDTH_VERSION": "0",
+  "META_DATA_EXPORT.EXPORT_PRODUCT_VERSION": "2026.6.1.251",
+  "META_DATA_EXPORT.EXPORT_SCHEMA_VERSION": "3.31.4",
+  "META_DATA_EXPORT.EXPORT_SCHEMA_VERSION_MAJOR": "3",
+  "META_DATA_EXPORT.EXPORT_SCHEMA_VERSION_MINOR": "31",
+  "META_DATA_EXPORT.EXPORT_SCHEMA_VERSION_MICRO": "4",
+  "META_DATA_EXPORT.EXPORT_SCHEMA_VERSION_CKSUM": "1473658282 195320"
+ }
+}
