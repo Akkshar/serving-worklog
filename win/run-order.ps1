@@ -15,6 +15,11 @@
 # - Optional 6th field (PROTOCOL v1.3, E4/E5): "<experiment>:<knob>", e.g. "E4:kv-4224", passed to run.ps1 as
 #   -Experiment/-Knob. "E4:default" is a knob run too (E4's in-session default), so it is not taken as done by an E2
 #   run. The resume key ends in that tag, or "-" for a 5-field line, as valid_cells.py prints it.
+# - Resume key fix (2026-12-11 00:3x IST, after the E6 dataset): the key also holds the line's list (the concurrency
+#   or rate list, as run.json's sweep_args records it). Before, two lines that differed only in their list (E6 has
+#   one line per concurrency) shared a key, so a resumed session skipped "vllm M2 W1 16 E6:graph" because
+#   "vllm M2 W1 1 E6:graph" was VALID. The lookup now runs the same rules as bench/valid_cells.py from this file
+#   (that bench file is unchanged, because run.json hashes every bench file); nothing about a run itself changes.
 # - E6 (PROTOCOL v1.5): "E6:<level>" (node, graph or torch) goes the same way; run.ps1 and bench/run.sh trace the run.
 # - E7 (PROTOCOL v1.6): "E7:<knob>" on model M4, e.g. "E7:fit-kv-trim" (a fit probe) or "E7:kv-trim" (a timed run).
 # Usage: pwsh -File run-order.ps1 -Order C:\...\GPU\runs\order-e1e2.txt [-DryRun] [-MaxRuns 6]
@@ -37,8 +42,22 @@ function Wait-GpuRest {
   }
 }
 
-# Which (repeat, stack, model, workload) cells already have a VALID raw run?
-$validList = & wsl.exe -d $distro -- python3 /mnt/c/Users/akksh/OneDrive/Desktop/GPU/bench/valid_cells.py
+# Which (repeat, stack, model, workload, pattern, tag, list) cells already have a VALID raw run? valid_cells.py's
+# rules plus the list (resume key fix, 2026-12-11).
+$validPy = @'
+import json, pathlib
+for rj in sorted(pathlib.Path.home().joinpath("serving-worklog/data/raw").glob("*/run.json")):
+    r = json.loads(rj.read_text())
+    if r.get("validity", {}).get("valid"):
+        a = r.get("sweep_args", [])
+        flag = "--rate" if "--rate" in a else "--concurrency"
+        pattern = "rate" if flag == "--rate" else "c"
+        lst = a[a.index(flag) + 1] if flag in a and a.index(flag) + 1 < len(a) else "?"
+        tag = f'{r["experiment"]}:{r["knob"]}' if r.get("knob") else "-"
+        print(rj.parent.name.rsplit("-r", 1)[-1], r["stack"], r["model"], r["workload"], pattern, tag, lst)
+'@
+$validList = $validPy | & wsl.exe -d $distro -- python3 -
+if ($LASTEXITCODE -ne 0) { Write-Log "valid-cell lookup failed (exit $LASTEXITCODE); stopping"; exit 3 }
 $valid = @{}; foreach ($v in $validList) { if ($v) { $valid[$v.Trim()] = $true } }
 
 $done = 0
@@ -55,7 +74,7 @@ foreach ($line in Get-Content $Order) {
   }
   if ($list -like 'rate:*') { $pattern = 'rate'; $sweepArg = 'Rate'; $list = $list.Substring(5) }
   else { $pattern = 'c'; $sweepArg = 'Concurrency' }
-  $key = "$rep $stack $model $wl $pattern $tag"
+  $key = "$rep $stack $model $wl $pattern $tag $list"
   if ($valid.ContainsKey($key)) { Write-Log "already VALID: $key"; continue }
   if ($MaxRuns -and $done -ge $MaxRuns) { Write-Log "MaxRuns $MaxRuns reached; stopping"; break }
   for ($attempt = 1; $attempt -le 2; $attempt++) {
