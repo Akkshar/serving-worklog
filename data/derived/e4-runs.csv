@@ -44,3 +44,7 @@ run_id,stack,knob,workload,repeat,valid,failed,evidence,used,kv_logged,client_ex
 20261208T121723Z-sglang-M2-W1-E4-fp8-kv-r3,sglang,fp8-kv,W1,3,True,,ok,True,7936,0,621.47,0,26,7249,7499,148,148
 20261208T132853Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,chunk-4096,W1,1,False,7_no_spill,ok,False,7936,0,621.47,0,1,7931,8015,84,84
 20261208T134318Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,chunk-4096,W1,1,False,7_no_spill,ok,False,7936,0,621.47,0,1,7913,8015,84,84
+20261209T211509Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,chunk-4096,W1,1,False,7_no_spill,ok,False,7936,0,621.47,0,1,7913,8015,84,84
+20261209T212911Z-vllm-M2-W1-E4-chunk-4096-r1,vllm,chunk-4096,W1,1,False,7_no_spill,ok,False,7936,0,621.47,0,1,7877,8014,84,84
+20261209T214321Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,chunk-4096,W1,3,False,7_no_spill,ok,False,7936,0,621.47,0,1,7931,8014,84,84
+20261209T215734Z-vllm-M2-W1-E4-chunk-4096-r3,vllm,chunk-4096,W1,3,False,7_no_spill,ok,False,7936,0,621.47,0,1,7931,8014,84,84
