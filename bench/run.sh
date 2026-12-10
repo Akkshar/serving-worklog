@@ -3,7 +3,7 @@
 # sweep (client.py) -> stop server. Called by run.ps1 on Windows, which owns the campaign/AC checks and the Windows
 # GPU-memory logger, then runs validate.py. Writes into <run_dir>:
 #   run.json (config, preflight, timings), server.log, requests.jsonl, summary.json, telemetry.csv (nvidia-smi 1 Hz)
-# Usage: bench/run.sh <run_dir> <vllm|sglang> <M1|M2> <W1|W2|W3|W4> <client sweep args, e.g. --concurrency 1,2,4>
+# Usage: bench/run.sh <run_dir> <vllm|sglang> <M1|M2|M4> <W1|W2|W3|W4> <client sweep args, e.g. --concurrency 1,2,4>
 # Env: EXPERIMENT and KNOB (E4/E5, PROTOCOL v1.3: both or neither; KNOB picks the server flags in servers.sh and is
 # recorded in run.json), SERVER_EXTRA (free-form extra server flags, manual and test runs only), GATE_TIMEOUT (s,
 # default 1800).
@@ -14,6 +14,8 @@
 # the server stops, the report is exported and bench/e6_extract.py writes gpu.csv.gz, nvtx.csv.gz and trace.json into
 # the run folder; the report itself stays outside git, in ~/serving-worklog-traces/<run_id>/. run.json gains
 # "profile". Without EXPERIMENT=E6, E6_PROFILE is empty and nothing below changes.
+# E7 (PROTOCOL v1.6, section 13): EXPERIMENT=E7 runs model M4 (Qwen3-8B-AWQ), and M4 runs only in E7. KNOB is E7's
+# [fit-]<config>[-n<N>] (servers.sh, e7_cmd); a run is one closed-loop point, with no SERVER_EXTRA.
 set -uo pipefail
 R="$HOME/serving-worklog"; B="$R/bench"
 DIR="$1"; S="$2"; M="$3"; WL="$4"; shift 4; SWEEP=("$@")
@@ -50,6 +52,13 @@ if [ "${EXPERIMENT:-}" = E6 ]; then
   if [ "$S" = sglang ]; then  # SGLang refuses /start_profile without an admin key: a random one per run, not recorded
     SGLANG_ADMIN_API_KEY=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'); export SGLANG_ADMIN_API_KEY
   fi
+fi
+if [ "${EXPERIMENT:-}" = E7 ] || [ "$M" = M4 ]; then
+  { [ "${EXPERIMENT:-}" = E7 ] && [ "$M" = M4 ]; } || { echo "model M4 is E7's alone, and E7 runs use M4 (v1.6)"; exit 2; }
+  [ -z "${SERVER_EXTRA:-}" ] || { echo "E7 runs take no SERVER_EXTRA"; exit 2; }
+  [ "$(printf '%s\n' "${SWEEP[@]}" | grep -c '^--concurrency$')" = 1 ] && [ "$(printf '%s\n' "${SWEEP[@]}" | grep -c '^--rate$')" = 0 ] \
+    && [[ "$(printf '%s\n' "${SWEEP[@]}" | awk 'p{print; exit} /^--concurrency$/{p=1}')" =~ ^[0-9]+$ ]] \
+    || { echo "an E7 run is one closed-loop point (one --concurrency value)"; exit 2; }
 fi
 export E6_PROFILE TRACE_DIR
 server_cmd "$S" "$M" "$PORT" "$SERVER_KNOB" || exit 2
@@ -196,7 +205,7 @@ fi
 STACK_VER=$("$R/.venv-$S/bin/python" -I -c "import importlib.metadata as m; print(m.version('$S'))")
 export DIR S M WL STARTED ENDED READY_S CLIENT_RC GATE_MEAN GATE_WAIT FREE DISP PST APPS FREE_AFTER STACK_VER MODEL
 export DRV MEM_TOTAL SWAP_TOTAL SWAP_USED SWAP_USED_AFTER
-export KV_N="$SERVER_KV_TOKENS" CMD_JSON SWEEP_JSON   # = KV_TOKENS[$M] unless a knob changes it (kv-4224)
+export KV_N="$SERVER_KV_TOKENS" CMD_JSON SWEEP_JSON   # = KV_TOKENS[$M] unless a knob changes it (kv-4224, E7)
 export E6_AFTER E6_N E6_STEPS NSYS_VERSION NSYS_WAIT_S NSYS_STOP_S EXPORT_RC EXTRACT_RC TRACE_FILE LAUNCH_JSON
 LAUNCH_JSON=$(printf '%s\0' "${LAUNCH[@]}" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split("\0")[:-1]))')
 CMD_JSON=$(printf '%s\0' "${CMD[@]}" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read().split("\0")[:-1]))')

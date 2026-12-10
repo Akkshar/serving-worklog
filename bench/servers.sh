@@ -3,10 +3,13 @@
 #   M1: vLLM's automatic 12,800 (SGLang reaches >= 24,124)            -> N = 11,520
 #   M2: SGLang's 8,862 at fraction 0.85 (vLLM can't start at defaults) -> N = 7,936
 # Both verified at exactly N on both stacks with check-with-spill.ps1 (step0-log.md has the runs).
-declare -A MODEL_DIR=([M1]=Qwen3-1.7B [M2]=Qwen2.5-7B-Instruct-AWQ)
-declare -A KV_TOKENS=([M1]=11520 [M2]=7936)
-declare -A KV_BYTES_PER_TOKEN=([M1]=114688 [M2]=57344)  # 2 x KV heads x 128 x 2 B x layers
-declare -A SGL_FRACTION=([M1]=0.75 [M2]=0.85)            # M1: 1.33 GB left after graphs; M2: the capacity-setting fraction
+# M4 (PROTOCOL v1.6): E7's Qwen3-8B-AWQ, which doesn't start on the stacks' defaults here. Its commands come from E7's
+# grid (e7_cmd below), never from the frozen M1/M2 settings; its N is E4's 4,224 and its fraction is F(4,224).
+declare -A MODEL_DIR=([M1]=Qwen3-1.7B [M2]=Qwen2.5-7B-Instruct-AWQ [M4]=Qwen3-8B-AWQ)
+declare -A KV_TOKENS=([M1]=11520 [M2]=7936 [M4]=4224)
+declare -A KV_BYTES_PER_TOKEN=([M1]=114688 [M2]=57344 [M4]=147456)  # 2 x KV heads x 128 x 2 B x layers
+declare -A SGL_FRACTION=([M1]=0.75 [M2]=0.85 [M4]=0.94)  # M1: 1.33 GB left after graphs; M2: the capacity-setting
+                                                         # fraction; M4: F(4224), e7_fraction below
 VLLM_UTIL=0.85                                            # needed once --kv-cache-memory-bytes is set (default 0.92 > budget)
 CONTEXT=4096
 
@@ -37,9 +40,67 @@ E4E5_KNOBS="default kv-4224 maxseqs-15 chunk-1024 chunk-4096 graphs-8 graphs-64 
 # SGLang's command doesn't change: run.sh sets SGLANG_ADMIN_API_KEY in its environment instead.
 E6_LEVELS="node graph torch"
 
+# E7 (PROTOCOL v1.6, section 13): model M4's grid. The knob is [fit-]<config>[-n<N>]: "fit-" marks a fit probe (the
+# server is the same as for a timed run), and -n<N> sets the confirming probe's KV size (otherwise M4's 4,224). Every
+# config but `default` fixes the KV size the study's way; the others add, on top of section 3's common settings:
+#   default           nothing: each stack sizes its own KV (vLLM's extensible cache, SGLang's automatic fraction)
+#   kv                vLLM --kv-cache-memory-bytes N x 147,456 --gpu-memory-utilization 0.85;
+#                     SGLang --max-total-tokens N --mem-fraction-static F(N)
+#   +chunk            vLLM --max-num-batched-tokens 1024; SGLang --chunked-prefill-size 1024 (E4's chunk-1024)
+#   +trim             vLLM --max-cudagraph-capture-size 8 (E4's graphs-8); SGLang --disable-prefill-cuda-graph
+#   +nograph          vLLM --compilation-config {"cudagraph_mode": "NONE"} (torch.compile stays);
+#                     SGLang --disable-prefill-cuda-graph --disable-decode-cuda-graph
+E7_CONFIGS="default kv kv-chunk kv-trim kv-chunk-trim kv-nograph kv-chunk-nograph"
+
+# e7_fraction <N>: SGLang's F(N) (v1.6), the smallest multiple of 0.01 with 6.89 x F >= 5.73 + N x 147,456 / 2^30 +
+# 0.10 (GiB, SGLang's "GB"), with two decimals. analysis/e7.py's sgl_fraction is the same. Above 0.99 SGLang isn't
+# asked (it sizes against the 6.89 GiB it finds free), which caps its KV at 7,168 tokens: e7_cmd refuses more.
+e7_fraction() {
+  awk -v n="$1" 'BEGIN { x = sprintf("%.6f", (5.73 + n * 147456 / 1073741824 + 0.10) / 6.89 * 100) + 0
+                         f = int(x); if (f < x) f++; printf "%.2f\n", f / 100 }'
+}
+
+# e7_cmd <stack> <port> <knob>: fills CMD and SERVER_KV_TOKENS for M4 (0 for `default`: the stack sizes its own KV).
+e7_cmd() {
+  local S="$1" P="$2" K="$3" MODEL="$HOME/models/${MODEL_DIR[M4]}" BPT="${KV_BYTES_PER_TOKEN[M4]}"
+  local N="${KV_TOKENS[M4]}" C="${3#fit-}" KX=()
+  if [[ "$C" =~ ^(.+)-n([0-9]+)$ ]]; then C="${BASH_REMATCH[1]}"; N="${BASH_REMATCH[2]}"; fi
+  case " $E7_CONFIGS " in
+    *" $C "*) ;;
+    *) echo "'$K' is not an E7 knob: [fit-]<config>[-n<N>], config one of: $E7_CONFIGS" >&2; return 1 ;;
+  esac
+  [ "$C" != default ] || [ "$N" = "${KV_TOKENS[M4]}" ] || { echo "E7's default takes no -n<N>" >&2; return 1; }
+  if [ "$C" = default ]; then
+    SERVER_KV_TOKENS=0
+  elif [ "$S" = vllm ]; then
+    KX+=(--kv-cache-memory-bytes $(( N * BPT )) --gpu-memory-utilization $VLLM_UTIL); SERVER_KV_TOKENS=$N
+  else
+    local F; F=$(e7_fraction "$N")
+    awk -v f="$F" 'BEGIN { exit !(f <= 0.99) }' || { echo "SGLang can't be given $N KV tokens: F($N) = $F > 0.99" >&2; return 1; }
+    KX+=(--max-total-tokens "$N" --mem-fraction-static "$F"); SERVER_KV_TOKENS=$N
+  fi
+  case "-$C-" in
+    *-chunk-*) if [ "$S" = vllm ]; then KX+=(--max-num-batched-tokens 1024); else KX+=(--chunked-prefill-size 1024); fi ;;
+  esac
+  case "$S:-$C-" in
+    vllm:*-trim-*)      KX+=(--max-cudagraph-capture-size 8) ;;
+    sglang:*-trim-*)    KX+=(--disable-prefill-cuda-graph) ;;
+    vllm:*-nograph-*)   KX+=(--compilation-config '{"cudagraph_mode": "NONE"}') ;;
+    sglang:*-nograph-*) KX+=(--disable-prefill-cuda-graph --disable-decode-cuda-graph) ;;
+  esac
+  case "$S" in
+    vllm)   CMD=("$R/.venv-vllm/bin/vllm" serve "$MODEL" --served-model-name m --port "$P" --max-model-len $CONTEXT --seed 0
+                 "${KX[@]}") ;;
+    sglang) CMD=("$R/.venv-sglang/bin/python" -m sglang.launch_server --model-path "$MODEL" --served-model-name m --port "$P"
+                 --context-length $CONTEXT --random-seed 0 "${KX[@]}") ;;
+    *) echo "stack must be vllm or sglang" >&2; return 1 ;;
+  esac
+}
+
 # server_cmd <stack> <model-id> <port> [knob]: fills the CMD array and sets SERVER_KV_TOKENS (the KV size the command
 # asks for). Free-form extra flags still come from $SERVER_EXTRA (manual and test runs only).
 server_cmd() {
+  if [ "$2" = M4 ]; then e7_cmd "$1" "$3" "${4:-}"; return; fi  # E7 (v1.6): M4's commands are E7's grid
   local S="$1" M="$2" P="$3" K="${4:-default}" MODEL="$HOME/models/${MODEL_DIR[$2]}" N="${KV_TOKENS[$2]}"
   local BPT="${KV_BYTES_PER_TOKEN[$2]}" KX=()
   [[ "$N" =~ ^[0-9]+$ ]] || { echo "KV_TOKENS for $M is not frozen yet ($N)" >&2; return 1; }

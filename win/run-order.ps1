@@ -16,6 +16,7 @@
 #   -Experiment/-Knob. "E4:default" is a knob run too (E4's in-session default), so it is not taken as done by an E2
 #   run. The resume key ends in that tag, or "-" for a 5-field line, as valid_cells.py prints it.
 # - E6 (PROTOCOL v1.5): "E6:<level>" (node, graph or torch) goes the same way; run.ps1 and bench/run.sh trace the run.
+# - E7 (PROTOCOL v1.6): "E7:<knob>" on model M4, e.g. "E7:fit-kv-trim" (a fit probe) or "E7:kv-trim" (a timed run).
 # Usage: pwsh -File run-order.ps1 -Order C:\...\GPU\runs\order-e1e2.txt [-DryRun] [-MaxRuns 6]
 param([Parameter(Mandatory)][string]$Order, [switch]$DryRun, [int]$MaxRuns = 0,
       [int]$RestTargetC = 47, [int]$RestPollS = 30, [int]$RestMaxS = 2700)
@@ -49,7 +50,7 @@ foreach ($line in Get-Content $Order) {
   $tag = if ($f.Count -eq 6) { $f[5] } else { '-' }
   $knobArgs = @()
   if ($tag -ne '-') {
-    if ($tag -notmatch '^(E4|E5|E6):([a-z0-9]+(-[a-z0-9]+)*)$') { Write-Log "SKIP malformed tag: $line"; continue }
+    if ($tag -notmatch '^(E4|E5|E6|E7):([a-z0-9]+(-[a-z0-9]+)*)$') { Write-Log "SKIP malformed tag: $line"; continue }
     $knobArgs = @('-Experiment', $Matches[1], '-Knob', $Matches[2])
   }
   if ($list -like 'rate:*') { $pattern = 'rate'; $sweepArg = 'Rate'; $list = $list.Substring(5) }

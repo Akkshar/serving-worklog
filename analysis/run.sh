@@ -26,6 +26,9 @@ if ls -d "$R"/data/raw/*-E5-* >/dev/null 2>&1; then E5=yes; "$PY" e5.py; fi
 # E6 (PROTOCOL v1.5), once any of its runs is in data/raw: tables only (e6-steps.csv, e6-shares.csv, e6-kernels.csv,
 # e6.md), from each run's gpu.csv.gz and nvtx.csv.gz; it reads data/derived/e4.csv for context, so it runs after e4.py
 if ls -d "$R"/data/raw/*-E6-* >/dev/null 2>&1; then "$PY" e6.py; fi
+# E7 (PROTOCOL v1.6), once any of its runs is in data/raw: tables only (e7-attempts.csv, e7-configs.csv,
+# e7-points.csv, e7.md). It reads the committed step-0 logs under logs/ and ~/models/Qwen3-8B-AWQ's safetensors headers
+if ls -d "$R"/data/raw/*-E7-* >/dev/null 2>&1; then "$PY" e7.py; fi
 PA="$R/.venv-analysis/bin/python"  # matplotlib 3.11.2 + numpy 2.3.5 (make-venv.sh); plots read data/derived only
 "$PA" plot_e1.py
 "$PA" plot_e2.py

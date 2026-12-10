@@ -33,9 +33,10 @@ STACKS = ("vllm", "sglang")
 MODELS = ("M2", "M3") if PART2 else ("M1", "M2")
 WORKLOADS = {"W1": (256, 256), "W2": (2048, 128), "W3": (128, 512), "W4": (1152, 128)}  # (input, output) tokens
 # Part 1's frozen sizes. Part 2 has none here: every run.json carries its own (pins, kv_logged), and limits() reads them.
-N_KV = {} if PART2 else {"M1": 11520, "M2": 7936}  # frozen KV-cache tokens, PROTOCOL section 3
+N_KV = {} if PART2 else {"M1": 11520, "M2": 7936,  # frozen KV-cache tokens, PROTOCOL section 3
+                         "M4": 4224}  # E7's Qwen3-8B-AWQ (v1.6): not a sweep model, so not in MODELS
 # 2 x KV heads x 128 x 2 B x layers, PROTOCOL section 3
-KV_BYTES_PER_TOKEN = {} if PART2 else {"M1": 114_688, "M2": 57_344}
+KV_BYTES_PER_TOKEN = {} if PART2 else {"M1": 114_688, "M2": 57_344, "M4": 147_456}
 BW_BYTES_PER_S = None if PART2 else 358e9  # measured bandwidth ceiling, PROTOCOL section 1 (part 2: bandwidth())
 HIGH_C = (128, 256) if PART2 else ()  # part 2: E2's high-c runs, one more run per cell with --num-requests 1024
 CONCURRENCY = (1, 2, 4, 8, 16, 32, 64) + HIGH_C

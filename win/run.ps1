@@ -14,12 +14,12 @@
 # condition 7 covers tracing's own GPU memory.
 param(
   [Parameter(Mandatory)][ValidateSet('vllm', 'sglang')][string]$Stack,
-  [Parameter(Mandatory)][ValidateSet('M1', 'M2')][string]$Model,
+  [Parameter(Mandatory)][ValidateSet('M1', 'M2', 'M4')][string]$Model,
   [Parameter(Mandatory)][ValidateSet('W1', 'W2', 'W3', 'W4')][string]$Workload,
   [string]$Concurrency = '', [string]$Rate = '', [int]$NumRequests = 0, [int]$Warmup = 20,
   [int]$Repeat = 1, [switch]$Test, [string]$Note = '', [string]$ServerExtra = '',
   [switch]$Crosscheck,  # W1 single point only: our client, then the native client, then ours again (PROTOCOL section 4)
-  [ValidateSet('', 'E4', 'E5', 'E6')][string]$Experiment = '', [string]$Knob = ''
+  [ValidateSet('', 'E4', 'E5', 'E6', 'E7')][string]$Experiment = '', [string]$Knob = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = 'C:\Users\akksh\OneDrive\Desktop\GPU'
@@ -43,6 +43,13 @@ if ($Knob -and $Knob -notmatch '^[a-z0-9]+(-[a-z0-9]+)*$') { "bad knob id '$Knob
 if ($Knob -match '-r\d') { "knob id '$Knob' would confuse the run id's -r<repeat>"; exit 2 }
 if ($Experiment -eq 'E6' -and $Knob -notin 'node', 'graph', 'torch') { "an E6 knob is the tracing level: node, graph or torch"; exit 2 }
 if ($Experiment -eq 'E6' -and ($Rate -or $Concurrency -notmatch '^\d+$')) { 'an E6 run is one closed-loop point (one -Concurrency value)'; exit 2 }
+# E7 (PROTOCOL v1.6): model M4 (Qwen3-8B-AWQ) runs only in E7, and E7 only on M4; the knob is [fit-]<config>[-n<N>]
+if (($Model -eq 'M4') -ne ($Experiment -eq 'E7')) { 'model M4 is E7''s alone, and E7 runs use M4 (PROTOCOL v1.6)'; exit 2 }
+$e7Configs = 'default|kv|kv-chunk|kv-trim|kv-chunk-trim|kv-nograph|kv-chunk-nograph'
+if ($Experiment -eq 'E7' -and $Knob -notmatch "^(fit-)?($e7Configs)(-n\d+)?$") {
+  "an E7 knob is [fit-]<config>[-n<N>], the config one of $($e7Configs -replace '\|', ' ')"; exit 2
+}
+if ($Experiment -eq 'E7' -and ($Rate -or $Concurrency -notmatch '^\d+$')) { 'an E7 run is one closed-loop point (one -Concurrency value)'; exit 2 }
 & wsl.exe -d $distro -- bash /mnt/c/Users/akksh/OneDrive/Desktop/GPU/bench/sync.sh
 if ($LASTEXITCODE) { 'ABORT: harness sync failed'; exit 5 }
 

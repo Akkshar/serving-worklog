@@ -1,6 +1,6 @@
 # #7 serving worklog: measurement protocol
 
-**Status: v1.5, 2026-12-10** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's design before any of their data. v1.4 fixes part 2, the same study on one MI300X (section 10), before any of its data; v1.5 fixes E6's design (capture, window, steps, categories and measures) before any of its data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
+**Status: v1.6, 2026-12-10** (v1 frozen 2026-12-03). v1.1 changes only the client's connection pool, v1.2 only how E1's roofline counts weight bytes, and v1.3 fixes E4's and E5's design before any of their data. v1.4 fixes part 2, the same study on one MI300X (section 10), before any of its data; v1.5 fixes E6's design (capture, window, steps, categories and measures) before any of its data; v1.6 fixes E7 (the 8B fit question) before its data; see section 13. E1 and E2 were measured with the v1 client, and E3 onwards uses v1.1's.
 - Step 0 is complete. Its last *(verify)* item, nsys in WSL2, was settled by E6's plumbing test on 2026-12-10 (v1.5, section 13). Both stacks serve both models at the frozen KV size N without spill, at startup and under load.
 - The harness (`bench/`, `win/`) is tested: end to end, the native-client cross-check within 2 %, and the M2 load check. Test runs are in `data/test/`, not committed.
 - **Before the first real run:** close Steam (it occupies the dGPU), and save a screenshot of Armoury Crate (GPU mode, Operating Mode, fan setting) to `env/`.
@@ -49,7 +49,7 @@ Weights, KV cache, activations and CUDA graphs must all fit. The stacks plan aga
 | M1 | ~1.5–2B dense, BF16 | **Qwen/Qwen3-1.7B** @ `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`, 3.78 GB. 28 layers, 8 KV heads × 128, tied embeddings | Unquantized baseline with room for KV cache. A 4B model in BF16 is ~8 GB and does not fit |
 | M2 | 7–8B dense, 4-bit AWQ | **Qwen/Qwen2.5-7B-Instruct-AWQ** @ `b25037543e9394b818fdfca67ab2a00ecc7dd641` (chosen 2026-12-03). 5.58 GB download, 5.19 GiB weights. 28 layers, **4 KV heads × 128**, untied embeddings. FP16, so its KV cache is FP16 at **57,344 B per token**. AWQ 4-bit | The realistic "big model on 8 GB" case. Needs Standard GPU mode |
 
-**Why not Qwen3-8B-AWQ (the original M2 pick)?** At step 0 it **didn't start on either stack's defaults under WSL2**. Its 5.7 GiB of weights plus vLLM's 0.53 GiB of activations and 0.6 GiB of CUDA graphs already exceed the 6.87 GiB budget, and SGLang's automatic fraction left no KV at all. Trimmed (KV = 4096 tokens), SGLang served it with 0.00 GB to spare and **spilled ~114 MiB** into shared memory. It's kept on disk (`@ 4da05a8edb55c6046cce958586c33b61da07bb79`), and "what it takes to fit an 8B model on 8 GB under WSL2" becomes a write-up section (E7), not a sweep model.
+**Why not Qwen3-8B-AWQ (the original M2 pick)?** At step 0 it **didn't start on either stack's defaults under WSL2**. Its 5.7 GiB of weights plus vLLM's 0.53 GiB of activations and 0.6 GiB of CUDA graphs already exceed the 6.87 GiB budget, and SGLang's automatic fraction left no KV at all. Trimmed (KV = 4096 tokens), SGLang served it with 0.00 GB to spare and **spilled ~114 MiB** into shared memory. It's kept on disk (`@ 4da05a8edb55c6046cce958586c33b61da07bb79`), and "what it takes to fit an 8B model on 8 GB under WSL2" becomes a write-up section (E7), not a sweep model. E7 (v1.6, section 13) answers it on the study's harness: model **M4** = Qwen/Qwen3-8B-AWQ @ `4da05a8edb55c6046cce958586c33b61da07bb79`, used by E7 only.
 
 Not used: Qwen3.5 models are hybrid (3 linear-attention layers per full-attention layer) and multimodal. That changes the KV-cache math, so Qwen3.5-2B is a possible later experiment (not scheduled), not M1. Llama checkpoints are gated (they need a Hugging Face login), so they're out.
 
@@ -191,7 +191,7 @@ That's why they aren't used for results.
 | E4 | Knobs, one at a time from the default, on M2 × W1 (v1.3, section 13): KV cache 4,224 tokens (about N/2), at most 15 running sequences, chunked-prefill budget 1,024 / 4,096, CUDA-graph max batch (vLLM down to 8, SGLang up to 64), vLLM on FlashInfer (the same-attention-backend control), and an FP8 KV cache. Memory fraction is replaced by the KV-size knob. The four pairs that spilled in their plumbing test (vLLM FlashInfer and FP8, SGLang chunk 4,096 and graphs to 64) get one formal repeat | M2 × W1, concurrency sweep | Change vs an in-session default |
 | E5 | Prefix caching on (both defaults) vs off (v1.3, section 13) | M2 × W4, concurrency sweep | TTFT and throughput change |
 | E6 | Where time goes (v1.5, section 13): M2 × W1 at `default`, c = 1 and c = 16, both stacks. Each is traced twice with Nsight Systems: at CUDA-graph node level (kernel time shares) and at graph level (step timing). A capture is 1,024 forward steps, cut into steps at a per-step marker. The fallback is each server's torch profiler | M2 × W1, c = 1 and 16 | Kernel time share for attention, GEMM, sampling and other; step time; GPU busy and idle; the gap between decode steps; tracing's cost |
-| E7 | Does an 8B model fit? Qwen3-8B-AWQ under WSL2: the smallest changes from default that make each stack start **with no spill**, the KV tokens left over, and a single W3 (c=1) and W1 (c=4) point. Step-0 failures are included as data (section 2) | Qwen3-8B-AWQ × W3, W1 | Fit table plus two points per stack |
+| E7 | Does an 8B model fit? Qwen3-8B-AWQ (M4) under WSL2 (v1.6, section 13): a fixed grid of 7 server configurations per stack, each probed with one W1 c = 4 run; the smallest that fits with no spill, by a pre-registered preference order; the KV tokens left over (estimated, then probed once); and W3 (c = 1) and W1 (c = 4) at that configuration, 3 repeats. Step 0's five tries are included as data (section 2) | M4 × W1 (probes); M4 × W3, W1 (points) | Fit table, the choice, KV left over, two points per stack beside M2's |
 
 ## 7. Run order, repeats and validity
 
@@ -1120,3 +1120,189 @@ Each change is a new version, with its reason. `run.json` records every harness 
 - **Time.** Each run is a single point (server start, warm-up, one point, the report written), so it is shorter than
   an E2 sweep run. The plumbing test's 8 nsys runs give the estimate in `runs/order-e6.txt`'s header, as in v1.3:
   2.4–4.1 min per run (medians per stack and c), about 0.4 h for the 8 runs, plus the rest step before each.
+
+### v1.6 (2026-12-10): E7 fixed before its data: configurations, fit rule, choice rule, KV left over, points
+
+**The user's decisions** (2026-12-10, "Accept all five"): the full grid, run whatever the results; the KV left over as
+an estimate plus one confirming probe per stack, SGLang's capped at 7,168 tokens; 3 repeats of each timed point; FP8
+KV left out; E6's dataset before E7's.
+
+**What E7 asks** (v1, section 6): does Qwen3-8B-AWQ fit on this GPU under WSL2; what are the smallest changes from
+default that make each stack start and serve with no spill; how many KV tokens are left over; and what a W3 (c = 1)
+and a W1 (c = 4) point look like at that configuration.
+
+**Model M4:** Qwen/Qwen3-8B-AWQ @ `4da05a8edb55c6046cce958586c33b61da07bb79`, `~/models/Qwen3-8B-AWQ` (step 0's
+original M2 pick). 36 layers, 8 KV heads × 128, FP16, AWQ 4-bit; 147,456 B of KV per token. E7 is its only use; M3 is
+part 2's model, so it is M4.
+
+**Settings every configuration shares:** section 3's, unchanged: context 4,096 (`--max-model-len`,
+`--context-length`), seed 0, served name `m`, and the stacks' defaults for everything not named below.
+
+**KV size N = 4,224 tokens** in every configuration but `default`, on both stacks. vLLM needs KV for one full
+4,096-token request plus about 64 tokens (v1.3); 4,224 is E4's `kv-4224`. Neither point is KV-limited at it: W3 at
+c = 1 holds 640 tokens, W1 at c = 4 holds 2,048.
+- vLLM: `--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85` (section 3's form).
+- SGLang: `--max-total-tokens 4224 --mem-fraction-static F(4224)`. F(n) is the smallest multiple of 0.01 with
+  A × F ≥ W + n × 147,456 B + R, where A = 6.89 GB is the memory SGLang finds free before loading (its log; step 0
+  for this model, and E4's M2 logs give the same 6.89 on driver 621.47), W = 5.73 GB is this model's weights (step 0),
+  and R = 0.10 GB is the rest of SGLang's pool step at step 0 (1.16 − 0.50 − 0.5625 GB). SGLang's "GB" is GiB (its
+  K and V sizes for 4,096 tokens are logged as 0.28 GB each, i.e. 0.28125 GiB). F(4,224) = 0.94. With
+  `--max-total-tokens` set, the fraction only caps the pool: SGLang allocates N tokens, and the evidence rule checks
+  that it logs exactly N.
+
+**The grid.** Seven configurations per stack. "Trim" keeps CUDA graphs for small decode batches and drops the large
+prefill graphs; "no graphs" drops them all.
+
+| Config | vLLM adds | SGLang adds |
+|---|---|---|
+| `default` | nothing (KV sized by vLLM: the extensible cache, util 1.0) | nothing (automatic fraction) |
+| `kv` | the fixed KV size N | the fixed KV size N |
+| `kv-chunk` | + `--max-num-batched-tokens 1024` (E4's `chunk-1024`) | + `--chunked-prefill-size 1024` (E4's `chunk-1024`) |
+| `kv-trim` | + `--max-cudagraph-capture-size 8` (E4's `graphs-8`) | + `--disable-prefill-cuda-graph` (decode graphs stay, up to batch 8) |
+| `kv-chunk-trim` | both of the above | both of the above |
+| `kv-nograph` | + `--compilation-config '{"cudagraph_mode": "NONE"}'` | + `--disable-prefill-cuda-graph --disable-decode-cuda-graph` |
+| `kv-chunk-nograph` | + chunk 1,024 and no graphs | + chunk 1,024 and no graphs |
+
+**Fit probes.** One run (section 7) per configuration and stack: W1 at c = 4, 32 requests (section 4's clamp), run ID
+`<time>-<stack>-M4-W1-E7-fit-<config>-r1`, stored in `data/raw` like every run. All 14 run, whatever the results, in
+this order, which alternates the stack that goes first: `default` vLLM, SGLang; `kv` SGLang, vLLM; `kv-chunk` vLLM,
+SGLang; and so on. `run-order.ps1` re-runs an INVALID probe once, as it does every INVALID run.
+
+**Fit rule, per attempt.**
+- **Fits:** the server became ready; it logged exactly N KV tokens (vLLM "GPU KV cache size: 4,224 tokens", SGLang
+  "#tokens: 4224"; for `default`, at least 4,096); the configuration's settings are in `server.log` (the evidence
+  patterns in `analysis/e7.py`, checked against real logs by the plumbing test); and section 7's conditions 2, 5, 6
+  and 7 hold. Conditions 1, 3 and 4 (AC power, the cooldown gate, exact token counts) don't bear on memory, so they
+  are reported but don't decide a fit.
+- **Doesn't fit:** the server stopped before it was ready, with a memory error in its log (the patterns in `e7.py`,
+  taken from step 0's own lines: "No available memory for the cache blocks", "KV cache is needed, which is larger
+  than the available KV cache memory", "less than desired GPU memory utilization", "leave no GPU memory for the KV
+  cache", and CUDA's "out of memory"); or it served and condition 7 failed (a spill); or condition 5 failed with an
+  out-of-memory error in its log.
+- **Inconclusive:** anything else: conditions 2 or 6 failed (something else held the GPU), a crash without a memory
+  error, a setting not in evidence, or a KV size other than N.
+
+**Per configuration:** *fits* if every conclusive attempt fits; *doesn't fit* if every conclusive attempt doesn't;
+*marginal* if both happened (it doesn't count as fitting); *inconclusive* if no attempt was conclusive.
+
+**The smallest change that fits (the choice rule).** Per stack, the first configuration that fits, in this order:
+`default`, `kv`, `kv-chunk`, `kv-trim`, `kv-chunk-trim`, `kv-nograph`, `kv-chunk-nograph`.
+- Why this order: fewer changes first. Of the single changes, the 1,024-token prefill budget comes first: E4 found it
+  no different from the default at c ≤ 4 on M2, on both stacks. Trimmed graphs come next (E4 found vLLM's `graphs-8`
+  no different at every c; SGLang's prefill-graph switch has no E4 data). Turning CUDA graphs off comes last, after
+  every configuration that keeps them, as the change expected to cost the most decode speed.
+- The other configurations are reported, not chosen. If none fits on a stack, E7 says so, with the evidence, and that
+  stack has no timed points.
+- If an earlier configuration is inconclusive, the choice is still the first that fits, and the report marks the
+  inconclusive one before it.
+
+**KV tokens left over.** For each stack's chosen configuration: the headroom is 7,800 MiB minus P, the measured
+Dedicated Usage peak of its fitting attempt (condition 7's own number, from the end of warm-up to the end of the
+client). As tokens: floor(headroom × 1,048,576 / 147,456). The capacity estimate is C = 4,224 + that.
+- One confirming probe per stack at N′ = C rounded down to a multiple of 64 (run ID
+  `…-M4-W1-E7-fit-<config>-n<N′>-r1`; vLLM gets N′ × 147,456 bytes, SGLang `--max-total-tokens N′` and F(N′)). It is
+  judged by the fit rule with N′ in place of N. The report says "N′ tokens fit (measured)", or "the probe at N′
+  didn't fit; 4,224 is measured", with the estimate C beside it.
+- SGLang's N′ is at most 7,168, the largest multiple of 64 with F(N′) ≤ 0.99 (F(7,232) = 1.00). A fraction of 1.00
+  would let the weights and the KV pool take all of the 6.89 GB SGLang finds free. If C is larger, SGLang's probe runs
+  at 7,168, and the report says it was capped.
+- No probe if N′ is less than 4,224 + 64. Every fitting configuration's headroom is shown in the fit table, as an
+  estimate.
+
+**The two timed points.** Per stack, at its chosen configuration with N = 4,224: W3 at c = 1 and W1 at c = 4, 3
+repeats each (section 7), run IDs `…-M4-W3-E7-<config>-r<n>` and `…-M4-W1-E7-<config>-r<n>`. 12 runs: r1 vLLM then
+SGLang, r2 SGLang then vLLM, r3 vLLM then SGLang; within a stack, W3 then W1. A run is used if it is VALID and passes
+the fit rule's evidence test (KV = N, the settings in its log). Probes are never timing data.
+- The second order file (confirming probes, then the timed runs) is written by `bench/make_order_e7.py --stage points`
+  from the fit probes' data by these rules, after all 14 probes are done. No choice is made by hand.
+
+**Analysis** (`analysis/e7.py` → `analysis/out/e7.md`, `data/derived/e7-*.csv`):
+- Step 0's five tries, read from the committed logs and classified by the same memory-error patterns, with their
+  logged numbers (driver 592.00).
+- The fit grid per stack: per configuration, its attempts, the outcome, the KV size logged, the measured and startup
+  Dedicated Usage peaks, Shared Usage at the end of warm-up and its maximum, and the headroom estimate.
+- Each stack's choice, its flags, and the KV left over.
+- The points, as the median and min-max range of 3 repeats (section 8):
+  - W3 at c = 1: decode tok/s (1,000 / TPOT p50, E1's definition), its fraction of the roofline at the start and end
+    of decode (E1's v1.2 ceiling: 358 GB/s ÷ (M4's weight bytes read per step, from `weights.py`, + the KV bytes at
+    128 and 640 tokens)), and TTFT p50;
+  - W1 at c = 4: output tok/s, TTFT p50, TPOT p50.
+- vLLM against SGLang on M4 by section 8's rule (their configurations may differ; the table says how).
+- M2's E1 (W3, c = 1) and E2 (W1, c = 4) medians beside them, as context: a different model, so a ratio only, no
+  section-8 call.
+- E0-E6's outputs don't change: E1-E3 skip knob runs already, and `collect.py` lists E7's runs like any other.
+
+**Why:** v1 asked for the smallest changes that make the 8B fit, which needs a rule for "smallest" fixed before the
+data, and the same changes tried on both stacks. The grid reuses E4's settings where E4 measured them on M2, adds the
+graph switches the 8B needs, and runs everything, so the choice is mechanical. The KV size is fixed at E4's 4,224 so
+both stacks hold the same KV, as section 3 requires of every comparison. FP8 KV is left out because it changes the
+model's numbers, not only its memory.
+
+**Harness** (drafted 2026-12-09 in `e7/harness/`, on top of E6's; installed 2026-12-10 at 04:16 for the plumbing
+test):
+
+- `bench/servers.sh`: model M4 (`Qwen3-8B-AWQ`, N = 4,224, 147,456 B per token, SGLang fraction 0.94). For M4,
+  `server_cmd` reads the knob as E7's: an optional `fit-` prefix (the probes), a configuration, an optional `-n<N>`
+  suffix (the confirming probe), and builds the grid's flags. M4 takes only E7 knobs, and SGLang refuses an N above
+  7,168. M1 and M2 commands are unchanged.
+- `bench/run.sh`: E7 runs need model M4 (and M4 needs E7), one closed-loop point, no `SERVER_EXTRA`.
+- `run.ps1`: `-Model M4` and `-Experiment E7`, with the same refusals before sync. `run-order.ps1`: the tag pattern
+  takes `E7:`.
+- `bench/make_order_e7.py`: `--stage fit` writes the 14 probes; `--stage points` writes the confirming probes and the
+  12 timed runs from the probes' data, and refuses while any configuration is undecided.
+- `analysis/e7.py` (from `e7/e7.py`), `analysis/run.sh` runs it when E7 runs exist, and `analysis/common.py` gains
+  M4's N and KV bytes per token (so `collect.py` can mark KV-limited points for E7's runs).
+- `diag/test-e7.ps1` and `diag/check-e7-test.py`: the plumbing test (below).
+- `e7/install-harness.ps1` refuses while runs or the watcher are active. It also refuses unless E6's harness is
+  installed: the live files must match `e7/harness/BASE.sha256`, which holds the hashes of E6's drafts and of the
+  current `analysis/common.py`. It backs up what it replaces. `e7/harness/e7.patch` holds E7's lines alone, as a diff
+  against E6's drafts. If a live file changes first (say, a fix from E6's plumbing test), E7's lines are re-applied
+  from it.
+
+**Plumbing test (GPU, `-Test`, before the pre-registration commit):** 6 runs: vLLM and SGLang `fit-default`, vLLM and
+SGLang `fit-kv-trim`, vLLM and SGLang `fit-kv-nograph`. It checks that each command parses, the KV size and the
+settings appear in the log as the evidence patterns expect (the vLLM `cudagraph_mode` pattern is a guess until then),
+a failed start is recorded with its error line, and the client builds exact-length Qwen3 prompts. It can change only
+how a setting is passed or recognised, not the grid, the order or the rules. Its numbers are tests, not findings.
+
+Outcome (2026-12-10, `data/test`): every flag reached the server, as its logged arguments show.
+- Both defaults failed to start with memory errors the fit rule reads: vLLM "No available memory for the cache
+  blocks", SGLang "Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.504".
+- `kv-trim` and `kv-nograph` logged 4,224 KV tokens on both stacks, SGLang at F = 0.94.
+- The vLLM `cudagraph_mode` NONE pattern, a guess until then, matched, and no graph capture ran. SGLang's prefill
+  and decode graph switches were recognised.
+- No pattern or flag needed fixing.
+- As tests only: SGLang's `kv-trim` and `kv-nograph` runs were VALID; vLLM's spilled (condition 7, Shared Usage 340
+  and 850 MiB at the end of warm-up).
+
+**Checked offline (2026-12-10, no GPU).**
+
+`e7/test_e7.py`: 152 checks, 0 failures. It runs in the frozen vLLM venv and writes only under `~/.cache/e7test`.
+- **The fit rule on step 0's committed logs.** It reads 5 tries. Four didn't start, each with its own memory-error
+  line. SGLang's trimmed try served at up to 8,013 MiB Dedicated, with 231 MiB Shared: a spill.
+- **A synthetic E7 dataset of 38 runs.** Each is a real M2 run folder with `run.json` and `server.log` edited to
+  look like E7 runs (model M4, the knob, E7's KV size and flags). The requests and Windows memory logs are left
+  untouched. The sources: a failed vLLM start from `data/test`, E4's spilled and VALID W1 runs, and E1's W3 and E2's
+  W1 runs.
+  - Every per-configuration outcome comes out as built: fits, doesn't fit, marginal (an INVALID spill, then a
+    VALID run), inconclusive (condition 6 failed twice, or vLLM still captured graphs).
+  - Both choices come out right. SGLang's is marked "kv-chunk, kv-trim before it are not decided".
+  - The headroom arithmetic: 449 MiB → 3,192 tokens → N′ = 7,360. 383 MiB → N′ = 6,912.
+  - Both `make_order_e7.py` stages, and the refusal while a probe is undone.
+  - A VALID timed run with the wrong KV size isn't used.
+  - The roofline per run, to 10⁻⁹.
+  - The points equal E1's and E2's committed medians, M4 / M2 = 1.00, since the runs are M2's own. For example,
+    W3 decode is 58.2 (57.3–59.6) on vLLM and 60.1 on SGLang; W1 c = 4 output is 201.1 and 205.7 tok/s.
+- **Server commands.** For M1 and M2, E7's `servers.sh` gives exactly E6's 192 results: every E4/E5 knob, with and
+  without each E6 tracing level, commands and refusals alike. Every M4 knob (all 7 configurations, with and without
+  `fit-` and `-n<N>`) gives the command `e7.flags()` describes. Bad knobs are refused, and so is SGLang above 7,168
+  tokens. F(N) in bash equals Python's for N = 4,096 to 12,288.
+- **`run.sh` refusals.** The E7 refusals all fire before preflight: M4 without E7, E7 on M2, a sweep, a rate,
+  `SERVER_EXTRA`, a bad knob.
+- **The analysis on the real data** (0 E7 runs): e7.md shows step 0, an empty grid ("awaiting"), and M2's context.
+- **The PowerShell files** parse.
+- **The installer:** `e7/install-harness.ps1 -DryRun` refuses while the idle watcher runs (pid 29292). The hashes in
+  `BASE.sha256` match E6's drafts and the live `analysis/common.py`.
+
+Found and fixed by the test: SGLang's fraction for N above 7,168 would be 1.00. The cap is now in `e7.py` and
+`servers.sh` (the user's decision on the confirming probe).
