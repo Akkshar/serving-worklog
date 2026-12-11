@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-11T04:11:39+00:00",
- "repo_head": "e97cdee60e46b80b257929d8d0dc854aebcc2c46",
+ "generated_utc": "2026-12-11T18:38:14+00:00",
+ "repo_head": "b589905c03023408f48a8f4758006b2c6e008284",
  "repo_dirty_outside_derived": [],
  "numpy": "2.3.5",
  "matplotlib": "3.11.2",
@@ -38,7 +38,7 @@
   "plot_e5.py": "a66addc9cc00ebd2fb64ba43ade81dbdfe5842c8100fe70cb7cd616e94a83b82",
   "plotstyle.py": "e429ec46e3d2c6fa80b879b57485839fcaeb92b3843dc11bb9dd7ff757fab1c2",
   "run-mi300x.sh": "a19ee1b78f62404eb28e128b1d4e2b95213d9b6ac1f9391d0e2dc860a6a62a3a",
-  "run.sh": "c63cd153fc385df4233264a8e515718aa5ae573743162bb3c54f9bcdae160e2f",
+  "run.sh": "dff8a6b11bb3c0726b84c214bdda532c9c70881d7daf41f81e2965d8f27527be",
   "weights.py": "6fb7766b70d20dd40c14a9a05d9b5b7f3f346f405fff26a2cafc65f3d86cc795"
  },
  "bench_points_py": "ca74f00c0e305d7f5c94cfa8ee5a121bc766c9c64667d8b72e95c2238d49d917",
