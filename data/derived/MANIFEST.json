@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-10T19:25:36+00:00",
- "repo_head": "1398b0ad938dc7e0ff596026fec0624e70e8bcaa",
+ "generated_utc": "2026-12-11T04:11:39+00:00",
+ "repo_head": "e97cdee60e46b80b257929d8d0dc854aebcc2c46",
  "repo_dirty_outside_derived": [],
  "numpy": "2.3.5",
  "matplotlib": "3.11.2",
@@ -19,7 +19,7 @@
   "e5-prefix.png": "dfe603ae5a319271b5e315b2fc0189e0b41dac3847be02e8db6b54d83a53296f"
  },
  "scripts": {
-  "collect.py": "55880a4952e55e4c89ba51bb36d53b9b4263bfc3e062b136ccf85e7bf580b185",
+  "collect.py": "54ed5969accd3102ceaecdb685747787cc87e5aff43ce3775c6b1b6e01351dd6",
   "common.py": "0e778a4675b313a40154b1cd15afe1e76dfcba7f9f3061d460aae4f29d605f62",
   "e0.py": "7876b0024bbf4bb6d8b0fb8d398314324a6b905420c04ac20171cf31bfa539f6",
   "e1.py": "38cdc18c4a997c848a28e50a46bdfd7973bb04d95e33433abf7fd3f2a3110deb",
@@ -68,8 +68,12 @@
   "e6-shares.csv": "459fdf402272ba240eb34eb12d1dd3bd2f71e9157ab75983dd64a10b6b37084b",
   "e6-steps.csv": "19ea3672f630dd7c375743f5cc1a6e2053e529a1bd004d87668e4b60586ccb69",
   "e6.md": "46eec2ae89331870e46369904752335d5b9afe6f0864af6c5b696e7e1c0704b6",
+  "e7-attempts.csv": "5749c4df26e1cbb611d5bed4485e0284cb7d001f56c7aa980a5c53d2bb35ce31",
+  "e7-configs.csv": "fa6aaf3a9b0cea1e04e78affbd2ece8ab41902d0b16126c7f512583b45bd144c",
+  "e7-points.csv": "5fcd0c7050bb183c8f6c516fed3c6b86089f1ab70f86c9576dff8bb89dca34ab",
+  "e7.md": "e07f3a86dd0d3c8e252f984fff6a069603af072d627eab028de038054b9708ef",
   "model-bytes.json": "9e7ebb3c7fad21d257fb89d51898a2b8476b96430d1469f8926c915ef3507ce2",
-  "points.csv": "9bd0c30e2a3cb7be63446ac465c2f0f38d1a46d09078221a590c0736d3bf3dfd",
-  "runs.csv": "d54bf07097bc066dc448a03309ed9f731bdcd1cd0fa14466c71c0a1691da4494"
+  "points.csv": "dea15b605cb5745b769306b038d439477aeefed9dece9467a2f9e7ae5b9f7d69",
+  "runs.csv": "153cf0907b8150025a95b8a20538f23f2d243251f0028b9977b860a7eb174dc4"
  }
 }

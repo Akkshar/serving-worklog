@@ -1,0 +1,15 @@
+stack,config,flags,outcome,done,attempts,chosen,P,headroom_mib,tokens,capacity,n_confirm
+vllm,default,,doesn't fit,True,2,False,,,,,
+vllm,kv,--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85,doesn't fit,True,2,False,,,,,
+vllm,kv-chunk,--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85 --max-num-batched-tokens 1024,doesn't fit,True,2,False,,,,,
+vllm,kv-trim,--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85 --max-cudagraph-capture-size 8,fits,True,1,True,7467,333,2368,6592,6592
+vllm,kv-chunk-trim,--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85 --max-num-batched-tokens 1024 --max-cudagraph-capture-size 8,marginal,True,2,False,7463,337,2396,6620,6592
+vllm,kv-nograph,"--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85 --compilation-config '{""cudagraph_mode"": ""NONE""}'",fits,True,1,False,7581,219,1557,5781,5760
+vllm,kv-chunk-nograph,"--kv-cache-memory-bytes 622854144 --gpu-memory-utilization 0.85 --max-num-batched-tokens 1024 --compilation-config '{""cudagraph_mode"": ""NONE""}'",marginal,True,2,False,7521,279,1984,6208,6208
+sglang,default,,doesn't fit,True,2,False,,,,,
+sglang,kv,--max-total-tokens 4224 --mem-fraction-static 0.94,doesn't fit,True,2,False,,,,,
+sglang,kv-chunk,--max-total-tokens 4224 --mem-fraction-static 0.94 --chunked-prefill-size 1024,doesn't fit,True,2,False,,,,,
+sglang,kv-trim,--max-total-tokens 4224 --mem-fraction-static 0.94 --disable-prefill-cuda-graph,fits,True,1,True,7573,227,1614,5838,5824
+sglang,kv-chunk-trim,--max-total-tokens 4224 --mem-fraction-static 0.94 --chunked-prefill-size 1024 --disable-prefill-cuda-graph,fits,True,1,False,7551,249,1770,5994,5952
+sglang,kv-nograph,--max-total-tokens 4224 --mem-fraction-static 0.94 --disable-prefill-cuda-graph --disable-decode-cuda-graph,fits,True,1,False,7455,345,2453,6677,6656
+sglang,kv-chunk-nograph,--max-total-tokens 4224 --mem-fraction-static 0.94 --chunked-prefill-size 1024 --disable-prefill-cuda-graph --disable-decode-cuda-graph,fits,True,1,False,7455,345,2453,6677,6656

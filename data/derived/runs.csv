@@ -143,3 +143,40 @@ run_id,stack,model,workload,experiment,knob,repeat,pattern,verdict,failed
 20261210T180357Z-sglang-M2-W1-E6-graph-r1,sglang,M2,W1,E6,graph,1,c,VALID,
 20261210T184514Z-sglang-M2-W1-E6-graph-r1,sglang,M2,W1,E6,graph,1,c,VALID,
 20261210T190548Z-vllm-M2-W1-E6-graph-r1,vllm,M2,W1,E6,graph,1,c,VALID,
+20261210T194336Z-vllm-M4-W1-E7-fit-default-r1,vllm,M4,W1,E7,fit-default,1,c,INVALID,4_exact_tokens 5_no_errors 7_no_spill
+20261210T194605Z-vllm-M4-W1-E7-fit-default-r1,vllm,M4,W1,E7,fit-default,1,c,INVALID,4_exact_tokens 5_no_errors 7_no_spill
+20261210T194757Z-sglang-M4-W1-E7-fit-default-r1,sglang,M4,W1,E7,fit-default,1,c,INVALID,4_exact_tokens 5_no_errors 7_no_spill
+20261210T195003Z-sglang-M4-W1-E7-fit-default-r1,sglang,M4,W1,E7,fit-default,1,c,INVALID,4_exact_tokens 5_no_errors 7_no_spill
+20261210T195137Z-sglang-M4-W1-E7-fit-kv-r1,sglang,M4,W1,E7,fit-kv,1,c,INVALID,7_no_spill
+20261210T195457Z-sglang-M4-W1-E7-fit-kv-r1,sglang,M4,W1,E7,fit-kv,1,c,INVALID,7_no_spill
+20261210T195821Z-vllm-M4-W1-E7-fit-kv-r1,vllm,M4,W1,E7,fit-kv,1,c,INVALID,7_no_spill
+20261210T200204Z-vllm-M4-W1-E7-fit-kv-r1,vllm,M4,W1,E7,fit-kv,1,c,INVALID,7_no_spill
+20261210T200548Z-vllm-M4-W1-E7-fit-kv-chunk-r1,vllm,M4,W1,E7,fit-kv-chunk,1,c,INVALID,7_no_spill
+20261210T200948Z-vllm-M4-W1-E7-fit-kv-chunk-r1,vllm,M4,W1,E7,fit-kv-chunk,1,c,INVALID,7_no_spill
+20261210T201331Z-sglang-M4-W1-E7-fit-kv-chunk-r1,sglang,M4,W1,E7,fit-kv-chunk,1,c,INVALID,7_no_spill
+20261210T201643Z-sglang-M4-W1-E7-fit-kv-chunk-r1,sglang,M4,W1,E7,fit-kv-chunk,1,c,INVALID,7_no_spill
+20261210T202037Z-sglang-M4-W1-E7-fit-kv-trim-r1,sglang,M4,W1,E7,fit-kv-trim,1,c,VALID,
+20261210T202454Z-vllm-M4-W1-E7-fit-kv-trim-r1,vllm,M4,W1,E7,fit-kv-trim,1,c,VALID,
+20261210T202901Z-vllm-M4-W1-E7-fit-kv-chunk-trim-r1,vllm,M4,W1,E7,fit-kv-chunk-trim,1,c,INVALID,7_no_spill
+20261210T203314Z-vllm-M4-W1-E7-fit-kv-chunk-trim-r1,vllm,M4,W1,E7,fit-kv-chunk-trim,1,c,VALID,
+20261210T203648Z-sglang-M4-W1-E7-fit-kv-chunk-trim-r1,sglang,M4,W1,E7,fit-kv-chunk-trim,1,c,VALID,
+20261210T204055Z-sglang-M4-W1-E7-fit-kv-nograph-r1,sglang,M4,W1,E7,fit-kv-nograph,1,c,VALID,
+20261210T204533Z-vllm-M4-W1-E7-fit-kv-nograph-r1,vllm,M4,W1,E7,fit-kv-nograph,1,c,VALID,
+20261210T204947Z-vllm-M4-W1-E7-fit-kv-chunk-nograph-r1,vllm,M4,W1,E7,fit-kv-chunk-nograph,1,c,INVALID,7_no_spill
+20261210T210329Z-vllm-M4-W1-E7-fit-kv-chunk-nograph-r1,vllm,M4,W1,E7,fit-kv-chunk-nograph,1,c,VALID,
+20261210T211002Z-sglang-M4-W1-E7-fit-kv-chunk-nograph-r1,sglang,M4,W1,E7,fit-kv-chunk-nograph,1,c,VALID,
+20261210T211442Z-vllm-M4-W1-E7-fit-kv-trim-n6592-r1,vllm,M4,W1,E7,fit-kv-trim-n6592,1,c,INVALID,7_no_spill
+20261210T212435Z-vllm-M4-W1-E7-fit-kv-trim-n6592-r1,vllm,M4,W1,E7,fit-kv-trim-n6592,1,c,INVALID,7_no_spill
+20261210T213250Z-sglang-M4-W1-E7-fit-kv-trim-n5824-r1,sglang,M4,W1,E7,fit-kv-trim-n5824,1,c,VALID,
+20261210T213657Z-vllm-M4-W3-E7-kv-trim-r1,vllm,M4,W3,E7,kv-trim,1,c,VALID,
+20261210T214431Z-vllm-M4-W1-E7-kv-trim-r1,vllm,M4,W1,E7,kv-trim,1,c,VALID,
+20261210T214803Z-sglang-M4-W3-E7-kv-trim-r1,sglang,M4,W3,E7,kv-trim,1,c,VALID,
+20261210T215611Z-sglang-M4-W1-E7-kv-trim-r1,sglang,M4,W1,E7,kv-trim,1,c,VALID,
+20261210T215917Z-sglang-M4-W3-E7-kv-trim-r2,sglang,M4,W3,E7,kv-trim,2,c,VALID,
+20261210T220718Z-sglang-M4-W1-E7-kv-trim-r2,sglang,M4,W1,E7,kv-trim,2,c,VALID,
+20261210T221026Z-vllm-M4-W3-E7-kv-trim-r2,vllm,M4,W3,E7,kv-trim,2,c,VALID,
+20261210T221835Z-vllm-M4-W1-E7-kv-trim-r2,vllm,M4,W1,E7,kv-trim,2,c,VALID,
+20261210T222136Z-vllm-M4-W3-E7-kv-trim-r3,vllm,M4,W3,E7,kv-trim,3,c,VALID,
+20261210T222943Z-vllm-M4-W1-E7-kv-trim-r3,vllm,M4,W1,E7,kv-trim,3,c,VALID,
+20261210T223316Z-sglang-M4-W3-E7-kv-trim-r3,sglang,M4,W3,E7,kv-trim,3,c,VALID,
+20261210T224117Z-sglang-M4-W1-E7-kv-trim-r3,sglang,M4,W1,E7,kv-trim,3,c,VALID,

@@ -1,0 +1,38 @@
+run_id,stack,knob,probe,config,n,workload,c,repeat,valid,failed,ready,server_ready_s,kv_logged,outcome,reason,used,driver,dedicated_max_measured_mib,startup_dedicated_max_mib,shared_at_warmup_end_mib,shared_max_measured_mib
+20261210T194336Z-vllm-M4-W1-E7-fit-default-r1,vllm,fit-default,True,default,4224,W1,4,1,False,4_exact_tokens 5_no_errors 7_no_spill,False,54.6,,no-fit,"didn't start: ValueError: No available memory for the cache blocks. The extensible KV cache already takes all device memory left after the model, its activations, CUDA graphs and warmup; decrease `max_model_len` or",False,621.47,,7996,,
+20261210T194605Z-vllm-M4-W1-E7-fit-default-r1,vllm,fit-default,True,default,4224,W1,4,1,False,4_exact_tokens 5_no_errors 7_no_spill,False,47.5,,no-fit,"didn't start: ValueError: No available memory for the cache blocks. The extensible KV cache already takes all device memory left after the model, its activations, CUDA graphs and warmup; decrease `max_model_len` or",False,621.47,,7996,,
+20261210T194757Z-sglang-M4-W1-E7-fit-default-r1,sglang,fit-default,True,default,4224,W1,4,1,False,4_exact_tokens 5_no_errors 7_no_spill,False,31.4,,no-fit,didn't start: ValueError: Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.504. Raise --mem-fraction-static above 0.833 (minimum viable = 1 - available/pre = 0.8320). If using specu,False,621.47,,6087,,
+20261210T195003Z-sglang-M4-W1-E7-fit-default-r1,sglang,fit-default,True,default,4224,W1,4,1,False,4_exact_tokens 5_no_errors 7_no_spill,False,31.5,,no-fit,didn't start: ValueError: Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.504. Raise --mem-fraction-static above 0.833 (minimum viable = 1 - available/pre = 0.8320). If using specu,False,621.47,,6087,,
+20261210T195137Z-sglang-M4-W1-E7-fit-kv-r1,sglang,fit-kv,True,kv,4224,W1,4,1,False,7_no_spill,True,53.8,4224,no-fit,spilled (condition 7),False,621.47,7876,8014,226,226
+20261210T195457Z-sglang-M4-W1-E7-fit-kv-r1,sglang,fit-kv,True,kv,4224,W1,4,1,False,7_no_spill,True,53.9,4224,no-fit,spilled (condition 7),False,621.47,7876,8013,226,226
+20261210T195821Z-vllm-M4-W1-E7-fit-kv-r1,vllm,fit-kv,True,kv,4224,W1,4,1,False,7_no_spill,True,46.5,4224,no-fit,spilled (condition 7),False,621.47,8001,8001,84,84
+20261210T200204Z-vllm-M4-W1-E7-fit-kv-r1,vllm,fit-kv,True,kv,4224,W1,4,1,False,7_no_spill,True,46.5,4224,no-fit,spilled (condition 7),False,621.47,8001,8001,84,84
+20261210T200548Z-vllm-M4-W1-E7-fit-kv-chunk-r1,vllm,fit-kv-chunk,True,kv-chunk,4224,W1,4,1,False,7_no_spill,True,62.8,4224,no-fit,spilled (condition 7),False,621.47,7997,8005,84,84
+20261210T200948Z-vllm-M4-W1-E7-fit-kv-chunk-r1,vllm,fit-kv-chunk,True,kv-chunk,4224,W1,4,1,False,7_no_spill,True,44.6,4224,no-fit,spilled (condition 7),False,621.47,7997,7997,84,84
+20261210T201331Z-sglang-M4-W1-E7-fit-kv-chunk-r1,sglang,fit-kv-chunk,True,kv-chunk,4224,W1,4,1,False,7_no_spill,True,46.7,4224,no-fit,spilled (condition 7),False,621.47,7821,7821,148,148
+20261210T201643Z-sglang-M4-W1-E7-fit-kv-chunk-r1,sglang,fit-kv-chunk,True,kv-chunk,4224,W1,4,1,False,7_no_spill,True,49.9,4224,no-fit,spilled (condition 7),False,621.47,7821,7823,148,148
+20261210T202037Z-sglang-M4-W1-E7-fit-kv-trim-r1,sglang,fit-kv-trim,True,kv-trim,4224,W1,4,1,True,,True,42.7,4224,fits,,False,621.47,7573,7573,148,148
+20261210T202454Z-vllm-M4-W1-E7-fit-kv-trim-r1,vllm,fit-kv-trim,True,kv-trim,4224,W1,4,1,True,,True,36.5,4224,fits,,False,621.47,7467,7996,84,84
+20261210T202901Z-vllm-M4-W1-E7-fit-kv-chunk-trim-r1,vllm,fit-kv-chunk-trim,True,kv-chunk-trim,4224,W1,4,1,False,7_no_spill,True,54.8,4224,no-fit,spilled (condition 7),False,621.47,7208,8005,340,340
+20261210T203314Z-vllm-M4-W1-E7-fit-kv-chunk-trim-r1,vllm,fit-kv-chunk-trim,True,kv-chunk-trim,4224,W1,4,1,True,,True,35.4,4224,fits,,False,621.47,7463,7996,84,84
+20261210T203648Z-sglang-M4-W1-E7-fit-kv-chunk-trim-r1,sglang,fit-kv-chunk-trim,True,kv-chunk-trim,4224,W1,4,1,True,,True,34.7,4224,fits,,False,621.47,7551,7551,148,148
+20261210T204055Z-sglang-M4-W1-E7-fit-kv-nograph-r1,sglang,fit-kv-nograph,True,kv-nograph,4224,W1,4,1,True,,True,35.8,4224,fits,,False,621.47,7455,7455,116,116
+20261210T204533Z-vllm-M4-W1-E7-fit-kv-nograph-r1,vllm,fit-kv-nograph,True,kv-nograph,4224,W1,4,1,True,,True,36.5,4224,fits,,False,621.47,7581,7996,84,84
+20261210T204947Z-vllm-M4-W1-E7-fit-kv-chunk-nograph-r1,vllm,fit-kv-chunk-nograph,True,kv-chunk-nograph,4224,W1,4,1,False,7_no_spill,True,53.6,4224,no-fit,spilled (condition 7),False,621.47,8007,8007,788,788
+20261210T210329Z-vllm-M4-W1-E7-fit-kv-chunk-nograph-r1,vllm,fit-kv-chunk-nograph,True,kv-chunk-nograph,4224,W1,4,1,True,,True,36.7,4224,fits,,False,621.47,7521,7996,84,84
+20261210T211002Z-sglang-M4-W1-E7-fit-kv-chunk-nograph-r1,sglang,fit-kv-chunk-nograph,True,kv-chunk-nograph,4224,W1,4,1,True,,True,32.6,4224,fits,,False,621.47,7455,7455,116,116
+20261210T211442Z-vllm-M4-W1-E7-fit-kv-trim-n6592-r1,vllm,fit-kv-trim-n6592,True,kv-trim,6592,W1,4,1,False,7_no_spill,True,38.4,6592,no-fit,spilled (condition 7),False,621.47,7801,7996,84,84
+20261210T212435Z-vllm-M4-W1-E7-fit-kv-trim-n6592-r1,vllm,fit-kv-trim-n6592,True,kv-trim,6592,W1,4,1,False,7_no_spill,True,36.7,6592,no-fit,spilled (condition 7),False,621.47,7801,7996,84,84
+20261210T213250Z-sglang-M4-W1-E7-fit-kv-trim-n5824-r1,sglang,fit-kv-trim-n5824,True,kv-trim,5824,W1,4,1,True,,True,35.6,5824,fits,,False,621.47,7789,7789,148,148
+20261210T213657Z-vllm-M4-W3-E7-kv-trim-r1,vllm,kv-trim,False,kv-trim,4224,W3,1,1,True,,True,35.4,4224,fits,,True,621.47,7471,7996,84,84
+20261210T214431Z-vllm-M4-W1-E7-kv-trim-r1,vllm,kv-trim,False,kv-trim,4224,W1,4,1,True,,True,36.4,4224,fits,,True,621.47,7467,7996,84,84
+20261210T214803Z-sglang-M4-W3-E7-kv-trim-r1,sglang,kv-trim,False,kv-trim,4224,W3,1,1,True,,True,37.7,4224,fits,,True,621.47,7465,7465,148,148
+20261210T215611Z-sglang-M4-W1-E7-kv-trim-r1,sglang,kv-trim,False,kv-trim,4224,W1,4,1,True,,True,37.7,4224,fits,,True,621.47,7573,7573,148,148
+20261210T215917Z-sglang-M4-W3-E7-kv-trim-r2,sglang,kv-trim,False,kv-trim,4224,W3,1,2,True,,True,34.7,4224,fits,,True,621.47,7465,7465,148,148
+20261210T220718Z-sglang-M4-W1-E7-kv-trim-r2,sglang,kv-trim,False,kv-trim,4224,W1,4,2,True,,True,37.8,4224,fits,,True,621.47,7573,7573,148,148
+20261210T221026Z-vllm-M4-W3-E7-kv-trim-r2,vllm,kv-trim,False,kv-trim,4224,W3,1,2,True,,True,35.4,4224,fits,,True,621.47,7471,7996,84,84
+20261210T221835Z-vllm-M4-W1-E7-kv-trim-r2,vllm,kv-trim,False,kv-trim,4224,W1,4,2,True,,True,36.6,4224,fits,,True,621.47,7467,7996,84,84
+20261210T222136Z-vllm-M4-W3-E7-kv-trim-r3,vllm,kv-trim,False,kv-trim,4224,W3,1,3,True,,True,36.4,4224,fits,,True,621.47,7471,7996,84,84
+20261210T222943Z-vllm-M4-W1-E7-kv-trim-r3,vllm,kv-trim,False,kv-trim,4224,W1,4,3,True,,True,36.4,4224,fits,,True,621.47,7467,7996,84,84
+20261210T223316Z-sglang-M4-W3-E7-kv-trim-r3,sglang,kv-trim,False,kv-trim,4224,W3,1,3,True,,True,34.5,4224,fits,,True,621.47,7465,7465,148,148
+20261210T224117Z-sglang-M4-W1-E7-kv-trim-r3,sglang,kv-trim,False,kv-trim,4224,W1,4,3,True,,True,37.8,4224,fits,,True,621.47,7573,7573,148,148
