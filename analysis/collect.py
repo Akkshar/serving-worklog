@@ -14,6 +14,8 @@ Part 2 (PLATFORM=mi300x, data/raw-mi300x -> data/derived-mi300x): every closed-l
 run.json (common.limits: the logged capacity, M3's pool in bytes on vLLM), and points.csv gains slot_limited (c above
 the running cap the server logged). E2's high-c runs (--num-requests 1024) are ordinary closed-loop runs here.
 Fails if any VALID point disagrees with the client's own summary.json.
+A run whose server never became ready (no requests.jsonl; E7's fit probes, from 2026-12-11) has no points rows;
+runs.csv lists it with its failed conditions.
 """
 import json
 import re
@@ -28,6 +30,8 @@ def main():
     for d, run in all_runs():
         pat = pattern(run)
         knob = run.get("knob")
+        if not (d / "requests.jsonl").exists():
+            continue  # the server never became ready (E7's fit probes, 2026-12-11), so no points; runs.csv lists it
         for r in points.rows_for(d):
             if pat == "c" and PART2:
                 c = conc(r["point"])

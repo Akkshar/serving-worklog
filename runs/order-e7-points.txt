@@ -1,0 +1,18 @@
+# E7 confirming probes and timed runs (PROTOCOL v1.6, section 13), from the fit probes' data by
+# analysis/e7.py's rules. Written by bench/make_order_e7.py --stage points.
+# vllm: kv-trim (chosen); measured peak 7,467 MiB, headroom 333 MiB = 2,368 tokens, estimate 6,592
+# sglang: kv-trim (chosen); measured peak 7,573 MiB, headroom 227 MiB = 1,614 tokens, estimate 5,838
+1 vllm M4 W1 4 E7:fit-kv-trim-n6592
+1 sglang M4 W1 4 E7:fit-kv-trim-n5824
+1 vllm M4 W3 1 E7:kv-trim
+1 vllm M4 W1 4 E7:kv-trim
+1 sglang M4 W3 1 E7:kv-trim
+1 sglang M4 W1 4 E7:kv-trim
+2 sglang M4 W3 1 E7:kv-trim
+2 sglang M4 W1 4 E7:kv-trim
+2 vllm M4 W3 1 E7:kv-trim
+2 vllm M4 W1 4 E7:kv-trim
+3 vllm M4 W3 1 E7:kv-trim
+3 vllm M4 W1 4 E7:kv-trim
+3 sglang M4 W3 1 E7:kv-trim
+3 sglang M4 W1 4 E7:kv-trim
