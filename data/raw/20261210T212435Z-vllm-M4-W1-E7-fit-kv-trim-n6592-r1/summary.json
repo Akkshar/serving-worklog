@@ -1,0 +1,36 @@
+{
+ "workload": "W1",
+ "seed": 0,
+ "vocab_sampled": 151643,
+ "base_url": "http://127.0.0.1:8000",
+ "client_version": "v1.1",
+ "client_start_wall": 1796937935.2227395,
+ "points": [
+  {
+   "point": "c=4",
+   "n": 32,
+   "n_ok": 32,
+   "n_exact_tokens": 32,
+   "n_errors": 0,
+   "duration_s": 37.491,
+   "output_tok_per_s": 218.51,
+   "req_per_s": 0.854,
+   "goodput_req_per_s": 0.854,
+   "ttft_ms_p50": 500.338,
+   "ttft_ms_p99": 559.186,
+   "tpot_ms_p50": 16.494,
+   "tpot_ms_p99": 18.199,
+   "itl_ms_p50": 16.337,
+   "itl_ms_p99": 17.21,
+   "chunks_per_request_mean": 256.0
+  }
+ ],
+ "warmup": {
+  "n": 20,
+  "n_errors": 0
+ },
+ "warmup_end_wall": 1796937942.7677681,
+ "client_end_wall": 1796937982.268457,
+ "all_exact": true,
+ "all_ok": true
+}

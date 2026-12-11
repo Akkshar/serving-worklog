@@ -1,0 +1,3 @@
+warm-up: 20 requests, out 64, c=4
+point c=4: 32 requests
+{"point": "c=4", "n": 32, "n_ok": 32, "n_exact_tokens": 32, "n_errors": 0, "duration_s": 56.666, "output_tok_per_s": 144.57, "req_per_s": 0.565, "goodput_req_per_s": 0.565, "ttft_ms_p50": 586.428, "ttft_ms_p99": 621.001, "tpot_ms_p50": 25.618, "tpot_ms_p99": 27.388, "itl_ms_p50": 25.379, "itl_ms_p99": 29.438, "chunks_per_request_mean": 256.0}
