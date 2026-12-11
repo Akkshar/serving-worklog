@@ -1,0 +1,5 @@
+# GitHub Pages, served from this docs/ folder: the blog post (index.md) and its charts (img/).
+title: serving-worklog
+description: vLLM vs SGLang on an 8 GB laptop GPU, measured under a frozen protocol
+exclude:
+  - step0-log.md   # the run log stays a file in the repo: Jekyll would read any {{ }} in it as Liquid
