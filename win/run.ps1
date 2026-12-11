@@ -22,8 +22,17 @@ param(
   [ValidateSet('', 'E4', 'E5', 'E6', 'E7')][string]$Experiment = '', [string]$Knob = ''
 )
 $ErrorActionPreference = 'Stop'
-$here = 'C:\Users\akksh\OneDrive\Desktop\GPU'
-$distro = 'Ubuntu-24.04'
+# Where this script is (2026-12-10: no paths are written in). The author's workspace has run.ps1 next to bench\,
+# and each run first copies the workspace's harness into the repo (bench/sync.sh). In a clone, run.ps1 is in win\
+# and the repo's own bench/ runs as it is; Windows-side files then go to $env:WORKLOG_WIN_DIR (a folder on a Windows
+# drive; default ~\serving-worklog-win). The repo is ~/serving-worklog in the WSL distro ($env:WORKLOG_DISTRO, default
+# Ubuntu-24.04).
+$here = $PSScriptRoot
+$workspace = Test-Path (Join-Path $here 'bench\sync.sh')
+$work = if ($workspace) { $here } elseif ($env:WORKLOG_WIN_DIR) { $env:WORKLOG_WIN_DIR } else { Join-Path $HOME 'serving-worklog-win' }
+$distro = if ($env:WORKLOG_DISTRO) { $env:WORKLOG_DISTRO } else { 'Ubuntu-24.04' }
+function ConvertTo-WslPath($p) { '/mnt/' + $p.Substring(0, 1).ToLower() + '/' + ($p.Substring(3) -replace '\\', '/') }
+$repo = "$((& wsl.exe -d $distro -- printenv HOME | Select-Object -First 1).Trim())/serving-worklog"
 function Test-Campaign { -not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'chain\.py|campaign\.py|sigrok-cli' -and $_.ProcessId -ne $PID -and $_.CommandLine -notmatch 'Get-CimInstance' }) }
 function Test-AC { [bool](Get-CimInstance -Namespace root/wmi -ClassName BatteryStatus).PowerOnline }
 # Windows processes on the NVIDIA GPU (nvidia-smi.exe lists graphics and compute apps; WSL's work shows up under no app name)
@@ -50,16 +59,18 @@ if ($Experiment -eq 'E7' -and $Knob -notmatch "^(fit-)?($e7Configs)(-n\d+)?$") {
   "an E7 knob is [fit-]<config>[-n<N>], the config one of $($e7Configs -replace '\|', ' ')"; exit 2
 }
 if ($Experiment -eq 'E7' -and ($Rate -or $Concurrency -notmatch '^\d+$')) { 'an E7 run is one closed-loop point (one -Concurrency value)'; exit 2 }
-& wsl.exe -d $distro -- bash /mnt/c/Users/akksh/OneDrive/Desktop/GPU/bench/sync.sh
-if ($LASTEXITCODE) { 'ABORT: harness sync failed'; exit 5 }
+if ($workspace) {
+  & wsl.exe -d $distro -- bash "$(ConvertTo-WslPath $here)/bench/sync.sh"
+  if ($LASTEXITCODE) { 'ABORT: harness sync failed'; exit 5 }
+} else { "== clone: the repo's own bench/ runs as it is (no workspace to sync from)" }
 
 $tag = if ($Knob) { "-$Experiment-$Knob" } else { '' }
 $id = "$((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))-$Stack-$Model-$Workload$tag-r$Repeat"
 $kind = 'test'   # becomes 'raw' only when PROTOCOL v1 is frozen (the repo has FROZEN-v1) and -Test is not given
-& wsl.exe -d $distro -- test -f /home/akksh/serving-worklog/FROZEN-v1
+& wsl.exe -d $distro -- test -f "$repo/FROZEN-v1"
 if (-not $Test -and $LASTEXITCODE -eq 0) { $kind = 'raw' }
-$dir = "/home/akksh/serving-worklog/data/$kind/$id"
-$winDir = Join-Path $here "runs-win"; New-Item -ItemType Directory -Force $winDir | Out-Null
+$dir = "$repo/data/$kind/$id"
+$winDir = Join-Path $work "runs-win"; New-Item -ItemType Directory -Force $winDir | Out-Null
 $csv = Join-Path $winDir "$id-win-gpu-mem.csv"
 $win = [ordered]@{ run_id = $id; kind = $kind; note = $Note; ac_start = (Test-AC); campaign_free_start = (Test-Campaign);
   win_gpu_apps_start = @(Get-WinGpuApps); windows_start = (Get-Date).ToString('o');
@@ -67,12 +78,12 @@ $win = [ordered]@{ run_id = $id; kind = $kind; note = $Note; ac_start = (Test-AC
   windows_build = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | ForEach-Object { "$($_.CurrentBuild).$($_.UBR)" });
   wslconfig = $(if (Test-Path "$env:USERPROFILE\.wslconfig") { Get-Content -Raw "$env:USERPROFILE\.wslconfig" } else { '' }) }
 "== run $id -> $dir"
-$job = Start-Job -ScriptBlock { param($o) & pwsh -NoProfile -File 'C:\Users\akksh\OneDrive\Desktop\GPU\gpu-shared-mem.ps1' -Seconds 14400 -Out $o } -ArgumentList $csv
+$job = Start-Job -ScriptBlock { param($o, $s) & pwsh -NoProfile -File $s -Seconds 14400 -Out $o } -ArgumentList $csv, (Join-Path $here 'gpu-shared-mem.ps1')
 Start-Sleep -Seconds 3
 $sweep = if ($Concurrency) { @('--concurrency', $Concurrency) } else { @('--rate', $Rate) }
 if ($NumRequests) { $sweep += @('--num-requests', "$NumRequests") }
 $sweep += @('--warmup', "$Warmup")
-& wsl.exe -d $distro -- env "SERVER_EXTRA=$ServerExtra" "CROSSCHECK=$([int][bool]$Crosscheck)" "EXPERIMENT=$Experiment" "KNOB=$Knob" bash /home/akksh/serving-worklog/bench/run.sh $dir $Stack $Model $Workload @sweep
+& wsl.exe -d $distro -- env "SERVER_EXTRA=$ServerExtra" "CROSSCHECK=$([int][bool]$Crosscheck)" "EXPERIMENT=$Experiment" "KNOB=$Knob" bash "$repo/bench/run.sh" $dir $Stack $Model $Workload @sweep
 $rc = $LASTEXITCODE
 Start-Sleep -Seconds 2
 Stop-Job $job; Remove-Job $job
@@ -80,10 +91,10 @@ $win.ac_end = (Test-AC); $win.campaign_free_end = (Test-Campaign); $win.win_gpu_
 $win.windows_end = (Get-Date).ToString('o'); $win.run_sh_exit = $rc
 $wj = Join-Path $winDir "$id-win.json"
 $win | ConvertTo-Json | Set-Content -Path $wj -Encoding utf8
-$wslCsv = '/mnt/c/' + ($csv.Substring(3) -replace '\\', '/'); $wslWj = '/mnt/c/' + ($wj.Substring(3) -replace '\\', '/')
+$wslCsv = ConvertTo-WslPath $csv; $wslWj = ConvertTo-WslPath $wj
 & wsl.exe -d $distro -- bash -c "mkdir -p $dir && cp '$wslCsv' $dir/win-gpu-mem.csv && cp '$wslWj' $dir/win.json"
 if ($rc -in 2, 3, 4) { "== run.sh refused to start (exit $rc); nothing measured"; exit $rc }
-& wsl.exe -d $distro -- python3 /home/akksh/serving-worklog/bench/validate.py $dir
+& wsl.exe -d $distro -- python3 "$repo/bench/validate.py" $dir
 $vrc = $LASTEXITCODE
-if ($Crosscheck) { & wsl.exe -d $distro -- python3 /home/akksh/serving-worklog/bench/crosscheck.py $dir }
+if ($Crosscheck) { & wsl.exe -d $distro -- python3 "$repo/bench/crosscheck.py" $dir }
 exit $vrc

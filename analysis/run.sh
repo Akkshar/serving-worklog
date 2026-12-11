@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 # #7 serving worklog: rebuild data/derived from data/raw (and data/e0). CPU only; never writes under data/raw or data/e0.
-# Mirrors GPU\analysis into ~/serving-worklog/analysis (as bench/sync.sh does for bench/), runs the table steps with
-# the frozen vLLM venv's Python (numpy only) and the plot steps with .venv-analysis (make-venv.sh), writes
-# data/derived/MANIFEST.json (repo commit, script / output / image hashes, numpy and matplotlib versions) and copies
-# the .md summaries and docs/img charts back to GPU\analysis\out\ for reading on Windows.
-# Usage: wsl.exe -e bash /mnt/c/Users/akksh/OneDrive/Desktop/GPU/analysis/run.sh
+# Runs the table steps with the frozen vLLM venv's Python (numpy only) and the plot steps with .venv-analysis
+# (make-venv.sh), and writes data/derived/MANIFEST.json (repo commit, script / output / image hashes, numpy and
+# matplotlib versions). The repo is ~/serving-worklog. Two ways to run it (2026-12-10: no paths are written in):
+#   - in a clone: bash ~/serving-worklog/analysis/run.sh. It uses the repo's own analysis/ and writes nowhere else;
+#   - the author's way: bash <workspace>/analysis/run.sh, from the Windows folder where the scripts are edited. It
+#     first mirrors that folder's analysis/*.py and *.sh into the repo (as bench/sync.sh does for bench/), and
+#     afterwards copies the .md summaries and docs/img charts to <workspace>/analysis/out for reading on Windows.
 set -euo pipefail
-R="$HOME/serving-worklog"; W=/mnt/c/Users/akksh/OneDrive/Desktop/GPU
+R="$HOME/serving-worklog"
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"   # the folder above this script's analysis/
+W=""; [ "$SELF" = "$(cd "$R" && pwd -P)" ] || W="$SELF"   # empty when run from the repo itself
+if [ -n "$W" ] && [ -e "$W/.git" ]; then
+  echo "run.sh: $W is a git clone, not ~/serving-worklog; the scripts, venvs and models expect the repo there"; exit 2
+fi
 PY="$R/.venv-vllm/bin/python"
-mkdir -p "$R/analysis" "$R/data/derived" "$W/analysis/out"
-cp -p "$W"/analysis/*.py "$W"/analysis/*.sh "$R/analysis/"
+mkdir -p "$R/analysis" "$R/data/derived"
+if [ -n "$W" ]; then mkdir -p "$W/analysis/out"; cp -p "$W"/analysis/*.py "$W"/analysis/*.sh "$R/analysis/"; fi
 cd "$R/analysis"
 raw_before=$(cd "$R" && find data/raw $([ -d "$R/data/e0" ] && echo data/e0) -type f -printf '%P %s %T@\n' | sort | sha256sum)
 "$PY" weights.py
@@ -56,5 +63,7 @@ m = {
 (R / "data/derived/MANIFEST.json").write_text(json.dumps(m, indent=1) + "\n")
 print("manifest:", m["repo_head"][:7], "numpy", m["numpy"], len(m["outputs"]), "outputs")
 EOF
-cp -p "$R"/data/derived/*.md "$R"/docs/img/*.png "$W/analysis/out/"
-echo "summaries and charts copied to GPU\\analysis\\out"
+if [ -n "$W" ]; then
+  cp -p "$R"/data/derived/*.md "$R"/docs/img/*.png "$W/analysis/out/"
+  echo "summaries and charts copied to GPU\\analysis\\out"
+fi

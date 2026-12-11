@@ -7,14 +7,16 @@
                                                               fit probes' data by analysis/e7.py's rules
 
 --stage points refuses (exit 1) while any probe is undone (no VALID run and fewer than two attempts), so no choice is
-made by hand or early. It imports analysis/e7.py (the installed copy in the workspace, or --analysis directories, first
-one first), so the order and the report apply the same rules. Run with the frozen vLLM venv's Python in WSL:
+made by hand or early. It imports analysis/e7.py (from the analysis/ folder next to this script's bench/: the
+workspace's when run from there, the repo's in a clone; or --analysis directories, first one first), so the order
+and the report apply the same rules. Run with the frozen vLLM venv's Python in WSL:
   ~/serving-worklog/.venv-vllm/bin/python bench/make_order_e7.py --stage fit
 """
 import argparse
+import pathlib
 import sys
 
-WORKSPACE_ANALYSIS = "/mnt/c/Users/akksh/OneDrive/Desktop/GPU/analysis"
+WORKSPACE_ANALYSIS = str(pathlib.Path(__file__).resolve().parents[1] / "analysis")  # 2026-12-10: not written in
 REPEATS = (1, 2, 3)  # v1.6 (decision 3): 3 repeats per timed point
 
 

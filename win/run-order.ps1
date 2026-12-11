@@ -25,9 +25,18 @@
 # Usage: pwsh -File run-order.ps1 -Order C:\...\GPU\runs\order-e1e2.txt [-DryRun] [-MaxRuns 6]
 param([Parameter(Mandatory)][string]$Order, [switch]$DryRun, [int]$MaxRuns = 0,
       [int]$RestTargetC = 47, [int]$RestPollS = 30, [int]$RestMaxS = 2700)
-$here = 'C:\Users\akksh\OneDrive\Desktop\GPU'
-$distro = 'Ubuntu-24.04'
-$log = Join-Path $here "runs-win\order-session-$(Get-Date -Format yyyyMMddTHHmmss).log"
+# Where this script is (2026-12-10: no paths are written in). The author's workspace has run.ps1 next to bench\,
+# and each run first copies the workspace's harness into the repo (bench/sync.sh). In a clone, run.ps1 is in win\
+# and the repo's own bench/ runs as it is; Windows-side files then go to $env:WORKLOG_WIN_DIR (a folder on a Windows
+# drive; default ~\serving-worklog-win). The repo is ~/serving-worklog in the WSL distro ($env:WORKLOG_DISTRO, default
+# Ubuntu-24.04).
+$here = $PSScriptRoot
+$workspace = Test-Path (Join-Path $here 'bench\sync.sh')
+$work = if ($workspace) { $here } elseif ($env:WORKLOG_WIN_DIR) { $env:WORKLOG_WIN_DIR } else { Join-Path $HOME 'serving-worklog-win' }
+$distro = if ($env:WORKLOG_DISTRO) { $env:WORKLOG_DISTRO } else { 'Ubuntu-24.04' }
+function ConvertTo-WslPath($p) { '/mnt/' + $p.Substring(0, 1).ToLower() + '/' + ($p.Substring(3) -replace '\\', '/') }
+$repo = "$((& wsl.exe -d $distro -- printenv HOME | Select-Object -First 1).Trim())/serving-worklog"
+$log = Join-Path $work "runs-win\order-session-$(Get-Date -Format yyyyMMddTHHmmss).log"
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 function Write-Log($m) { $line = "$(Get-Date -Format s) $m"; $line; Add-Content -Path $log -Value $line }
 function Wait-GpuRest {
